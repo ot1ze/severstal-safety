@@ -304,7 +304,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const restartProfOnboardingBtn = document.getElementById("restartProfOnboardingBtn");
 
   const heroQuickVideoBtn = document.getElementById("heroQuickVideoBtn");
-  const heroQuickSosBtn = document.getElementById("heroQuickSosBtn");
   const quickVideoDialog = document.getElementById("quickVideoDialog");
   const quickVideoPlayer = document.getElementById("quickVideoPlayer");
   const closeQuickVideoBtn = document.getElementById("closeQuickVideoBtn");
@@ -933,7 +932,6 @@ document.addEventListener("DOMContentLoaded", () => {
       quickVideoDialog.close();
     }
   });
-  heroQuickSosBtn.addEventListener("click", openSosModal);
 
   // Минималистичные SVG-эмблемы и акценты для каждой профессии (чтобы карточки сразу различались)
   const PROFESSION_VISUALS = {
