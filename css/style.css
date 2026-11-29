@@ -5332,6 +5332,71 @@ html.dark-theme:not(.workshop-mode) .doc-change-status {
   color: #86efac !important;
 }
 
+/* v70: Тёмные обложки карточек профессий, белый strong в верхней полоске и тёмный гид */
+html.dark-theme:not(.workshop-mode) .about-top-strip strong,
+html.dark-theme:not(.workshop-mode) .onboarding-archive-bar strong,
+html.dark-theme:not(.workshop-mode) .feedback-banner strong,
+html.dark-theme:not(.workshop-mode) .shift-mode-bar strong {
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-theme-steelmaker {
+  --prof-accent: #f87171;
+  --prof-bg: linear-gradient(135deg, #2a1215 0%, #3b151a 100%);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-theme-roller {
+  --prof-accent: #38bdf8;
+  --prof-bg: linear-gradient(135deg, #0f2537 0%, #14324a 100%);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-theme-mechanic {
+  --prof-accent: #2dd4bf;
+  --prof-bg: linear-gradient(135deg, #0f2926 0%, #133834 100%);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-theme-blast_furnace {
+  --prof-accent: #fb923c;
+  --prof-bg: linear-gradient(135deg, #2c180c 0%, #3d2110 100%);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-theme-electrician {
+  --prof-accent: #818cf8;
+  --prof-bg: linear-gradient(135deg, #171a36 0%, #1e2347 100%);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-theme-belaz {
+  --prof-accent: #fbbf24;
+  --prof-bg: linear-gradient(135deg, #2b210b 0%, #3b2d0d 100%);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-emblem-box {
+  background: rgba(15, 23, 42, 0.88) !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-cover-sub {
+  color: #cbd5e1 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .onboarding-card {
+  background: #221a09 !important;
+  border-color: #d97706 !important;
+  color: #fde68a !important;
+}
+
+html.dark-theme:not(.workshop-mode) .onboarding-title {
+  color: #fef3c7 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .onboarding-desc,
+html.dark-theme:not(.workshop-mode) #onbHintLine,
+html.dark-theme:not(.workshop-mode) #profOnbHintLine,
+html.dark-theme:not(.workshop-mode) #onbSkipBtn,
+html.dark-theme:not(.workshop-mode) #profOnbSkipBtn {
+  color: #fde68a !important;
+}
+
 .risk-head-tools {
   display: flex;
   flex-wrap: wrap;
