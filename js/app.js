@@ -1438,7 +1438,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!session.startedAt) {
       shiftModeBar.classList.remove("shift-done");
       shiftModeTitle.textContent = "Режим «Перед сменой» (30-60 сек)";
-      shiftTimeMeta.textContent = "Нажмите «Начать проверку», чтобы зафиксировать время начала смены.";
+      shiftTimeMeta.textContent = "Отметьте первый пункт или нажмите «Начать проверку», чтобы зафиксировать время начала смены.";
       shiftActionBtn.textContent = "Начать проверку";
       shiftActionBtn.className = "btn btn-primary-sm";
       return;
@@ -1849,13 +1849,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
           if (answered === questions.length) {
             scoreBox.hidden = false;
-            const passThreshold = Math.ceil(questions.length * 0.8);
+            const passThreshold = isRetryWrong ? questions.length : Math.ceil(questions.length * 0.8);
             const passed = score >= passThreshold;
             const modeLabel = isRetryWrong ? "Работа над ошибками: " : "Результат: ";
+            const resultHint = passed
+              ? isRetryWrong
+                ? "Все ошибки исправлены — тест зачтён!"
+                : "Отлично! Инструктаж усвоен."
+              : isRetryWrong
+                ? "Для зачёта исправьте все оставшиеся ошибки или пройдите весь тест заново."
+                : `Для зачёта нужно минимум ${passThreshold} правильных ответа.`;
             scoreBox.innerHTML = `
-              <div>${modeLabel}<strong>${score} из ${questions.length}</strong> (${Math.round((score / questions.length) * 100)}%). ${
-                passed ? "Отлично! Инструктаж усвоен." : `Для зачёта нужно минимум ${passThreshold} правильных ответа.`
-              }</div>
+              <div>${modeLabel}<strong>${score} из ${questions.length}</strong> (${Math.round((score / questions.length) * 100)}%). ${resultHint}</div>
               <div class="quiz-score-actions">
                 ${
                   wrongQuestions.length > 0
@@ -1877,7 +1882,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (fullBtn && currentProfession) {
               fullBtn.addEventListener("click", () => renderQuiz(currentProfession.quiz, false));
             }
-            if (passed && !isRetryWrong) {
+            if (passed) {
               progress.passedQuizzes[currentProfession.id] = true;
               saveProgress();
               updateHomeDashboard();
@@ -3228,6 +3233,40 @@ document.addEventListener("DOMContentLoaded", () => {
           action: () => openProfession(p, "emergency")
         });
       });
+      (p.checklist || []).forEach((item) => {
+        entries.push({
+          badge: `${p.title} · Чек-лист`,
+          title: item,
+          text: item,
+          action: () => openProfession(p, "checklist")
+        });
+      });
+      (p.docChanges || []).forEach((c) => {
+        entries.push({
+          badge: `${p.title} · Изменения ИОТ`,
+          title: c.num,
+          text: `${c.status} ${c.summary}`,
+          action: () => openProfession(p, "docs")
+        });
+      });
+      // Добавляем формулировки вопросов теста (без правильного ответа, чтобы поиск не работал как шпаргалка)
+      (p.quiz || []).forEach((qItem) => {
+        entries.push({
+          badge: `${p.title} · Тест`,
+          title: qItem.isCase ? "Ситуационный кейс" : "Вопрос теста",
+          text: qItem.question,
+          action: () => openProfession(p, "quiz")
+        });
+      });
+    });
+
+    (data.masterGuide || []).forEach((m) => {
+      entries.push({
+        badge: "Памятка мастеру · Пятиминутка",
+        title: m.step,
+        text: m.text,
+        action: () => masterGuideDialog.showModal()
+      });
     });
 
     (data.glossary || []).forEach((g) => {
@@ -3271,7 +3310,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!q) {
       globalSearchResults.innerHTML =
-        '<p class="muted" style="font-size:0.86rem;">Введите слово для поиска по всем профессиям, СИЗ, рискам, ЧС, ошибкам, глоссарию и первой помощи. Например: <em>ожог</em>, <em>газ</em>, <em>каска</em>, <em>перчатки</em>.</p>';
+        '<p class="muted" style="font-size:0.86rem;">Введите слово для поиска по всем профессиям, СИЗ, рискам, ЧС, чек-листам, изменениям ИОТ, тестам, памятке мастеру и глоссарию. Например: <em>ожог</em>, <em>газ</em>, <em>каска</em>, <em>перчатки</em>.</p>';
       return;
     }
 
