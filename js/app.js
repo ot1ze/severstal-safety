@@ -1072,11 +1072,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     profBadge.textContent = prof.department;
     profIotBadge.textContent = `На базе ${prof.iotNumber}`;
-    const profFullBgImg = document.getElementById("profFullBgImg");
-    if (profFullBgImg) {
-      profFullBgImg.src = `media/scenes/${prof.id}.webp?v=66`;
-      profFullBgImg.style.transform = "translate3d(0, 0, 0)";
-    }
+    if (typeof startProfBg === "function") startProfBg(prof.id);
     profHeaderEmblem.className = `prof-header-emblem prof-theme-${prof.id}`;
     profHeaderEmblem.innerHTML = getProfVisual(prof.id).svg;
     profHeaderSceneImg.src = `media/professions/${prof.id}.webp`;
@@ -1112,6 +1108,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Возврат на главную (визуально)
   function showHomeScreen() {
+    if (typeof stopProfBg === "function") stopProfBg();
     briefingVideo.pause();
     professionScreen.hidden = true;
     homeScreen.hidden = false;
@@ -3642,6 +3639,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (moreWorkshopModeBtn) {
       moreWorkshopModeBtn.textContent = enabled ? "Режим в цеху: Вкл" : "Режим в цеху: Выкл";
     }
+    if (enabled) {
+      if (typeof stopProfBg === "function") stopProfBg();
+    } else if (currentProfession && typeof startProfBg === "function") {
+      startProfBg(currentProfession.id);
+    }
   }
 
   function toggleWorkshopMode() {
@@ -4005,23 +4007,184 @@ document.addEventListener("DOMContentLoaded", () => {
     openHazardFromRisksBtn.addEventListener("click", openHazardModal);
   }
 
-  // Плавный параллакс фона цеха при прокрутке страницы специальности
-  const profBgImgEl = document.getElementById("profFullBgImg");
-  if (profBgImgEl) {
-    let bgRafPending = false;
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (professionScreen.hidden || bgRafPending) return;
-        bgRafPending = true;
-        requestAnimationFrame(() => {
-          bgRafPending = false;
-          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-          const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-          profBgImgEl.style.transform = `translate3d(0, ${(-ratio * 20).toFixed(2)}%, 0)`;
-        });
-      },
-      { passive: true }
-    );
+  // Живой интерактивный Canvas-фон страницы профессии (сетка + частицы + параллакс + реакция на курсор)
+  const profBgCanvas = document.getElementById("profBgCanvas");
+  const PROF_BG_THEMES = {
+    steelmaker: { primary: "220, 38, 38", secondary: "249, 115, 22", grid: "148, 163, 184" },
+    roller: { primary: "2, 132, 199", secondary: "0, 47, 108", grid: "148, 163, 184" },
+    mechanic: { primary: "15, 118, 110", secondary: "13, 148, 136", grid: "148, 163, 184" },
+    blast_furnace: { primary: "234, 88, 12", secondary: "217, 119, 6", grid: "148, 163, 184" },
+    electrician: { primary: "79, 70, 229", secondary: "37, 99, 235", grid: "148, 163, 184" },
+    belaz: { primary: "217, 119, 6", secondary: "0, 47, 108", grid: "148, 163, 184" }
+  };
+
+  let bgAnimId = null;
+  let bgTheme = PROF_BG_THEMES.steelmaker;
+  let bgParticles = [];
+  let bgW = 0;
+  let bgH = 0;
+  const bgMouse = { x: -9999, y: -9999, active: false };
+
+  function initBgParticles() {
+    const count = bgW < 700 ? 32 : 56;
+    bgParticles = Array.from({ length: count }, (_, i) => ({
+      x: Math.random() * bgW,
+      y: Math.random() * bgH,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: (Math.random() - 0.5) * 0.45 - 0.12,
+      r: 2 + Math.random() * 3.2,
+      depth: 0.25 + (i % 3) * 0.28,
+      warm: i % 3 === 0
+    }));
   }
+
+  function resizeBgCanvas() {
+    if (!profBgCanvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    bgW = window.innerWidth;
+    bgH = window.innerHeight;
+    profBgCanvas.width = Math.floor(bgW * dpr);
+    profBgCanvas.height = Math.floor(bgH * dpr);
+    const ctx = profBgCanvas.getContext("2d");
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!bgParticles.length) initBgParticles();
+  }
+
+  function drawBgFrame() {
+    if (!profBgCanvas || professionScreen.hidden || document.documentElement.classList.contains("workshop-mode")) {
+      bgAnimId = null;
+      return;
+    }
+    const ctx = profBgCanvas.getContext("2d");
+    if (!ctx) return;
+
+    ctx.clearRect(0, 0, bgW, bgH);
+    const sy = window.scrollY || 0;
+
+    // 1. Чертёжная инженерная сетка, движущаяся вместе со страницей
+    const cell = 48;
+    const offsetY = -(sy * 0.45) % cell;
+    ctx.strokeStyle = `rgba(${bgTheme.grid}, 0.18)`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x <= bgW; x += cell) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, bgH);
+    }
+    for (let y = offsetY; y <= bgH; y += cell) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(bgW, y);
+    }
+    ctx.stroke();
+
+    // 2. Мягкое свечение вокруг курсора
+    if (bgMouse.active) {
+      const grad = ctx.createRadialGradient(bgMouse.x, bgMouse.y, 0, bgMouse.x, bgMouse.y, 190);
+      grad.addColorStop(0, `rgba(${bgTheme.primary}, 0.16)`);
+      grad.addColorStop(1, `rgba(${bgTheme.primary}, 0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(bgMouse.x, bgMouse.y, 190, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 3. Плавающие частицы/искры с параллаксом скролла и отталкиванием от курсора
+    for (let i = 0; i < bgParticles.length; i++) {
+      const p = bgParticles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < -20) p.x = bgW + 20;
+      if (p.x > bgW + 20) p.x = -20;
+      if (p.y < -20) p.y = bgH + 20;
+      if (p.y > bgH + 20) p.y = -20;
+
+      let drawY = ((p.y - sy * p.depth) % (bgH + 40));
+      if (drawY < -20) drawY += bgH + 40;
+      let drawX = p.x;
+
+      if (bgMouse.active) {
+        const dx = drawX - bgMouse.x;
+        const dy = drawY - bgMouse.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 1 && dist < 130) {
+          const push = (1 - dist / 130) * 18;
+          drawX += (dx / dist) * push;
+          drawY += (dy / dist) * push;
+        }
+      }
+      p._dx = drawX;
+      p._dy = drawY;
+
+      const col = p.warm ? bgTheme.secondary : bgTheme.primary;
+      ctx.fillStyle = `rgba(${col}, ${0.22 + p.depth * 0.25})`;
+      ctx.beginPath();
+      ctx.arc(drawX, drawY, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 4. Тонкие связующие линии между близкими частицами и курсором
+    const linkDist = bgW < 700 ? 95 : 125;
+    ctx.lineWidth = 1;
+    for (let i = 0; i < bgParticles.length; i++) {
+      const a = bgParticles[i];
+      for (let j = i + 1; j < bgParticles.length; j++) {
+        const b = bgParticles[j];
+        const d = Math.hypot(a._dx - b._dx, a._dy - b._dy);
+        if (d < linkDist) {
+          ctx.strokeStyle = `rgba(${bgTheme.primary}, ${((1 - d / linkDist) * 0.22).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(a._dx, a._dy);
+          ctx.lineTo(b._dx, b._dy);
+          ctx.stroke();
+        }
+      }
+      if (bgMouse.active) {
+        const dm = Math.hypot(a._dx - bgMouse.x, a._dy - bgMouse.y);
+        if (dm < 150) {
+          ctx.strokeStyle = `rgba(${bgTheme.secondary}, ${((1 - dm / 150) * 0.35).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(a._dx, a._dy);
+          ctx.lineTo(bgMouse.x, bgMouse.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    bgAnimId = requestAnimationFrame(drawBgFrame);
+  }
+
+  function startProfBg(profId) {
+    if (!profBgCanvas) return;
+    bgTheme = PROF_BG_THEMES[profId] || PROF_BG_THEMES.steelmaker;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    resizeBgCanvas();
+    if (!bgAnimId) bgAnimId = requestAnimationFrame(drawBgFrame);
+  }
+
+  function stopProfBg() {
+    if (bgAnimId) {
+      cancelAnimationFrame(bgAnimId);
+      bgAnimId = null;
+    }
+  }
+
+  window.addEventListener("resize", () => {
+    if (!professionScreen.hidden) resizeBgCanvas();
+  });
+  window.addEventListener(
+    "mousemove",
+    (e) => {
+      bgMouse.x = e.clientX;
+      bgMouse.y = e.clientY;
+      bgMouse.active = true;
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    "mouseleave",
+    () => {
+      bgMouse.active = false;
+    },
+    { passive: true }
+  );
 });
