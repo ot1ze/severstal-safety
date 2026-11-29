@@ -4936,35 +4936,61 @@ html.workshop-mode .hazard-card {
   }
 }
 
-/* Вариант 2: мягкий панорамный фон цеха внутри шапки выбранной профессии */
+/* Вариант 2: хорошо заметный, но мягкий панорамный фон цеха внутри шапки профессии */
 .prof-header-card {
-  background-color: var(--surface);
-  background-image: linear-gradient(
-      95deg,
-      rgba(255, 255, 255, 0.97) 0%,
-      rgba(255, 255, 255, 0.91) 46%,
-      rgba(255, 255, 255, 0.56) 100%
-    ),
-    var(--prof-scene-bg, none);
-  background-size: cover;
-  background-position: center right;
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.prof-header-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.44;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.prof-header-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    95deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.78) 45%,
+    rgba(255, 255, 255, 0.25) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.prof-header-layout {
+  position: relative;
+  z-index: 2;
 }
 
 @media (max-width: 680px) {
-  .prof-header-card {
-    background-image: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.94) 0%,
-        rgba(255, 255, 255, 0.86) 55%,
-        rgba(255, 255, 255, 0.72) 100%
-      ),
-      var(--prof-scene-bg, none);
-    background-position: center center;
+  .prof-header-bg-img {
+    opacity: 0.34;
+  }
+  .prof-header-card::before {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(255, 255, 255, 0.76) 55%,
+      rgba(255, 255, 255, 0.36) 100%
+    );
   }
 }
 
-html.workshop-mode .prof-header-card {
-  background-image: none !important;
+html.workshop-mode .prof-header-bg-img,
+html.workshop-mode .prof-header-card::before {
+  display: none !important;
 }
 
 /* Водяной знак официального символа Северстали на синих карточках */
@@ -4980,12 +5006,12 @@ html.workshop-mode .prof-header-card {
 .hero-dashboard::after {
   content: "";
   position: absolute;
-  right: -18px;
-  bottom: -18px;
-  width: 148px;
-  height: 148px;
+  right: -14px;
+  bottom: -14px;
+  width: 168px;
+  height: 168px;
   background: url("../media/brand/unity_white.png") no-repeat center / contain;
-  opacity: 0.07;
+  opacity: 0.14;
   pointer-events: none;
   z-index: 0;
 }
