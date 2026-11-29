@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=56">
+  <link rel="stylesheet" href="css/style.css?v=57">
 </head>
 <body>
   <!-- Шапка с матовым стеклом и чёткими SVG-иконками -->
@@ -50,6 +50,8 @@
           <div id="headerMoreMenu" class="more-menu-dropdown" hidden>
             <button type="button" id="moreJournalBtn" class="more-menu-item">Журнал инструктажей</button>
             <button type="button" id="moreMasterBtn" class="more-menu-item">Памятка мастеру</button>
+            <button type="button" id="moreSafetyRulesBtn" class="more-menu-item">Знаки, LOTO и Стоп-право</button>
+            <button type="button" id="moreHazardBtn" class="more-menu-item">Сообщить об опасности</button>
             <button type="button" id="moreGlossaryBtn" class="more-menu-item">Глоссарий терминов</button>
             <button type="button" id="moreWorkshopModeBtn" class="more-menu-item">Режим в цеху: Выкл</button>
             <button type="button" id="moreOnboardingBtn" class="more-menu-item">Гид по сайту</button>
@@ -150,18 +152,8 @@
           </div>
         </div>
 
-        <div class="about-account-cta-box" id="aboutAccountCtaBox">
-          <div class="about-account-cta-text">
-            <strong>Для доступа ко всем функциям создайте аккаунт или войдите</strong>
-            <p>
-              После регистрации (по уникальному табельному номеру) откроются: ваш личный статус обучения по выбранной профессии, сохранение чек-листа и сданного теста между устройствами, подсказки по сайту и доступ к правам на PDF от администратора.
-            </p>
-          </div>
-          <div class="about-cta-btns">
-            <button type="button" id="aboutCreateAccBtn" class="btn btn-hero-primary">Создать аккаунт</button>
-            <button type="button" id="aboutLoginAccBtn" class="btn btn-hero-ghost">Войти в аккаунт</button>
-            <button type="button" id="aboutScrollProfsBtn" class="btn btn-hero-ghost">К профессиям &darr;</button>
-          </div>
+        <div class="about-compact-footer">
+          <button type="button" id="aboutScrollProfsBtn" class="btn btn-hero-ghost">Перейти к выбору профессии &darr;</button>
         </div>
       </section>
       </div>
@@ -384,6 +376,7 @@
             <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="ppe">
               <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
               <span>Обязательные СИЗ</span>
+              <span id="sidebarPpeBadge" class="side-badge side-badge-ok mono" hidden>&#10003; СИЗ</span>
             </button>
             <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="risks">
               <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
@@ -403,6 +396,7 @@
             <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="quiz">
               <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
               <span>Тест (18) и журнал</span>
+              <span id="sidebarQuizBadge" class="side-badge mono">0/18</span>
             </button>
 
             <div class="sidebar-group-label">Материалы</div>
@@ -472,6 +466,10 @@
           <div id="secPanelRisks" class="stage-panel" role="tabpanel" hidden>
             <div class="stage-head">
               <h3>Главные риски (TOP-10) и категорические запреты ИОТ</h3>
+              <div class="risk-head-tools">
+                <button type="button" id="openSafetyFromRisksBtn" class="btn btn-secondary btn-sm">Знаки, LOTO и Стоп-право</button>
+                <button type="button" id="openHazardFromRisksBtn" class="btn btn-primary-sm">Сообщить об опасности</button>
+              </div>
             </div>
             <div class="info-grid">
               <div class="info-block info-risk">
@@ -617,6 +615,30 @@
           </div>
         </div>
       </div>
+
+      <!-- Фиксированная нижняя панель быстрого доступа на телефоне (внутри профессии) -->
+      <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Быстрые разделы" hidden>
+        <button type="button" class="mbn-btn" data-section="ppe">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>СИЗ</span>
+        </button>
+        <button type="button" class="mbn-btn" data-section="risks">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Риски</span>
+        </button>
+        <button type="button" class="mbn-btn" data-section="checklist">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Чек-лист</span>
+        </button>
+        <button type="button" class="mbn-btn" data-section="emergency">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>ЧС</span>
+        </button>
+        <button type="button" id="mbnMenuBtn" class="mbn-btn">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <span>Меню</span>
+        </button>
+      </nav>
     </section>
   </main>
 
@@ -988,6 +1010,7 @@
           </div>
           <div id="accProfSpecName" class="acc-profile-spec">Специальность</div>
           <div id="accProfSummaryStats" class="acc-profile-stats"></div>
+          <div id="accPermitCard" class="acc-permit-card"></div>
         </div>
 
         <div class="acc-form" style="margin-top: 12px;">
@@ -1012,7 +1035,73 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=56"></script>
-  <script src="js/app.js?v=56"></script>
+  <!-- Модальное окно: Знаки цеха, LOTO и Право на отказ (Стоп-право) -->
+  <dialog id="safetyRulesDialog" class="dialog dialog-wide">
+    <div class="dialog-header">
+      <h3>Знаки цеха, LOTO и «Стоп-право»</h3>
+      <button type="button" id="closeSafetyRulesBtn" class="btn-close" aria-label="Закрыть">&times;</button>
+    </div>
+    <div class="dialog-body">
+      <div class="safety-tabs" role="tablist" aria-label="Разделы промышленной безопасности">
+        <button type="button" class="safety-tab-btn active" data-stab="signs" role="tab" aria-selected="true">Знаки и сигналы</button>
+        <button type="button" class="safety-tab-btn" data-stab="loto" role="tab" aria-selected="false">LOTO и допуск</button>
+        <button type="button" class="safety-tab-btn" data-stab="stop" role="tab" aria-selected="false">Стоп-право (кейсы)</button>
+      </div>
+      <div id="safetyTabSigns" class="safety-tab-pane"></div>
+      <div id="safetyTabLoto" class="safety-tab-pane" hidden></div>
+      <div id="safetyTabStop" class="safety-tab-pane" hidden></div>
+    </div>
+  </dialog>
+
+  <!-- Модальное окно: Сообщить об опасности (Охота на риски / Near Miss) -->
+  <dialog id="hazardDialog" class="dialog dialog-wide">
+    <div class="dialog-header">
+      <h3>Сообщить об опасности (Демо «Охота на риски»)</h3>
+      <button type="button" id="closeHazardBtn" class="btn-close" aria-label="Закрыть">&times;</button>
+    </div>
+    <div class="dialog-body">
+      <p class="muted" style="font-size:0.85rem; margin-top:0;">
+        Зафиксируйте потенциально опасную ситуацию на участке до того, как произойдёт травма. В прототипе обращения сохраняются локально на устройстве.
+      </p>
+      <form id="hazardForm" class="hazard-form">
+        <div class="hazard-form-row">
+          <label class="fb-label">
+            <span>Участок / Цех *</span>
+            <select id="hazardAreaSelect" required></select>
+          </label>
+          <label class="fb-label">
+            <span>Категория риска *</span>
+            <select id="hazardTypeSelect" required>
+              <option value="Снято / неисправно ограждение">Снято / неисправно ограждение</option>
+              <option value="Загазованность / утечка газа, пара">Загазованность / утечка газа, пара</option>
+              <option value="Пролив масла, воды или шлака">Пролив масла, воды или шлака</option>
+              <option value="Неисправный инструмент / СИЗ">Неисправный инструмент / СИЗ</option>
+              <option value="Электроопасность / нет бирки LOTO">Электроопасность / нет бирки LOTO</option>
+              <option value="Транспорт / БелАЗ / обзор">Транспорт / БелАЗ / обзор</option>
+            </select>
+          </label>
+        </div>
+        <label class="fb-label">
+          <span>Что именно произошло и где? *</span>
+          <textarea id="hazardDescInput" rows="2" required placeholder="Например: на проходе у конвертера №2 пролито масло, скользкий пол"></textarea>
+        </label>
+        <div class="hazard-form-actions">
+          <label class="hazard-urgent-check">
+            <input type="checkbox" id="hazardUrgentCheck">
+            <span>Критично — работы приостановлены («Стоп-право»)</span>
+          </label>
+          <button type="submit" class="btn btn-primary-sm">Отправить сигнал</button>
+        </div>
+      </form>
+      <div class="hazard-list-head">
+        <strong>Журнал сигналов об опасностях (<span id="hazardCountBadge">0</span>)</strong>
+        <button type="button" id="clearHazardsBtn" class="btn btn-secondary btn-sm">Очистить список</button>
+      </div>
+      <div id="hazardList" class="hazard-list"></div>
+    </div>
+  </dialog>
+
+  <script src="js/data.js?v=57"></script>
+  <script src="js/app.js?v=57"></script>
 </body>
 </html>

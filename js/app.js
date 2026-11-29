@@ -115,7 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch {}
   }
 
-  const guestProgress = { checks: {}, passedQuizzes: {} };
+  const guestProgress = { checks: {}, passedQuizzes: {}, passedTrainers: {} };
 
   function loadAccounts() {
     try {
@@ -159,7 +159,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function getAccountProgress(accId) {
     const map = loadAllAccProgress();
-    return map[accId] || { checks: {}, passedQuizzes: {} };
+    const p = map[accId] || { checks: {}, passedQuizzes: {}, passedTrainers: {} };
+    if (!p.checks) p.checks = {};
+    if (!p.passedQuizzes) p.passedQuizzes = {};
+    if (!p.passedTrainers) p.passedTrainers = {};
+    return p;
   }
 
   function loadProgress() {
@@ -253,9 +257,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // Элементы полноэкранного описания портала и гида внутри профессии
   const aboutFullScreen = document.getElementById("aboutFullScreen");
   const aboutHideBtn = document.getElementById("aboutHideBtn");
-  const aboutAccountCtaBox = document.getElementById("aboutAccountCtaBox");
-  const aboutCreateAccBtn = document.getElementById("aboutCreateAccBtn");
-  const aboutLoginAccBtn = document.getElementById("aboutLoginAccBtn");
   const aboutScrollProfsBtn = document.getElementById("aboutScrollProfsBtn");
   const aboutCompactSlot = document.getElementById("aboutCompactSlot");
   const aboutShowBtn = document.getElementById("aboutShowBtn");
@@ -327,6 +328,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const checklistItems = document.getElementById("checklistItems");
   const checklistProgress = document.getElementById("checklistProgress");
   const sidebarCheckBadge = document.getElementById("sidebarCheckBadge");
+  const sidebarPpeBadge = document.getElementById("sidebarPpeBadge");
+  const sidebarQuizBadge = document.getElementById("sidebarQuizBadge");
+  const mobileBottomNav = document.getElementById("mobileBottomNav");
+  const mbnMenuBtn = document.getElementById("mbnMenuBtn");
+  const mbnSectionBtns = Array.from(document.querySelectorAll(".mbn-btn[data-section]"));
   const quizContainer = document.getElementById("quizContainer");
   const resetQuizBtn = document.getElementById("resetQuizBtn");
   const docsDownloadList = document.getElementById("docsDownloadList");
@@ -386,11 +392,37 @@ document.addEventListener("DOMContentLoaded", () => {
     const totalChecks = prof.checklist.length;
     const doneChecks = prof.checklist.filter((_, idx) => Boolean(accProg.checks[`${prof.id}_${idx}`])).length;
     const testPassed = Boolean(accProg.passedQuizzes[prof.id]);
+    const trainerPassed = Boolean(accProg.passedTrainers && accProg.passedTrainers[prof.id]);
     const pct = Math.round((doneChecks / Math.max(1, totalChecks)) * 50 + (testPassed ? 50 : 0));
-    const myProtocols = getJournalHistory().filter((it) =>
+    const myRecords = getJournalHistory().filter((it) =>
       it.accountId ? it.accountId === acc.id && it.profId === prof.id : it.prof === prof.title
-    ).length;
-    return { prof, totalChecks, doneChecks, testPassed, pct, myProtocols };
+    );
+    const myProtocols = myRecords.length;
+    return { prof, totalChecks, doneChecks, testPassed, trainerPassed, pct, myProtocols, lastRecord: myRecords[0] || null };
+  }
+
+  // Расчёт ориентировочной даты следующего повторного инструктажа (раз в 3 мес. по ГОСТ 12.0.004 для опасных профессий)
+  function getNextBriefingDateLabel(acc) {
+    const baseTs = acc && acc.createdAt ? new Date(acc.createdAt).getTime() : Date.now();
+    const baseDate = Number.isFinite(baseTs) ? new Date(baseTs) : new Date();
+    const nextDate = new Date(baseDate);
+    nextDate.setMonth(nextDate.getMonth() + 3);
+    return nextDate.toLocaleDateString("ru-RU");
+  }
+
+  function updateSidebarBadges() {
+    if (!currentProfession) return;
+    const pid = currentProfession.id;
+    const quizPassed = Boolean(progress.passedQuizzes && progress.passedQuizzes[pid]);
+    const trainerPassed = Boolean(progress.passedTrainers && progress.passedTrainers[pid]);
+    if (sidebarPpeBadge) {
+      sidebarPpeBadge.hidden = !trainerPassed;
+    }
+    if (sidebarQuizBadge) {
+      sidebarQuizBadge.textContent = quizPassed ? "✓ Сдан" : `0/${currentProfession.quiz.length}`;
+      sidebarQuizBadge.classList.toggle("side-badge-ok", quizPassed);
+      sidebarQuizBadge.classList.toggle("side-badge-warn", !quizPassed);
+    }
   }
 
   function formatShortWorkerName(fullName) {
@@ -419,7 +451,10 @@ document.addEventListener("DOMContentLoaded", () => {
     updateHomeDashboard();
     renderAboutScreenState();
     renderOnboardingState();
-    if (currentProfession) renderProfOnboardingState();
+    if (currentProfession) {
+      renderProfOnboardingState();
+      updateSidebarBadges();
+    }
   }
 
   const aboutTopStrip = document.getElementById("aboutTopStrip");
@@ -428,7 +463,6 @@ document.addEventListener("DOMContentLoaded", () => {
   let aboutExpandedByUser = false;
 
   function renderAboutScreenState() {
-    const acc = getActiveAccount();
     if (aboutAccordionWrap) aboutAccordionWrap.classList.toggle("open", aboutExpandedByUser);
     if (aboutTopStrip) aboutTopStrip.hidden = false;
     if (aboutTopOpenBtn) {
@@ -436,7 +470,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     aboutCompactSlot.hidden = true;
     aboutHideBtn.hidden = true;
-    aboutAccountCtaBox.hidden = Boolean(acc);
   }
 
   function openAboutPanelAnimated() {
@@ -1017,6 +1050,8 @@ document.addEventListener("DOMContentLoaded", () => {
     homeScreen.hidden = true;
     professionScreen.hidden = false;
     headerDrawerBtn.hidden = false;
+    if (mobileBottomNav) mobileBottomNav.hidden = false;
+    document.body.classList.add("has-bottom-nav");
     clearOnboardingHighlight();
 
     switchSection(section, false);
@@ -1026,6 +1061,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderPpeTab();
     renderEmergencyCases();
     renderDocsState();
+    updateSidebarBadges();
     renderProfOnboardingState(false);
 
     if (pushHistory) {
@@ -1043,6 +1079,8 @@ document.addEventListener("DOMContentLoaded", () => {
     professionScreen.hidden = true;
     homeScreen.hidden = false;
     headerDrawerBtn.hidden = true;
+    if (mobileBottomNav) mobileBottomNav.hidden = true;
+    document.body.classList.remove("has-bottom-nav");
     closeDrawer();
     clearOnboardingHighlight();
     profOnboardingSlot.hidden = true;
@@ -1124,6 +1162,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const active = key === target;
       sectionPanels[key].hidden = !active;
       sectionPanels[key].classList.toggle("active", active);
+    });
+    mbnSectionBtns.forEach((b) => {
+      b.classList.toggle("active", b.dataset.section === target);
     });
     closeDrawer();
 
@@ -1318,6 +1359,13 @@ document.addEventListener("DOMContentLoaded", () => {
             if (scoreEl) scoreEl.textContent = `${solvedCount} / ${tasks.length}`;
             fb.className = "ppe-task-feedback ok";
             fb.innerHTML = `<strong>&#10003; Правильно:</strong> ${opt.note}`;
+            if (solvedCount === tasks.length && currentProfession) {
+              if (!progress.passedTrainers) progress.passedTrainers = {};
+              progress.passedTrainers[currentProfession.id] = true;
+              saveProgress();
+              updateSidebarBadges();
+              updateHomeDashboard();
+            }
           } else {
             btn.classList.add("wrong");
             allBtns.forEach((b, bIdx) => {
@@ -1885,6 +1933,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (passed) {
               progress.passedQuizzes[currentProfession.id] = true;
               saveProgress();
+              updateSidebarBadges();
               updateHomeDashboard();
             }
           }
@@ -2866,10 +2915,23 @@ document.addEventListener("DOMContentLoaded", () => {
       profStatusBadge.textContent = `${status.pct}%`;
       profSpecName.textContent = `Специальность: ${status.prof.title} (${status.prof.department})`;
       profSummaryStats.innerHTML = `
-        Тест по специальности: <strong>${status.testPassed ? "Сдан" : "Не сдан"}</strong><br>
+        Тест по специальности: <strong>${status.testPassed ? "Сдан" : "Не сдан"}</strong> • Тренажёр СИЗ: <strong>${status.trainerPassed ? "Пройден" : "Не пройден"}</strong><br>
         Чек-лист смены: <strong>${status.doneChecks} из ${status.totalChecks}</strong> • Протоколов: <strong>${status.myProtocols}</strong><br>
         Доступ к PDF (ИОТ): <strong>${acc.canAccessDocs ? "Без пароля (выдан администратором)" : "По паролю"}</strong>
       `;
+      const permitCard = document.getElementById("accPermitCard");
+      if (permitCard) {
+        const nextBriefDate = getNextBriefingDateLabel(acc);
+        const readyToWork = status.testPassed && status.doneChecks === status.totalChecks;
+        permitCard.innerHTML = `
+          <div class="acc-permit-title">Электронный вкладыш по ОТ (Демо)</div>
+          <div>Статус допуска: <span class="${readyToWork ? "acc-permit-ok" : "acc-permit-wait"}">${
+            readyToWork ? "Готов к допуску (тест и чек-лист выполнены)" : "Требуется завершить чек-лист и тест"
+          }</span></div>
+          <div>Базовая инструкция: <strong>${status.prof.iotNumber}</strong></div>
+          <div>Следующий повторный инструктаж (ГОСТ 12.0.004, раз в 3 мес.): <strong>${nextBriefDate}</strong></div>
+        `;
+      }
       changeProfSelect.value = status.prof.id;
       saveProfMsg.hidden = true;
     }
@@ -2896,8 +2958,6 @@ document.addEventListener("DOMContentLoaded", () => {
     openAccountBtn.addEventListener("click", () => openAccountModal(loadAccounts().length ? "login" : "create"));
     heroCreateAccBtn.addEventListener("click", () => openAccountModal("create"));
     heroLoginAccBtn.addEventListener("click", () => openAccountModal("login"));
-    aboutCreateAccBtn.addEventListener("click", () => openAccountModal("create"));
-    aboutLoginAccBtn.addEventListener("click", () => openAccountModal("login"));
     dashManageAccBtn.addEventListener("click", () => openAccountModal("profile"));
     document.querySelectorAll(".guest-open-acc-btn").forEach((btn) => {
       btn.addEventListener("click", () => openAccountModal("create"));
@@ -3265,9 +3325,52 @@ document.addEventListener("DOMContentLoaded", () => {
         badge: "Памятка мастеру · Пятиминутка",
         title: m.step,
         text: m.text,
-        action: () => masterGuideDialog.showModal()
+        action: () => masterDialog && masterDialog.showModal()
       });
     });
+
+    if (data.safetyStandards) {
+      (data.safetyStandards.pipes || []).forEach((p) => {
+        entries.push({
+          badge: "Знаки и трубы цеха",
+          title: p.name,
+          text: `${p.meaning}. ${p.rule}`,
+          action: () => openSafetyRulesModal("signs")
+        });
+      });
+      (data.safetyStandards.signals || []).forEach((s) => {
+        entries.push({
+          badge: "Сигналы в цеху",
+          title: s.title,
+          text: s.action,
+          action: () => openSafetyRulesModal("signs")
+        });
+      });
+      (data.safetyStandards.lotoSteps || []).forEach((st) => {
+        entries.push({
+          badge: "LOTO и бирочная система",
+          title: `Шаг ${st.num}: ${st.title}`,
+          text: st.desc,
+          action: () => openSafetyRulesModal("loto")
+        });
+      });
+      (data.safetyStandards.lotoProfExamples || []).forEach((ex) => {
+        entries.push({
+          badge: "LOTO по специальности",
+          title: ex.title,
+          text: ex.detail,
+          action: () => openSafetyRulesModal("loto")
+        });
+      });
+      (data.safetyStandards.stopRightCases || []).forEach((c) => {
+        entries.push({
+          badge: `Стоп-право · ${c.profTag}`,
+          title: "Право на отказ от опасной работы",
+          text: `${c.question} ${c.explanation}`,
+          action: () => openSafetyRulesModal("stop")
+        });
+      });
+    }
 
     (data.glossary || []).forEach((g) => {
       entries.push({
@@ -3453,5 +3556,333 @@ document.addEventListener("DOMContentLoaded", () => {
       closeMoreMenu();
       toggleWorkshopMode();
     });
+  }
+
+  // Нижняя мобильная панель быстрого доступа внутри профессии
+  mbnSectionBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!currentProfession) return;
+      switchSection(btn.dataset.section, true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+  if (mbnMenuBtn) {
+    mbnMenuBtn.addEventListener("click", openDrawer);
+  }
+
+  // Модуль: Знаки цеха, LOTO и «Стоп-право»
+  const safetyRulesDialog = document.getElementById("safetyRulesDialog");
+  const closeSafetyRulesBtn = document.getElementById("closeSafetyRulesBtn");
+  const moreSafetyRulesBtn = document.getElementById("moreSafetyRulesBtn");
+  const openSafetyFromRisksBtn = document.getElementById("openSafetyFromRisksBtn");
+  const safetyTabBtns = Array.from(document.querySelectorAll(".safety-tab-btn"));
+  const safetyTabSigns = document.getElementById("safetyTabSigns");
+  const safetyTabLoto = document.getElementById("safetyTabLoto");
+  const safetyTabStop = document.getElementById("safetyTabStop");
+
+  function renderSafetyRulesContent() {
+    const st = data.safetyStandards;
+    if (!st) return;
+    if (safetyTabSigns) {
+      safetyTabSigns.innerHTML = `
+        <h4 class="safety-subhead">Цветовая маркировка трубопроводов (ГОСТ)</h4>
+        <div class="pipe-grid">
+          ${st.pipes
+            .map(
+              (p) => `
+            <div class="pipe-card" style="--pipe-color:${p.color};">
+              <strong>${p.name}</strong>
+              <div class="pipe-card-meaning">${p.meaning}</div>
+              <p>${p.rule}</p>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+        <h4 class="safety-subhead">Звуковые и световые сигналы в цеху</h4>
+        <div class="signal-list">
+          ${st.signals
+            .map(
+              (s) => `
+            <div class="signal-item">
+              <div class="signal-item-head">
+                <span class="signal-badge">${s.badge}</span>
+                <strong>${s.title}</strong>
+              </div>
+              <div class="muted" style="font-size:0.82rem;">${s.action}</div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+        <h4 class="safety-subhead">Ключевые знаки безопасности</h4>
+        <div class="signal-list">
+          ${st.signs
+            .map(
+              (sg) => `
+            <div class="signal-item">
+              <div class="signal-item-head">
+                <span class="signal-badge ${sg.kind}">${sg.code}</span>
+                <strong>${sg.title}</strong>
+              </div>
+              <div class="muted" style="font-size:0.82rem;">${sg.text}</div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      `;
+    }
+
+    if (safetyTabLoto) {
+      safetyTabLoto.innerHTML = `
+        <h4 class="safety-subhead">5 обязательных шагов LOTO и бирочной системы</h4>
+        <div class="loto-steps-list">
+          ${st.lotoSteps
+            .map(
+              (step) => `
+            <div class="loto-step-item">
+              <div class="loto-step-num">${step.num}</div>
+              <div>
+                <strong style="font-size:0.88rem;">${step.title}</strong>
+                <div class="muted" style="font-size:0.82rem;">${step.desc}</div>
+              </div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+        <h4 class="safety-subhead">Применение в наших 6 профессиях</h4>
+        <div class="loto-prof-grid">
+          ${st.lotoProfExamples
+            .map(
+              (ex) => `
+            <div class="loto-prof-item">
+              <strong style="font-size:0.86rem; color:var(--primary);">${ex.title}</strong>
+              <div class="muted" style="font-size:0.82rem; margin-top:2px;">${ex.detail}</div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      `;
+    }
+
+    if (safetyTabStop) {
+      safetyTabStop.innerHTML = `
+        <p class="muted" style="font-size:0.84rem; margin-top:0;">
+          Работник ПАО «Северсталь» имеет право и обязан отказаться от выполнения работы при непосредственной угрозе жизни и здоровью. Проверьте себя на 4 ситуациях:
+        </p>
+        <div class="stop-cases-list" id="stopCasesWrap"></div>
+      `;
+      const wrap = safetyTabStop.querySelector("#stopCasesWrap");
+      st.stopRightCases.forEach((sc, idx) => {
+        const card = document.createElement("div");
+        card.className = "stop-case-card";
+        card.innerHTML = `
+          <span class="stop-case-tag">${sc.profTag}</span>
+          <p class="stop-case-q">${idx + 1}. ${sc.question}</p>
+        `;
+        const fb = document.createElement("div");
+        fb.className = "quiz-case-explain";
+        fb.hidden = true;
+
+        sc.options.forEach((opt, optIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quiz-option";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => {
+            const all = card.querySelectorAll(".quiz-option");
+            all.forEach((b) => (b.disabled = true));
+            if (optIdx === sc.correctIndex) {
+              btn.classList.add("correct");
+            } else {
+              btn.classList.add("wrong");
+              all[sc.correctIndex].classList.add("correct");
+            }
+            fb.innerHTML = `<strong>Разбор по «Стоп-праву»:</strong> ${sc.explanation}`;
+            fb.hidden = false;
+          });
+          card.appendChild(btn);
+        });
+        card.appendChild(fb);
+        wrap.appendChild(card);
+      });
+    }
+  }
+
+  function switchSafetyTab(tab) {
+    safetyTabBtns.forEach((b) => {
+      const active = b.dataset.stab === tab;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+    if (safetyTabSigns) safetyTabSigns.hidden = tab !== "signs";
+    if (safetyTabLoto) safetyTabLoto.hidden = tab !== "loto";
+    if (safetyTabStop) safetyTabStop.hidden = tab !== "stop";
+  }
+
+  function openSafetyRulesModal(tab = "signs") {
+    if (!safetyRulesDialog) return;
+    renderSafetyRulesContent();
+    switchSafetyTab(tab);
+    safetyRulesDialog.showModal();
+  }
+
+  safetyTabBtns.forEach((b) => {
+    b.addEventListener("click", () => switchSafetyTab(b.dataset.stab));
+  });
+  if (closeSafetyRulesBtn && safetyRulesDialog) {
+    closeSafetyRulesBtn.addEventListener("click", () => safetyRulesDialog.close());
+    safetyRulesDialog.addEventListener("click", (e) => {
+      if (e.target === safetyRulesDialog) safetyRulesDialog.close();
+    });
+  }
+  if (moreSafetyRulesBtn) {
+    moreSafetyRulesBtn.addEventListener("click", () => {
+      closeMoreMenu();
+      openSafetyRulesModal("signs");
+    });
+  }
+  if (openSafetyFromRisksBtn) {
+    openSafetyFromRisksBtn.addEventListener("click", () => openSafetyRulesModal("loto"));
+  }
+
+  // Модуль: Сообщить об опасности (Демо «Охота на риски»)
+  const HAZARDS_KEY = "severstal_hazard_reports_v1";
+  const hazardDialog = document.getElementById("hazardDialog");
+  const closeHazardBtn = document.getElementById("closeHazardBtn");
+  const moreHazardBtn = document.getElementById("moreHazardBtn");
+  const openHazardFromRisksBtn = document.getElementById("openHazardFromRisksBtn");
+  const hazardForm = document.getElementById("hazardForm");
+  const hazardAreaSelect = document.getElementById("hazardAreaSelect");
+  const hazardTypeSelect = document.getElementById("hazardTypeSelect");
+  const hazardDescInput = document.getElementById("hazardDescInput");
+  const hazardUrgentCheck = document.getElementById("hazardUrgentCheck");
+  const hazardList = document.getElementById("hazardList");
+  const hazardCountBadge = document.getElementById("hazardCountBadge");
+  const clearHazardsBtn = document.getElementById("clearHazardsBtn");
+
+  if (hazardAreaSelect) {
+    hazardAreaSelect.innerHTML =
+      data.professions.map((p) => `<option value="${p.department} (${p.title})">${p.department} (${p.title})</option>`).join("") +
+      '<option value="Общезаводская территория / проходы">Общезаводская территория / проходы</option>';
+  }
+
+  function loadHazardReports() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(HAZARDS_KEY));
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveHazardReports(list) {
+    try {
+      localStorage.setItem(HAZARDS_KEY, JSON.stringify(list.slice(0, 30)));
+    } catch {}
+  }
+
+  function renderHazardReports() {
+    if (!hazardList) return;
+    const list = loadHazardReports();
+    if (hazardCountBadge) hazardCountBadge.textContent = String(list.length);
+    if (!list.length) {
+      hazardList.innerHTML = '<p class="muted" style="font-size:0.84rem;">Пока нет отправленных сигналов. Если увидели нарушение или опасную зону — зафиксируйте здесь.</p>';
+      return;
+    }
+    hazardList.innerHTML = "";
+    list.forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "hazard-card" + (item.urgent ? " urgent" : "") + (item.resolved ? " resolved" : "");
+      card.innerHTML = `
+        <div class="hazard-card-top">
+          <strong>${item.area}</strong>
+          <span class="hazard-status-pill">${item.resolved ? "Устранено" : item.urgent ? "Критично • Стоп-работа" : "Передано мастеру (демо)"}</span>
+        </div>
+        <div style="font-size:0.82rem; font-weight:700; color:var(--primary); margin-bottom:2px;">${item.type}</div>
+        <div style="font-size:0.83rem; line-height:1.4;">${item.desc}</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px; gap:8px; flex-wrap:wrap;">
+          <span class="muted" style="font-size:0.75rem;">${item.date} • ${item.author}</span>
+          ${
+            !item.resolved
+              ? `<button type="button" class="btn btn-secondary btn-sm hazard-resolve-btn">Отметить устранённым</button>`
+              : ""
+          }
+        </div>
+      `;
+      const resBtn = card.querySelector(".hazard-resolve-btn");
+      if (resBtn) {
+        resBtn.addEventListener("click", () => {
+          const all = loadHazardReports();
+          const target = all.find((x) => x.id === item.id);
+          if (target) {
+            target.resolved = true;
+            saveHazardReports(all);
+            renderHazardReports();
+          }
+        });
+      }
+      hazardList.appendChild(card);
+    });
+  }
+
+  function openHazardModal() {
+    if (!hazardDialog) return;
+    if (currentProfession && hazardAreaSelect) {
+      const optVal = `${currentProfession.department} (${currentProfession.title})`;
+      if ([...hazardAreaSelect.options].some((o) => o.value === optVal)) {
+        hazardAreaSelect.value = optVal;
+      }
+    }
+    renderHazardReports();
+    hazardDialog.showModal();
+  }
+
+  if (hazardForm) {
+    hazardForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const desc = hazardDescInput.value.trim();
+      if (!desc) return;
+      const acc = getActiveAccount();
+      const list = loadHazardReports();
+      list.unshift({
+        id: "hz_" + Date.now(),
+        area: hazardAreaSelect.value,
+        type: hazardTypeSelect.value,
+        desc: desc.replace(/</g, "&lt;").replace(/>/g, "&gt;"),
+        urgent: Boolean(hazardUrgentCheck && hazardUrgentCheck.checked),
+        resolved: false,
+        author: acc ? formatShortWorkerName(acc.fullName) : "Работник (гость)",
+        date: new Date().toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+      });
+      saveHazardReports(list);
+      hazardDescInput.value = "";
+      if (hazardUrgentCheck) hazardUrgentCheck.checked = false;
+      renderHazardReports();
+    });
+  }
+  if (clearHazardsBtn) {
+    clearHazardsBtn.addEventListener("click", () => {
+      saveHazardReports([]);
+      renderHazardReports();
+    });
+  }
+  if (closeHazardBtn && hazardDialog) {
+    closeHazardBtn.addEventListener("click", () => hazardDialog.close());
+    hazardDialog.addEventListener("click", (e) => {
+      if (e.target === hazardDialog) hazardDialog.close();
+    });
+  }
+  if (moreHazardBtn) {
+    moreHazardBtn.addEventListener("click", () => {
+      closeMoreMenu();
+      openHazardModal();
+    });
+  }
+  if (openHazardFromRisksBtn) {
+    openHazardFromRisksBtn.addEventListener("click", openHazardModal);
   }
 });
