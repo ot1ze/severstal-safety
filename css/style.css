@@ -4908,6 +4908,7 @@ html.workshop-mode .hazard-card {
 
   .brand {
     order: 1;
+    margin-right: 6px;
   }
 
   .header-burger-btn {
@@ -4924,16 +4925,22 @@ html.workshop-mode .hazard-card {
 
   #openAccountBtn {
     order: 5;
-    margin-left: auto;
-    max-width: calc(100% - 130px);
+    flex: 1 1 0 !important;
+    min-width: 0;
+    max-width: none !important;
+    margin-left: 2px;
+    justify-content: center;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 12px !important;
   }
 
   .header-actions .btn {
     flex: 0 1 auto !important;
-    height: 36px;
-    min-height: 36px;
+    height: 36px !important;
+    min-height: 36px !important;
     padding: 0 10px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     white-space: nowrap;
   }
 
