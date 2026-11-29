@@ -4,17 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="text-scale" content="scale">
+  <meta name="description" content="Цифровая медиатека инструктажей по охране труда для работников ПАО «Северсталь»: 6 профессий, видеоинструктаж, СИЗ, чек-лист смены, тесты и SOS-памятка.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Инструктажи по ОТ — ПАО «Северсталь»">
+  <meta property="og:description" content="Шпаргалка по охране труда: главные риски, СИЗ, чек-лист перед сменой, тест из 18 заданий и плакат с QR-кодом. Работает офлайн.">
   <title>Инструктажи по ОТ - ПАО «Северсталь»</title>
-  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=37">
-  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=37">
+  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=61">
+  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=61">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#002f6c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=60">
+  <link rel="stylesheet" href="css/style.css?v=61">
 </head>
 <body>
+  <noscript>
+    <div style="padding:16px;background:#fee2e2;color:#991b1b;font-family:sans-serif;text-align:center;">
+      Для работы портала «Инструктажи по ОТ» необходимо включить JavaScript в настройках браузера.
+    </div>
+  </noscript>
   <!-- Шапка с матовым стеклом и чёткими SVG-иконками -->
   <header class="header">
     <div class="container header-inner">
@@ -238,7 +247,7 @@
         <div class="section-head" style="margin-bottom: 10px;">
           <h2>Основные производственные профессии</h2>
           <div class="search-wrap">
-            <input type="search" id="profSearchInput" class="prof-search-input" placeholder="Поиск профессии, цеха или ИОТ...">
+            <input type="search" id="profSearchInput" class="prof-search-input" placeholder="Поиск профессии, цеха или ИОТ..." aria-label="Поиск профессии, цеха или ИОТ">
           </div>
         </div>
         <div id="riskFilterBar" class="risk-filter-bar" role="group" aria-label="Фильтр по смертельным рискам TOP-10"></div>
@@ -600,7 +609,7 @@
                 Введите пароль команды/преподавателя, чтобы открывать и скачивать оригинальные PDF-документы ПАО «Северсталь».
               </p>
               <div class="docs-unlock-row">
-                <input type="password" id="docsPassInput" placeholder="Введите пароль доступа...">
+                <input type="password" id="docsPassInput" placeholder="Введите пароль доступа..." aria-label="Пароль доступа к официальным ИОТ">
                 <button type="button" id="docsUnlockBtn" class="btn btn-primary-sm">Разблокировать</button>
               </div>
               <div id="docsPassError" class="muted" style="color: var(--accent); font-size: 0.82rem; margin-top: 6px;" hidden>
@@ -661,7 +670,7 @@
     </div>
     <div class="dialog-body">
       <video id="quickVideoPlayer" class="briefing-video" controls playsinline preload="metadata" style="border-radius: 8px;">
-        <source src="media/videos/vvodny.mp4?v=44" type="video/mp4">
+        <source src="media/videos/vvodny.mp4?v=61" type="video/mp4">
       </video>
     </div>
   </dialog>
@@ -689,7 +698,7 @@
       <button type="button" id="closeGlobalSearchBtn" class="btn-close" aria-label="Закрыть">&times;</button>
     </div>
     <div class="dialog-search-wrap">
-      <input type="search" id="globalSearchInput" class="dialog-search" placeholder="Например: ожог, газ CO, каска, перчатки, кран...">
+      <input type="search" id="globalSearchInput" class="dialog-search" placeholder="Например: ожог, газ CO, каска, перчатки, кран..." aria-label="Быстрый поиск по всем инструкциям">
     </div>
     <div id="globalSearchResults" class="dialog-body global-search-list"></div>
   </dialog>
@@ -701,7 +710,7 @@
       <button type="button" id="closeGlossaryBtn" class="btn-close" aria-label="Закрыть">&times;</button>
     </div>
     <div class="dialog-search-wrap">
-      <input type="search" id="glossarySearch" class="dialog-search" placeholder="Поиск термина (СИЗ, LOTO, ПЛА)...">
+      <input type="search" id="glossarySearch" class="dialog-search" placeholder="Поиск термина (СИЗ, LOTO, ПЛА)..." aria-label="Поиск термина в глоссарии">
     </div>
     <div id="glossaryList" class="dialog-body"></div>
   </dialog>
@@ -1102,7 +1111,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=60"></script>
-  <script src="js/app.js?v=60"></script>
+  <script src="js/data.js?v=61"></script>
+  <script src="js/app.js?v=61"></script>
 </body>
 </html>

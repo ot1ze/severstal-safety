@@ -115,7 +115,34 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch {}
   }
 
-  const guestProgress = { checks: {}, passedQuizzes: {}, passedTrainers: {} };
+  const GUEST_PROGRESS_KEY = "severstal_guest_progress_v1";
+
+  // Универсальное экранирование HTML для пользовательского ввода
+  function esc(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function loadGuestProgress() {
+    const fallback = { checks: {}, passedQuizzes: {}, passedTrainers: {} };
+    try {
+      const raw = JSON.parse(localStorage.getItem(GUEST_PROGRESS_KEY));
+      if (!raw || typeof raw !== "object") return fallback;
+      return {
+        checks: raw.checks || {},
+        passedQuizzes: raw.passedQuizzes || {},
+        passedTrainers: raw.passedTrainers || {}
+      };
+    } catch {
+      return fallback;
+    }
+  }
+
+  const guestProgress = loadGuestProgress();
 
   function loadAccounts() {
     try {
@@ -175,7 +202,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function saveProgress() {
     const acc = getActiveAccount();
-    if (!acc) return;
+    if (!acc) {
+      try {
+        localStorage.setItem(GUEST_PROGRESS_KEY, JSON.stringify(guestProgress));
+      } catch {}
+      return;
+    }
     try {
       const map = loadAllAccProgress();
       map[acc.id] = progress;
@@ -1321,23 +1353,28 @@ document.addEventListener("DOMContentLoaded", () => {
       const indexedOpts = task.options.map((o, i) => ({ ...o, origIdx: i }));
       indexedOpts.sort(() => Math.random() - 0.5);
 
+      // Список профессий, для которых загружены реальные фото СИЗ
+      const hasPhotos = currentProfession.id === "steelmaker";
+
       indexedOpts.forEach((opt) => {
-        const imgPath = `media/ppe_trainer/${currentProfession.id}_${tIdx + 1}_${opt.origIdx + 1}.webp?v=45`;
+        const imgPath = `media/ppe_trainer/${currentProfession.id}_${tIdx + 1}_${opt.origIdx + 1}.webp?v=61`;
+        const svgHtml = getPpeSvgStub(opt.label);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "ppe-opt-card";
         btn.innerHTML = `
           <div class="ppe-opt-photo">
-            <img src="${imgPath}" alt="${opt.label}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'; const zb=this.parentElement.querySelector('.ppe-opt-zoom-btn'); if(zb) zb.style.display='none';">
-            <div class="ppe-opt-stub" style="display:none;">
-              <span>Место для фото СИЗ</span>
-              <code style="font-size:0.65rem;">${currentProfession.id}_${tIdx + 1}_${opt.origIdx + 1}.webp</code>
-            </div>
-            <span class="ppe-opt-zoom-btn" role="button" tabindex="0" title="Увеличить фото СИЗ" aria-label="Увеличить фото">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-            </span>
+            ${
+              hasPhotos
+                ? `<img src="${imgPath}" alt="${esc(opt.label)}" loading="lazy" width="220" height="160" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'; const zb=this.parentElement.querySelector('.ppe-opt-zoom-btn'); if(zb) zb.style.display='none';">
+                   <div class="ppe-svg-stub" style="display:none;">${svgHtml}</div>
+                   <span class="ppe-opt-zoom-btn" role="button" tabindex="0" title="Увеличить фото СИЗ" aria-label="Увеличить фото">
+                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                   </span>`
+                : `<div class="ppe-svg-stub">${svgHtml}</div>`
+            }
           </div>
-          <div class="ppe-opt-label">${opt.label}</div>
+          <div class="ppe-opt-label">${esc(opt.label)}</div>
         `;
         const zoomBtn = btn.querySelector(".ppe-opt-zoom-btn");
         if (zoomBtn) {
@@ -1385,15 +1422,42 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Подбор тематической SVG-иконки СИЗ по названию (для профессий без фото без лишних 404-запросов)
+  function getPpeSvgStub(label) {
+    const t = String(label || "").toLowerCase();
+    let icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+    let cat = "Средство защиты (ИОТ)";
+    if (/каск|подшлем|щиток|очк|экран|маск|сетк/i.test(t)) {
+      icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a8 8 0 0 1 16 0"/><path d="M2 14h20"/><path d="M12 6v8"/></svg>`;
+      cat = "Защита головы и глаз";
+    } else if (/краг|перчат|рукавиц|диэлектрическ/i.test(t)) {
+      icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10V5a2 2 0 0 0-4 0v9a6 6 0 0 0 12 0v-3a2 2 0 0 0-2-2z"/></svg>`;
+      cat = "Защита рук";
+    } else if (/костюм|куртк|жилет|фартук|халат|комбинезон/i.test(t)) {
+      icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3l4 3 4-3 5 3-2 5-2-1v11H7V10l-2 1-2-5z"/></svg>`;
+      cat = "Спецодежда";
+    } else if (/сапог|ботин|бот|обув|поднос/i.test(t)) {
+      icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v10l-3 3v3h16v-3l-5-2V4z"/></svg>`;
+      cat = "Спецобувь";
+    } else if (/газоанализ|самоспасат|респиратор|беруш|наушник/i.test(t)) {
+      icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="3"/><circle cx="12" cy="10" r="3"/><line x1="9" y1="16" x2="15" y2="16"/></svg>`;
+      cat = "Прибор / Дыхание / Слух";
+    } else if (/пояс|привяз|страхов/i.test(t)) {
+      icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>`;
+      cat = "Страховка от падения";
+    }
+    return `${icon}<span>${cat}</span>`;
+  }
+
   // Вкладка СИЗ с зумом (включая обзорную иллюстрацию рабочего в экипировке)
   function renderPpeTab() {
     setPpeMode("ref");
     const sqPath = `media/professions_square/${currentProfession.id}.webp`;
     ppeShowcaseBox.innerHTML = `
-      <img src="${sqPath}" alt="${currentProfession.title} - экипировка" class="ppe-showcase-img">
+      <img src="${sqPath}" alt="${esc(currentProfession.title)} - экипировка" class="ppe-showcase-img" loading="lazy" width="120" height="120">
       <div class="ppe-showcase-text">
-        <h4>Экипировка и рабочая зона: ${currentProfession.title}</h4>
-        <p>Полный комплект СИЗ по ${currentProfession.iotNumber} (${currentProfession.ppe.length} обязательные позиции). Нажмите на иллюстрацию, чтобы приблизить детали.</p>
+        <h4>Экипировка и рабочая зона: ${esc(currentProfession.title)}</h4>
+        <p>Полный комплект СИЗ по ${esc(currentProfession.iotNumber)} (${currentProfession.ppe.length} обязательные позиции). Нажмите на иллюстрацию, чтобы приблизить детали.</p>
       </div>
     `;
     const showcaseImg = ppeShowcaseBox.querySelector("img");
@@ -1406,18 +1470,24 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
+    const hasPhotos = currentProfession.id === "steelmaker";
     ppeTabCards.innerHTML = currentProfession.ppe
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const imgPath = `media/ppe/${currentProfession.id}_${idx + 1}.webp`;
+        const svgHtml = getPpeSvgStub(item);
         return `
         <div class="ppe-card">
           <div class="ppe-card-photo">
-            <img src="${imgPath}" alt="${item}" data-zoom-title="${item}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-            <span style="display:none;">Место для фото СИЗ<br>(<code>${imgPath}</code>)</span>
+            ${
+              hasPhotos
+                ? `<img src="${imgPath}" alt="${esc(item)}" loading="lazy" width="220" height="160" data-zoom-title="${esc(item)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                   <div class="ppe-svg-stub" style="display:none;">${svgHtml}</div>`
+                : `<div class="ppe-svg-stub">${svgHtml}</div>`
+            }
           </div>
-          <div class="ppe-card-title">${item}</div>
-          ${conseq ? `<div class="ppe-card-conseq"><strong>Если не надеть:</strong> ${conseq.consequence}</div>` : ""}
+          <div class="ppe-card-title">${esc(item)}</div>
+          ${conseq ? `<div class="ppe-card-conseq"><strong>Если не надеть:</strong> ${esc(conseq.consequence)}</div>` : ""}
         </div>
       `;
       })
@@ -2262,12 +2332,12 @@ document.addEventListener("DOMContentLoaded", () => {
               .map(
                 (it) => `
               <tr>
-                <td><strong>${it.id}</strong></td>
-                <td>${it.date}</td>
-                <td>${it.worker}</td>
-                <td>${it.prof}</td>
-                <td>${it.briefing}</td>
-                <td>${it.result}</td>
+                <td><strong>${esc(it.id)}</strong></td>
+                <td>${esc(it.date)}</td>
+                <td>${esc(it.worker)}</td>
+                <td>${esc(it.prof)}</td>
+                <td>${esc(it.briefing)}</td>
+                <td>${esc(it.result)}</td>
               </tr>
             `
               )
@@ -2312,7 +2382,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       histWrap.hidden = false;
       histList.innerHTML = items
-        .map((it) => `<li><strong>${it.id}</strong> • ${it.date} - ${it.worker} (${it.prof}) - ${it.result}</li>`)
+        .map((it) => `<li><strong>${esc(it.id)}</strong> • ${esc(it.date)} - ${esc(it.worker)} (${esc(it.prof)}) - ${esc(it.result)}</li>`)
         .join("");
     }
 
@@ -2528,8 +2598,8 @@ document.addEventListener("DOMContentLoaded", () => {
         card.innerHTML = `
           <div class="admin-acc-head">
             <div>
-              <strong>${acc.fullName}</strong>
-              ${acc.tabNum ? `<span class="muted mono" style="font-size:0.78rem;"> • Таб. №${acc.tabNum}</span>` : ""}
+              <strong>${esc(acc.fullName)}</strong>
+              ${acc.tabNum ? `<span class="muted mono" style="font-size:0.78rem;"> • Таб. №${esc(acc.tabNum)}</span>` : ""}
               <div class="muted" style="font-size:0.8rem; margin-top:2px;">
                 ${status.prof.title} (${status.prof.department}) • Статус: <strong>${status.pct}%</strong> (тест: ${status.testPassed ? "сдан" : "нет"}, чек: ${status.doneChecks}/${status.totalChecks})
               </div>
@@ -3886,10 +3956,10 @@ document.addEventListener("DOMContentLoaded", () => {
         id: "hz_" + Date.now(),
         area: hazardAreaSelect.value,
         type: hazardTypeSelect.value,
-        desc: desc.replace(/</g, "&lt;").replace(/>/g, "&gt;"),
+        desc: esc(desc),
         urgent: Boolean(hazardUrgentCheck && hazardUrgentCheck.checked),
         resolved: false,
-        author: acc ? formatShortWorkerName(acc.fullName) : "Работник (гость)",
+        author: acc ? esc(formatShortWorkerName(acc.fullName)) : "Работник (гость)",
         date: new Date().toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
       });
       saveHazardReports(list);
