@@ -1072,9 +1072,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     profBadge.textContent = prof.department;
     profIotBadge.textContent = `На базе ${prof.iotNumber}`;
-    const profHeaderBgImg = document.getElementById("profHeaderBgImg");
-    if (profHeaderBgImg) {
-      profHeaderBgImg.src = `media/scenes/${prof.id}.webp?v=64`;
+    const profFullBgImg = document.getElementById("profFullBgImg");
+    if (profFullBgImg) {
+      profFullBgImg.src = `media/scenes/${prof.id}.webp?v=65`;
     }
     profHeaderEmblem.className = `prof-header-emblem prof-theme-${prof.id}`;
     profHeaderEmblem.innerHTML = getProfVisual(prof.id).svg;
