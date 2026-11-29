@@ -5539,6 +5539,107 @@ html.workshop-mode .trainer-scene-overlay {
   background: #ffffff !important;
 }
 
+/* =========================================================
+   v74: Полная полировка тёмной темы (SOS, формы, почта, Чек-лист, ЧС, ИОТ, Плакат, Протокол, Стоп-право)
+   ========================================================= */
+html.dark-theme:not(.workshop-mode) .fb-label span,
+html.dark-theme:not(.workshop-mode) .protocol-form label span,
+html.dark-theme:not(.workshop-mode) .doc-card-top span,
+html.dark-theme:not(.workshop-mode) .sos-phone-num {
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .hazard-urgent-check {
+  color: #fca5a5 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .feedback-banner a {
+  color: #60a5fa !important;
+}
+
+html.dark-theme:not(.workshop-mode) .sos-phone-card {
+  background: #1b273d !important;
+  border-color: #2f405c !important;
+}
+
+html.dark-theme:not(.workshop-mode) .sos-hint-banner {
+  background: #221a09 !important;
+  border-color: #b45309 !important;
+  color: #fde68a !important;
+}
+
+html.dark-theme:not(.workshop-mode) .emerg-case-title,
+html.dark-theme:not(.workshop-mode) .transcript-details summary {
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .emerg-case-cause {
+  background: rgba(220, 38, 38, 0.14) !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+  color: #fecaca !important;
+}
+
+html.dark-theme:not(.workshop-mode) .chk-critical-badge,
+html.dark-theme:not(.workshop-mode) .stop-case-tag {
+  background: rgba(220, 38, 38, 0.22) !important;
+  color: #fca5a5 !important;
+  border: 1px solid rgba(248, 113, 113, 0.35) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .shift-time-badge {
+  background: #1e3a5f !important;
+  color: #93c5fd !important;
+  border-color: #2f405c !important;
+}
+
+html.dark-theme:not(.workshop-mode) .doc-size-badge,
+html.dark-theme:not(.workshop-mode) .poster-fmt-btn:not(.active) {
+  background: #1b273d !important;
+  color: #e2e8f0 !important;
+  border-color: #2f405c !important;
+}
+
+/* Бумажные документы (Плакат и Демо-протокол) всегда белые с тёмным текстом даже в тёмной теме */
+html.dark-theme:not(.workshop-mode) .poster-sheet,
+html.dark-theme:not(.workshop-mode) .protocol-sheet {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .poster-sheet h2,
+html.dark-theme:not(.workshop-mode) .poster-sheet h3,
+html.dark-theme:not(.workshop-mode) .poster-sheet h4,
+html.dark-theme:not(.workshop-mode) .poster-sheet p,
+html.dark-theme:not(.workshop-mode) .poster-sheet li,
+html.dark-theme:not(.workshop-mode) .poster-sheet span,
+html.dark-theme:not(.workshop-mode) .poster-sheet div,
+html.dark-theme:not(.workshop-mode) .protocol-sheet div,
+html.dark-theme:not(.workshop-mode) .protocol-sheet td,
+html.dark-theme:not(.workshop-mode) .protocol-sheet strong,
+html.dark-theme:not(.workshop-mode) .protocol-sheet span {
+  color: #0f172a !important;
+}
+
+html.dark-theme:not(.workshop-mode) .poster-sheet .poster-top-badge,
+html.dark-theme:not(.workshop-mode) .poster-sheet .poster-risk-pill {
+  color: #ffffff !important;
+}
+
+html.dark-theme:not(.workshop-mode) .poster-sheet .poster-box {
+  background: #f8fafc !important;
+}
+
+html.dark-theme:not(.workshop-mode) .protocol-sheet .protocol-demo-stamp {
+  color: #991b1b !important;
+}
+
+html.dark-theme:not(.workshop-mode) .poster-sheet .brand-logo-img,
+html.dark-theme:not(.workshop-mode) .protocol-sheet .brand-logo-img,
+html.dark-theme:not(.workshop-mode) .protocol-sheet img {
+  filter: none !important;
+}
+
 .risk-head-tools {
   display: flex;
   flex-wrap: wrap;
