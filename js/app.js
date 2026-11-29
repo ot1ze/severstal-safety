@@ -458,7 +458,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const parts = String(fullName || "").trim().split(/\s+/).filter(Boolean);
     if (!parts.length) return "Профиль";
     if (parts.length === 1) return parts[0];
-    return `${parts[0]} ${parts[1][0]}.`;
+    if (parts.length === 2) return `${parts[0]} ${parts[1][0]}.`;
+    return `${parts[0]} ${parts[1][0]}.${parts[2][0]}.`;
   }
 
   function updateAccountUI() {
@@ -3594,34 +3595,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Режим «В цеху»: высокий контраст и крупный шрифт
   const WORKSHOP_MODE_KEY = "severstal_workshop_mode";
-  const toggleWorkshopModeBtn = document.getElementById("toggleWorkshopModeBtn");
 
   function applyWorkshopMode(enabled) {
     document.documentElement.classList.toggle("workshop-mode", enabled);
-    if (toggleWorkshopModeBtn) {
-      toggleWorkshopModeBtn.classList.toggle("btn-workshop-active", enabled);
-      toggleWorkshopModeBtn.setAttribute("aria-pressed", String(enabled));
-    }
     const wToggle = document.getElementById("settingWorkshopToggle");
     if (wToggle) wToggle.checked = enabled;
     if (typeof refreshSiteBg === "function") refreshSiteBg();
   }
 
-  function toggleWorkshopMode() {
-    const next = !document.documentElement.classList.contains("workshop-mode");
-    applyWorkshopMode(next);
-    try {
-      localStorage.setItem(WORKSHOP_MODE_KEY, next ? "1" : "0");
-    } catch {}
-  }
-
   try {
     applyWorkshopMode(localStorage.getItem(WORKSHOP_MODE_KEY) === "1");
   } catch {}
-
-  if (toggleWorkshopModeBtn) {
-    toggleWorkshopModeBtn.addEventListener("click", toggleWorkshopMode);
-  }
 
   // Нижняя мобильная панель быстрого доступа внутри профессии
   mbnSectionBtns.forEach((btn) => {
