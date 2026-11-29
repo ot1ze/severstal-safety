@@ -2861,10 +2861,10 @@ document.addEventListener("DOMContentLoaded", () => {
               .map(
                 (r) => `
               <tr>
-                <td>${r.date || ""}</td>
-                <td><strong>${r.rating} &#9733;</strong></td>
-                <td>${r.author || "Аноним"}</td>
-                <td>${r.comment || ""}</td>
+                <td>${esc(r.date || "")}</td>
+                <td><strong>${esc(String(r.rating))} &#9733;</strong></td>
+                <td>${esc(r.author || "Аноним")}</td>
+                <td>${esc(r.comment || "")}</td>
               </tr>
             `
               )
@@ -3292,20 +3292,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const hashParams = new URLSearchParams(window.location.hash ? window.location.hash.replace(/^#/, "") : "");
   const startProfId = params.get("prof") || hashParams.get("prof");
   const startSec = params.get("sec") || hashParams.get("sec") || "video";
-  if (startProfId) {
-    const found = data.professions.find((p) => p.id === startProfId);
-    if (found) {
-      try {
-        history.replaceState({ screen: "home" }, "", window.location.pathname);
-        history.pushState({ screen: "prof", profId: found.id, section: startSec }, "", `?prof=${found.id}`);
-      } catch {}
-      openProfession(found, startSec, false);
-    }
-  } else {
-    try {
-      history.replaceState({ screen: "home" }, "", window.location.pathname);
-    } catch {}
-  }
 
   // Автономный режим PWA: индикатор офлайна и регистрация Service Worker
   const offlineBanner = document.getElementById("offlineBanner");
@@ -3900,13 +3886,13 @@ document.addEventListener("DOMContentLoaded", () => {
       card.className = "hazard-card" + (item.urgent ? " urgent" : "") + (item.resolved ? " resolved" : "");
       card.innerHTML = `
         <div class="hazard-card-top">
-          <strong>${item.area}</strong>
+          <strong>${esc(item.area)}</strong>
           <span class="hazard-status-pill">${item.resolved ? "Устранено" : item.urgent ? "Критично • Стоп-работа" : "Передано мастеру (демо)"}</span>
         </div>
-        <div style="font-size:0.82rem; font-weight:700; color:var(--primary); margin-bottom:2px;">${item.type}</div>
-        <div style="font-size:0.83rem; line-height:1.4;">${item.desc}</div>
+        <div style="font-size:0.82rem; font-weight:700; color:var(--primary); margin-bottom:2px;">${esc(item.type)}</div>
+        <div style="font-size:0.83rem; line-height:1.4;">${esc(item.desc)}</div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px; gap:8px; flex-wrap:wrap;">
-          <span class="muted" style="font-size:0.75rem;">${item.date} • ${item.author}</span>
+          <span class="muted" style="font-size:0.75rem;">${esc(item.date)} • ${esc(item.author)}</span>
           ${
             !item.resolved
               ? `<button type="button" class="btn btn-secondary btn-sm hazard-resolve-btn">Отметить устранённым</button>`
@@ -4253,4 +4239,21 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     { passive: true }
   );
+
+  // Deep Link (?prof=...&sec=...) открываем после объявления всех модулей,
+  // иначе openProfession -> refreshSiteBg попадает в TDZ и роняет весь старт приложения
+  if (startProfId) {
+    const found = data.professions.find((p) => p.id === startProfId);
+    if (found) {
+      try {
+        history.replaceState({ screen: "home" }, "", window.location.pathname);
+        history.pushState({ screen: "prof", profId: found.id, section: startSec }, "", `?prof=${found.id}`);
+      } catch {}
+      openProfession(found, startSec, false);
+    }
+  } else {
+    try {
+      history.replaceState({ screen: "home" }, "", window.location.pathname);
+    } catch {}
+  }
 });

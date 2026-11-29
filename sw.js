@@ -2,15 +2,15 @@
 // Кэширует интерфейс, данные инструкций, картинки СИЗ и QR-коды.
 // Тяжёлые видео и PDF не кэшируются заранее, чтобы не перегружать память телефона.
 
-const CACHE_NAME = "severstal-ot-v76";
+const CACHE_NAME = "severstal-ot-v77";
 
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./css/style.css?v=76",
-  "./js/data.js?v=76",
-  "./js/app.js?v=76",
+  "./css/style.css?v=77",
+  "./js/data.js?v=77",
+  "./js/app.js?v=77",
   "./media/brand/logo_color.png",
   "./media/brand/symbol_red.png",
   "./media/brand/unity_blue.png",
@@ -60,7 +60,16 @@ const CORE_ASSETS = [
   "./media/qr/mechanic.png",
   "./media/qr/blast_furnace.png",
   "./media/qr/electrician.png",
-  "./media/qr/belaz.png"
+  "./media/qr/belaz.png",
+  "./media/ppe_trainer/steelmaker_1_1.webp",
+  "./media/ppe_trainer/steelmaker_1_2.webp",
+  "./media/ppe_trainer/steelmaker_1_3.webp",
+  "./media/ppe_trainer/steelmaker_2_1.webp",
+  "./media/ppe_trainer/steelmaker_2_2.webp",
+  "./media/ppe_trainer/steelmaker_2_3.webp",
+  "./media/ppe_trainer/steelmaker_3_1.webp",
+  "./media/ppe_trainer/steelmaker_3_2.webp",
+  "./media/ppe_trainer/steelmaker_3_3.webp"
 ];
 
 self.addEventListener("install", (event) => {

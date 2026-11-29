@@ -4890,24 +4890,41 @@ html.workshop-mode .hazard-card {
   }
 
   .header-inner {
-    flex-wrap: nowrap !important;
+    flex-wrap: wrap !important;
     gap: 6px;
+    padding: 8px 0;
+  }
+
+  .header-inner::after {
+    content: "";
+    flex-basis: 100%;
+    height: 0;
+    order: 5;
   }
 
   .header-actions {
-    width: auto !important;
-    flex: 1;
-    flex-wrap: nowrap !important;
-    justify-content: flex-end !important;
-    gap: 5px;
-    min-width: 0;
+    display: contents !important;
+  }
+
+  .brand {
+    order: 1;
+  }
+
+  .header-burger-btn {
+    order: 2;
+  }
+
+  #openAccountBtn {
+    order: 3;
+    margin-left: auto;
+    max-width: calc(100% - 92px);
   }
 
   .header-actions .btn {
     flex: 0 1 auto !important;
     height: 36px;
     min-height: 36px;
-    padding: 0 8px;
+    padding: 0 10px;
     font-size: 0.78rem;
     white-space: nowrap;
   }
@@ -4919,28 +4936,42 @@ html.workshop-mode .hazard-card {
     padding: 0;
   }
 
+  #openSosBtn {
+    order: 10;
+    flex: 1 1 auto !important;
+    justify-content: center;
+  }
+
+  #openGlobalSearchBtn {
+    order: 11;
+  }
+
+  #openSettingsBtn {
+    order: 12;
+  }
+
+  #openMasterBtn {
+    order: 13;
+    flex: 1 1 auto !important;
+    justify-content: center;
+  }
+
   #headerAccountLabel {
-    max-width: 76px;
+    max-width: none !important;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 }
 
 @media (max-width: 380px) {
-  .header-actions {
-    gap: 4px;
-  }
   .header-actions .btn {
-    padding: 0 6px;
+    padding: 0 8px;
     font-size: 0.74rem;
   }
   .header-actions .btn-search-ico {
     flex: 0 0 34px !important;
     width: 34px;
     min-width: 34px;
-  }
-  #headerAccountLabel {
-    max-width: 58px;
   }
 }
 
@@ -5566,6 +5597,11 @@ html.workshop-mode .trainer-scene-overlay {
 /* =========================================================
    v74: Полная полировка тёмной темы (SOS, формы, почта, Чек-лист, ЧС, ИОТ, Плакат, Протокол, Стоп-право)
    ========================================================= */
+html.dark-theme:not(.workshop-mode) .protocol-form {
+  background: #141e30 !important;
+  border-color: #273752 !important;
+}
+
 html.dark-theme:not(.workshop-mode) .fb-label span,
 html.dark-theme:not(.workshop-mode) .protocol-form label span,
 html.dark-theme:not(.workshop-mode) .doc-card-top span,
