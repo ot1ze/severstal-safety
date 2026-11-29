@@ -4892,7 +4892,7 @@ html.workshop-mode .hazard-card {
   .header-inner {
     flex-wrap: wrap !important;
     gap: 6px;
-    padding: 8px 0;
+    padding: 4px 14px;
   }
 
   .header-inner::after {
