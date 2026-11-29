@@ -340,6 +340,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ppe: document.getElementById("secPanelPpe"),
     risks: document.getElementById("secPanelRisks"),
     mistakes: document.getElementById("secPanelMistakes"),
+    trainer: document.getElementById("secPanelTrainer"),
     emergency: document.getElementById("secPanelEmergency"),
     checklist: document.getElementById("secPanelChecklist"),
     poster: document.getElementById("secPanelPoster"),
@@ -360,7 +361,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const checklistItems = document.getElementById("checklistItems");
   const checklistProgress = document.getElementById("checklistProgress");
   const sidebarCheckBadge = document.getElementById("sidebarCheckBadge");
-  const sidebarPpeBadge = document.getElementById("sidebarPpeBadge");
+  const sidebarTrainerBadge = document.getElementById("sidebarTrainerBadge");
   const sidebarQuizBadge = document.getElementById("sidebarQuizBadge");
   const mobileBottomNav = document.getElementById("mobileBottomNav");
   const mbnMenuBtn = document.getElementById("mbnMenuBtn");
@@ -444,8 +445,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const pid = currentProfession.id;
     const quizPassed = Boolean(progress.passedQuizzes && progress.passedQuizzes[pid]);
     const trainerPassed = Boolean(progress.passedTrainers && progress.passedTrainers[pid]);
-    if (sidebarPpeBadge) {
-      sidebarPpeBadge.hidden = !trainerPassed;
+    if (sidebarTrainerBadge) {
+      const tTotal = (currentProfession.ppeTrainer || []).length || 3;
+      sidebarTrainerBadge.textContent = trainerPassed ? `✓ ${tTotal}/${tTotal}` : `0/${tTotal}`;
+      sidebarTrainerBadge.classList.toggle("side-badge-ok", trainerPassed);
+      sidebarTrainerBadge.classList.toggle("side-badge-warn", !trainerPassed);
     }
     if (sidebarQuizBadge) {
       sidebarQuizBadge.textContent = quizPassed ? "✓ Сдан" : `0/${currentProfession.quiz.length}`;
@@ -1090,6 +1094,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderBriefingContent();
     renderPoster();
     renderPpeTab();
+    renderPpeTrainer();
     renderEmergencyCases();
     renderDocsState();
     updateSidebarBadges();
@@ -1290,25 +1295,11 @@ document.addEventListener("DOMContentLoaded", () => {
     renderQuiz(currentProfession.quiz);
   }
 
-  const ppeModeRefBtn = document.getElementById("ppeModeRefBtn");
-  const ppeModeTrainerBtn = document.getElementById("ppeModeTrainerBtn");
-  const ppeRefWrap = document.getElementById("ppeRefWrap");
   const ppeTrainerBox = document.getElementById("ppeTrainerBox");
+  const goToTrainerFromPpeBtn = document.getElementById("goToTrainerFromPpeBtn");
 
-  function setPpeMode(mode) {
-    const isTrainer = mode === "trainer";
-    if (ppeModeRefBtn) ppeModeRefBtn.classList.toggle("active", !isTrainer);
-    if (ppeModeTrainerBtn) ppeModeTrainerBtn.classList.toggle("active", isTrainer);
-    if (ppeRefWrap) ppeRefWrap.hidden = isTrainer;
-    if (ppeTrainerBox) ppeTrainerBox.hidden = !isTrainer;
-  }
-
-  if (ppeModeRefBtn && ppeModeTrainerBtn) {
-    ppeModeRefBtn.addEventListener("click", () => setPpeMode("ref"));
-    ppeModeTrainerBtn.addEventListener("click", () => {
-      setPpeMode("trainer");
-      renderPpeTrainer();
-    });
+  if (goToTrainerFromPpeBtn) {
+    goToTrainerFromPpeBtn.addEventListener("click", () => switchSection("trainer", true));
   }
 
   function renderPpeTrainer() {
@@ -1319,28 +1310,67 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    let stepIdx = 0;
     let solvedCount = 0;
-    ppeTrainerBox.innerHTML = `
-      <div class="ppe-trainer-head">
-        <div>
-          <strong>Тренажёр: подберите правильный комплект СИЗ (${currentProfession.title})</strong>
-          <div class="muted" style="font-size:0.8rem;">Нажмите на подходящий вариант в каждой из ${tasks.length} ситуаций.</div>
-        </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span id="ppeTrainerScore" class="progress-badge mono">0 / ${tasks.length}</span>
-          <button type="button" id="ppeTrainerResetBtn" class="btn btn-secondary btn-sm">Перемешать</button>
-        </div>
-      </div>
-    `;
+    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=73`;
+    const hasPhotos = currentProfession.id === "steelmaker";
 
-    const scoreEl = ppeTrainerBox.querySelector("#ppeTrainerScore");
-    const resetBtn = ppeTrainerBox.querySelector("#ppeTrainerResetBtn");
-    if (resetBtn) resetBtn.addEventListener("click", renderPpeTrainer);
+    function drawStep() {
+      const isFinished = stepIdx >= tasks.length;
+      ppeTrainerBox.innerHTML = `
+        <div class="ppe-trainer-head">
+          <div>
+            <strong>Интерактивный тренажёр СИЗ в цеху (${esc(currentProfession.title)})</strong>
+            <div class="muted" style="font-size:0.8rem;">Подберите правильный СИЗ для каждой производственной ситуации.</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="ppeTrainerScore" class="progress-badge mono">${solvedCount} / ${tasks.length}</span>
+            <button type="button" id="ppeTrainerResetBtn" class="btn btn-secondary btn-sm">Заново</button>
+          </div>
+        </div>
+        <div class="trainer-scene-stage">
+          <img class="trainer-scene-bg" src="${sceneUrl}" alt="" aria-hidden="true">
+          <div class="trainer-scene-overlay" id="trainerSceneOverlay"></div>
+        </div>
+      `;
 
-    tasks.forEach((task, tIdx) => {
-      const card = document.createElement("div");
-      card.className = "ppe-task-card";
-      card.innerHTML = `<h4 class="ppe-task-title">${task.title}</h4>`;
+      const resetBtn = ppeTrainerBox.querySelector("#ppeTrainerResetBtn");
+      if (resetBtn) resetBtn.addEventListener("click", renderPpeTrainer);
+
+      const overlay = ppeTrainerBox.querySelector("#trainerSceneOverlay");
+      const scoreEl = ppeTrainerBox.querySelector("#ppeTrainerScore");
+      if (!overlay) return;
+
+      if (isFinished) {
+        const allOk = solvedCount === tasks.length;
+        if (allOk) {
+          if (!progress.passedTrainers) progress.passedTrainers = {};
+          progress.passedTrainers[currentProfession.id] = true;
+          saveProgress();
+          updateSidebarBadges();
+          updateHomeDashboard();
+        }
+        overlay.innerHTML = `
+          <div class="trainer-summary-card fade-in">
+            <h4>${allOk ? "Отлично! Все СИЗ подобраны верно" : "Тренажёр завершён"}</h4>
+            <p>Ваш результат: <strong>${solvedCount} из ${tasks.length}</strong>. ${
+              allOk ? "Статус тренажёра СИЗ зачтён в профиль!" : "Для зачёта в профиль нужно ответить правильно на все ситуации."
+            }</p>
+            <button type="button" class="btn btn-primary-sm" id="trainerRetryAllBtn">Пройти ещё раз</button>
+          </div>
+        `;
+        const retryAllBtn = overlay.querySelector("#trainerRetryAllBtn");
+        if (retryAllBtn) retryAllBtn.addEventListener("click", renderPpeTrainer);
+        return;
+      }
+
+      const task = tasks[stepIdx];
+      const qPill = document.createElement("div");
+      qPill.className = "trainer-question-pill fade-in";
+      qPill.innerHTML = `
+        <span class="trainer-step-tag">Ситуация ${stepIdx + 1} из ${tasks.length}</span>
+        <h4>${esc(task.title)}</h4>
+      `;
 
       const grid = document.createElement("div");
       grid.className = "ppe-opt-grid";
@@ -1349,15 +1379,27 @@ document.addEventListener("DOMContentLoaded", () => {
       fb.className = "ppe-task-feedback";
       fb.hidden = true;
 
-      // Перемешиваем варианты, сохраняя индекс картинки для заглушки
-      const indexedOpts = task.options.map((o, i) => ({ ...o, origIdx: i }));
-      indexedOpts.sort(() => Math.random() - 0.5);
+      const nextRow = document.createElement("div");
+      nextRow.className = "trainer-next-row";
+      nextRow.hidden = true;
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "btn btn-primary-sm";
+      nextBtn.textContent = stepIdx < tasks.length - 1 ? "Следующая ситуация →" : "Завершить и посмотреть итог ✓";
+      nextBtn.addEventListener("click", () => {
+        stepIdx++;
+        drawStep();
+      });
+      nextRow.appendChild(nextBtn);
 
-      // Список профессий, для которых загружены реальные фото СИЗ
-      const hasPhotos = currentProfession.id === "steelmaker";
+      const indexedOpts = task.options.map((o, i) => ({ ...o, origIdx: i }));
+      for (let i = indexedOpts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
+      }
 
       indexedOpts.forEach((opt) => {
-        const imgPath = `media/ppe_trainer/${currentProfession.id}_${tIdx + 1}_${opt.origIdx + 1}.webp?v=61`;
+        const imgPath = `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=61`;
         const svgHtml = getPpeSvgStub(opt.label);
         const btn = document.createElement("button");
         btn.type = "button";
@@ -1395,31 +1437,28 @@ document.addEventListener("DOMContentLoaded", () => {
             solvedCount++;
             if (scoreEl) scoreEl.textContent = `${solvedCount} / ${tasks.length}`;
             fb.className = "ppe-task-feedback ok";
-            fb.innerHTML = `<strong>&#10003; Правильно:</strong> ${opt.note}`;
-            if (solvedCount === tasks.length && currentProfession) {
-              if (!progress.passedTrainers) progress.passedTrainers = {};
-              progress.passedTrainers[currentProfession.id] = true;
-              saveProgress();
-              updateSidebarBadges();
-              updateHomeDashboard();
-            }
+            fb.innerHTML = `<strong>&#10003; Правильно:</strong> ${esc(opt.note)}`;
           } else {
             btn.classList.add("wrong");
             allBtns.forEach((b, bIdx) => {
               if (indexedOpts[bIdx].correct) b.classList.add("correct");
             });
             fb.className = "ppe-task-feedback err";
-            fb.innerHTML = `<strong>&#10060; Ошибка:</strong> ${opt.note}`;
+            fb.innerHTML = `<strong>&#10060; Ошибка:</strong> ${esc(opt.note)}`;
           }
           fb.hidden = false;
+          nextRow.hidden = false;
         });
         grid.appendChild(btn);
       });
 
-      card.appendChild(grid);
-      card.appendChild(fb);
-      ppeTrainerBox.appendChild(card);
-    });
+      overlay.appendChild(qPill);
+      overlay.appendChild(grid);
+      overlay.appendChild(fb);
+      overlay.appendChild(nextRow);
+    }
+
+    drawStep();
   }
 
   // Подбор тематической SVG-иконки СИЗ по названию (для профессий без фото без лишних 404-запросов)
@@ -1451,7 +1490,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Вкладка СИЗ с зумом (включая обзорную иллюстрацию рабочего в экипировке)
   function renderPpeTab() {
-    setPpeMode("ref");
     const sqPath = `media/professions_square/${currentProfession.id}.webp`;
     ppeShowcaseBox.innerHTML = `
       <img src="${sqPath}" alt="${esc(currentProfession.title)} - экипировка" class="ppe-showcase-img" loading="lazy" width="120" height="120">

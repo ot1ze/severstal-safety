@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=72">
+  <link rel="stylesheet" href="css/style.css?v=73">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -374,7 +374,6 @@
             <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="ppe">
               <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
               <span>Обязательные СИЗ</span>
-              <span id="sidebarPpeBadge" class="side-badge side-badge-ok mono" hidden>&#10003; СИЗ</span>
             </button>
             <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="risks">
               <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
@@ -386,6 +385,11 @@
             </button>
 
             <div class="sidebar-group-label">Проверить себя</div>
+            <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="trainer">
+              <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></span>
+              <span>Тренажёр СИЗ</span>
+              <span id="sidebarTrainerBadge" class="side-badge mono">0/3</span>
+            </button>
             <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="checklist">
               <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
               <span>Чек-лист смены</span>
@@ -448,16 +452,17 @@
                 <h3>Обязательные СИЗ и последствия без них</h3>
                 <p class="muted" style="margin: 2px 0 0;">Нажмите на иллюстрацию СИЗ или рабочего, чтобы увеличить её на весь экран.</p>
               </div>
-            </div>
-            <div class="ppe-mode-switch" role="tablist" aria-label="Режим вкладки СИЗ">
-              <button type="button" id="ppeModeRefBtn" class="ppe-mode-btn active">Справочник СИЗ</button>
-              <button type="button" id="ppeModeTrainerBtn" class="ppe-mode-btn">Тренажёр: подбери комплект</button>
+              <button type="button" id="goToTrainerFromPpeBtn" class="btn btn-primary-sm">Тренажёр СИЗ в цеху &rarr;</button>
             </div>
             <div id="ppeRefWrap">
               <div id="ppeShowcaseBox" class="ppe-showcase-box"></div>
               <div id="ppeTabCards" class="ppe-cards-grid"></div>
             </div>
-            <div id="ppeTrainerBox" class="ppe-trainer-wrap" hidden></div>
+          </div>
+
+          <!-- РАЗДЕЛ: Интерактивный тренажёр СИЗ на фоне цеха -->
+          <div id="secPanelTrainer" class="stage-panel" role="tabpanel" hidden>
+            <div id="ppeTrainerBox" class="ppe-trainer-wrap"></div>
           </div>
 
           <!-- РАЗДЕЛ 3: Риски TOP-10 и Запреты ИОТ -->
@@ -1136,7 +1141,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=72"></script>
-  <script src="js/app.js?v=72"></script>
+  <script src="js/data.js?v=73"></script>
+  <script src="js/app.js?v=73"></script>
 </body>
 </html>
