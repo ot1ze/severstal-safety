@@ -1181,6 +1181,17 @@ document.addEventListener("DOMContentLoaded", () => {
   closeDrawerBtn.addEventListener("click", closeDrawer);
   drawerBackdrop.addEventListener("click", closeDrawer);
 
+  function scrollToContentStage() {
+    requestAnimationFrame(() => {
+      const stage = document.querySelector(".content-stage");
+      if (!stage) return;
+      const headerEl = document.querySelector(".header");
+      const headerH = headerEl ? headerEl.getBoundingClientRect().height : 104;
+      const y = stage.getBoundingClientRect().top + window.scrollY - headerH - 12;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    });
+  }
+
   function switchSection(target, pushHistory = true) {
     currentSection = target;
     if (target !== "video") {
@@ -1204,6 +1215,10 @@ document.addEventListener("DOMContentLoaded", () => {
       b.classList.toggle("active", b.dataset.section === target);
     });
     closeDrawer();
+
+    if (pushHistory) {
+      scrollToContentStage();
+    }
 
     if (pushHistory && currentProfession) {
       try {
@@ -3640,13 +3655,6 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", () => {
       if (!currentProfession) return;
       switchSection(btn.dataset.section, true);
-      const stage = document.querySelector(".content-stage");
-      if (stage) {
-        const headerEl = document.querySelector(".header");
-        const headerH = headerEl ? headerEl.getBoundingClientRect().height : 104;
-        const y = stage.getBoundingClientRect().top + window.scrollY - headerH - 12;
-        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
-      }
     });
   });
   if (mbnMenuBtn) {

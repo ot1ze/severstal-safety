@@ -5005,6 +5005,10 @@ html.workshop-mode .hazard-card {
   z-index: 1;
 }
 
+body.drawer-open .main-content {
+  z-index: 50;
+}
+
 .prof-header-card {
   position: relative;
   background: rgba(255, 255, 255, 0.94);
