@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=57">
+  <link rel="stylesheet" href="css/style.css?v=58">
 </head>
 <body>
   <!-- Шапка с матовым стеклом и чёткими SVG-иконками -->
@@ -50,7 +50,6 @@
           <div id="headerMoreMenu" class="more-menu-dropdown" hidden>
             <button type="button" id="moreJournalBtn" class="more-menu-item">Журнал инструктажей</button>
             <button type="button" id="moreMasterBtn" class="more-menu-item">Памятка мастеру</button>
-            <button type="button" id="moreSafetyRulesBtn" class="more-menu-item">Знаки, LOTO и Стоп-право</button>
             <button type="button" id="moreHazardBtn" class="more-menu-item">Сообщить об опасности</button>
             <button type="button" id="moreGlossaryBtn" class="more-menu-item">Глоссарий терминов</button>
             <button type="button" id="moreWorkshopModeBtn" class="more-menu-item">Режим в цеху: Выкл</button>
@@ -467,7 +466,7 @@
             <div class="stage-head">
               <h3>Главные риски (TOP-10) и категорические запреты ИОТ</h3>
               <div class="risk-head-tools">
-                <button type="button" id="openSafetyFromRisksBtn" class="btn btn-secondary btn-sm">Знаки, LOTO и Стоп-право</button>
+                <button type="button" id="openSafetyFromRisksBtn" class="btn btn-secondary btn-sm">Знаки и бирочная система</button>
                 <button type="button" id="openHazardFromRisksBtn" class="btn btn-primary-sm">Сообщить об опасности</button>
               </div>
             </div>
@@ -568,6 +567,10 @@
               <button type="button" class="btn btn-primary-sm guest-open-acc-btn">Войти / Создать</button>
             </div>
             <div id="quizContainer"></div>
+            <details id="stopRightQuizBlock" class="transcript-details" style="margin-top: 14px;">
+              <summary>Стоп-право: право на отказ от опасной работы (4 кейса)</summary>
+              <div id="stopRightQuizBody" style="margin-top: 10px;"></div>
+            </details>
             <div class="protocol-cta-bar">
               <div>
                 <strong>Электронный журнал инструктажей (демо-модуль)</strong>
@@ -1035,21 +1038,19 @@
     </div>
   </dialog>
 
-  <!-- Модальное окно: Знаки цеха, LOTO и Право на отказ (Стоп-право) -->
+  <!-- Модальное окно: Знаки цеха и бирочная система -->
   <dialog id="safetyRulesDialog" class="dialog dialog-wide">
     <div class="dialog-header">
-      <h3>Знаки цеха, LOTO и «Стоп-право»</h3>
+      <h3>Знаки цеха и бирочная система</h3>
       <button type="button" id="closeSafetyRulesBtn" class="btn-close" aria-label="Закрыть">&times;</button>
     </div>
     <div class="dialog-body">
       <div class="safety-tabs" role="tablist" aria-label="Разделы промышленной безопасности">
         <button type="button" class="safety-tab-btn active" data-stab="signs" role="tab" aria-selected="true">Знаки и сигналы</button>
-        <button type="button" class="safety-tab-btn" data-stab="loto" role="tab" aria-selected="false">LOTO и допуск</button>
-        <button type="button" class="safety-tab-btn" data-stab="stop" role="tab" aria-selected="false">Стоп-право (кейсы)</button>
+        <button type="button" class="safety-tab-btn" data-stab="loto" role="tab" aria-selected="false">Бирочная система и допуск</button>
       </div>
       <div id="safetyTabSigns" class="safety-tab-pane"></div>
       <div id="safetyTabLoto" class="safety-tab-pane" hidden></div>
-      <div id="safetyTabStop" class="safety-tab-pane" hidden></div>
     </div>
   </dialog>
 
@@ -1101,7 +1102,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=57"></script>
-  <script src="js/app.js?v=57"></script>
+  <script src="js/data.js?v=58"></script>
+  <script src="js/app.js?v=58"></script>
 </body>
 </html>

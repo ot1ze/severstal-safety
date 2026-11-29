@@ -1841,6 +1841,22 @@ document.addEventListener("DOMContentLoaded", () => {
     return { sec: "risks", label: "Открыть раздел «Риски и запреты ИОТ»" };
   }
 
+  // Равномерное перемешивание вариантов ответа (алгоритм Фишера–Йейтса)
+  function shuffleQuestionOptions(options, correctIndex) {
+    const tagged = (options || []).map((text, idx) => ({
+      text,
+      isCorrect: idx === correctIndex
+    }));
+    for (let i = tagged.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+    }
+    return {
+      options: tagged.map((x) => x.text),
+      correctIndex: tagged.findIndex((x) => x.isCorrect)
+    };
+  }
+
   // Тест (18 заданий: 15 вопросов + 3 кейса) + работа над ошибками
   function renderQuiz(questions, isRetryWrong = false) {
     quizContainer.innerHTML = "";
@@ -1862,7 +1878,9 @@ document.addEventListener("DOMContentLoaded", () => {
       explainBox.className = "quiz-case-explain";
       explainBox.hidden = true;
 
-      q.options.forEach((opt, idx) => {
+      const shuffled = shuffleQuestionOptions(q.options, q.correctIndex);
+
+      shuffled.options.forEach((opt, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "quiz-option";
@@ -1871,20 +1889,20 @@ document.addEventListener("DOMContentLoaded", () => {
           const allBtns = box.querySelectorAll(".quiz-option");
           allBtns.forEach((b) => (b.disabled = true));
           answered++;
-          const isCorrect = idx === q.correctIndex;
+          const isCorrect = idx === shuffled.correctIndex;
           if (isCorrect) {
             btn.classList.add("correct");
             score++;
           } else {
             btn.classList.add("wrong");
-            allBtns[q.correctIndex].classList.add("correct");
+            allBtns[shuffled.correctIndex].classList.add("correct");
             wrongQuestions.push(q);
           }
 
           if (q.explanation || !isCorrect) {
             const refInfo = guessQuizSection(q.question);
             explainBox.innerHTML = `
-              ${q.explanation ? `<div><strong>Разбор решения:</strong> ${q.explanation}</div>` : `<div><strong>Правильный ответ:</strong> ${q.options[q.correctIndex]}</div>`}
+              ${q.explanation ? `<div><strong>Разбор решения:</strong> ${q.explanation}</div>` : `<div><strong>Правильный ответ:</strong> ${shuffled.options[shuffled.correctIndex]}</div>`}
               ${q.iotRef ? `<div class="quiz-case-ref">Источник: ${q.iotRef}</div>` : ""}
               ${!isCorrect ? `<button type="button" class="quiz-ref-btn" data-sec="${refInfo.sec}">&rarr; ${refInfo.label}</button>` : ""}
             `;
@@ -3348,7 +3366,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       (data.safetyStandards.lotoSteps || []).forEach((st) => {
         entries.push({
-          badge: "LOTO и бирочная система",
+          badge: "Бирочная система",
           title: `Шаг ${st.num}: ${st.title}`,
           text: st.desc,
           action: () => openSafetyRulesModal("loto")
@@ -3356,7 +3374,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       (data.safetyStandards.lotoProfExamples || []).forEach((ex) => {
         entries.push({
-          badge: "LOTO по специальности",
+          badge: "Бирочная система",
           title: ex.title,
           text: ex.detail,
           action: () => openSafetyRulesModal("loto")
@@ -3367,7 +3385,12 @@ document.addEventListener("DOMContentLoaded", () => {
           badge: `Стоп-право · ${c.profTag}`,
           title: "Право на отказ от опасной работы",
           text: `${c.question} ${c.explanation}`,
-          action: () => openSafetyRulesModal("stop")
+          action: () => {
+            if (currentProfession) switchSection("quiz", true);
+            else openProfession(data.professions[0], "quiz", true);
+            const blk = document.getElementById("stopRightQuizBlock");
+            if (blk) blk.open = true;
+          }
         });
       });
     }
@@ -3570,15 +3593,14 @@ document.addEventListener("DOMContentLoaded", () => {
     mbnMenuBtn.addEventListener("click", openDrawer);
   }
 
-  // Модуль: Знаки цеха, LOTO и «Стоп-право»
+  // Модуль: Знаки цеха и бирочная система
   const safetyRulesDialog = document.getElementById("safetyRulesDialog");
   const closeSafetyRulesBtn = document.getElementById("closeSafetyRulesBtn");
-  const moreSafetyRulesBtn = document.getElementById("moreSafetyRulesBtn");
   const openSafetyFromRisksBtn = document.getElementById("openSafetyFromRisksBtn");
   const safetyTabBtns = Array.from(document.querySelectorAll(".safety-tab-btn"));
   const safetyTabSigns = document.getElementById("safetyTabSigns");
   const safetyTabLoto = document.getElementById("safetyTabLoto");
-  const safetyTabStop = document.getElementById("safetyTabStop");
+  const stopRightQuizBody = document.getElementById("stopRightQuizBody");
 
   function renderSafetyRulesContent() {
     const st = data.safetyStandards;
@@ -3636,7 +3658,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (safetyTabLoto) {
       safetyTabLoto.innerHTML = `
-        <h4 class="safety-subhead">5 обязательных шагов LOTO и бирочной системы</h4>
+        <h4 class="safety-subhead">5 обязательных шагов бирочной системы и блокировки</h4>
         <div class="loto-steps-list">
           ${st.lotoSteps
             .map(
@@ -3668,49 +3690,62 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
     }
 
-    if (safetyTabStop) {
-      safetyTabStop.innerHTML = `
-        <p class="muted" style="font-size:0.84rem; margin-top:0;">
-          Работник ПАО «Северсталь» имеет право и обязан отказаться от выполнения работы при непосредственной угрозе жизни и здоровью. Проверьте себя на 4 ситуациях:
-        </p>
-        <div class="stop-cases-list" id="stopCasesWrap"></div>
-      `;
-      const wrap = safetyTabStop.querySelector("#stopCasesWrap");
-      st.stopRightCases.forEach((sc, idx) => {
-        const card = document.createElement("div");
-        card.className = "stop-case-card";
-        card.innerHTML = `
-          <span class="stop-case-tag">${sc.profTag}</span>
-          <p class="stop-case-q">${idx + 1}. ${sc.question}</p>
-        `;
-        const fb = document.createElement("div");
-        fb.className = "quiz-case-explain";
-        fb.hidden = true;
-
-        sc.options.forEach((opt, optIdx) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "quiz-option";
-          btn.textContent = opt;
-          btn.addEventListener("click", () => {
-            const all = card.querySelectorAll(".quiz-option");
-            all.forEach((b) => (b.disabled = true));
-            if (optIdx === sc.correctIndex) {
-              btn.classList.add("correct");
-            } else {
-              btn.classList.add("wrong");
-              all[sc.correctIndex].classList.add("correct");
-            }
-            fb.innerHTML = `<strong>Разбор по «Стоп-праву»:</strong> ${sc.explanation}`;
-            fb.hidden = false;
-          });
-          card.appendChild(btn);
-        });
-        card.appendChild(fb);
-        wrap.appendChild(card);
-      });
-    }
   }
+
+  function renderStopRightCases() {
+    const st = data.safetyStandards;
+    if (!st || !stopRightQuizBody) return;
+    stopRightQuizBody.innerHTML = `
+      <p class="muted" style="font-size:0.84rem; margin-top:0;">
+        Работник ПАО «Северсталь» имеет право и обязан отказаться от выполнения работы при непосредственной угрозе жизни и здоровью. Проверьте себя на 4 ситуациях:
+      </p>
+      <div class="stop-cases-list" id="stopCasesWrap"></div>
+    `;
+    const wrap = stopRightQuizBody.querySelector("#stopCasesWrap");
+    st.stopRightCases.forEach((sc, idx) => {
+      const card = document.createElement("div");
+      card.className = "stop-case-card";
+      card.innerHTML = `
+        <span class="stop-case-tag">${sc.profTag}</span>
+        <p class="stop-case-q">${idx + 1}. ${sc.question}</p>
+      `;
+      const fb = document.createElement("div");
+      fb.className = "quiz-case-explain";
+      fb.hidden = true;
+
+      const shuffled = shuffleQuestionOptions(sc.options, sc.correctIndex);
+
+      shuffled.options.forEach((opt, optIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quiz-option";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => {
+          const all = card.querySelectorAll(".quiz-option");
+          all.forEach((b) => (b.disabled = true));
+          if (optIdx === shuffled.correctIndex) {
+            btn.classList.add("correct");
+          } else {
+            btn.classList.add("wrong");
+            all[shuffled.correctIndex].classList.add("correct");
+          }
+          fb.innerHTML = `
+            <div><strong>Разбор по «Стоп-праву»:</strong> ${sc.explanation}</div>
+            <button type="button" class="quiz-ref-btn stop-report-hazard-btn">Сообщить об опасности &rarr;</button>
+          `;
+          const repBtn = fb.querySelector(".stop-report-hazard-btn");
+          if (repBtn) {
+            repBtn.addEventListener("click", openHazardModal);
+          }
+          fb.hidden = false;
+        });
+        card.appendChild(btn);
+      });
+      card.appendChild(fb);
+      wrap.appendChild(card);
+    });
+  }
+  renderStopRightCases();
 
   function switchSafetyTab(tab) {
     safetyTabBtns.forEach((b) => {
@@ -3720,7 +3755,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     if (safetyTabSigns) safetyTabSigns.hidden = tab !== "signs";
     if (safetyTabLoto) safetyTabLoto.hidden = tab !== "loto";
-    if (safetyTabStop) safetyTabStop.hidden = tab !== "stop";
   }
 
   function openSafetyRulesModal(tab = "signs") {
@@ -3737,12 +3771,6 @@ document.addEventListener("DOMContentLoaded", () => {
     closeSafetyRulesBtn.addEventListener("click", () => safetyRulesDialog.close());
     safetyRulesDialog.addEventListener("click", (e) => {
       if (e.target === safetyRulesDialog) safetyRulesDialog.close();
-    });
-  }
-  if (moreSafetyRulesBtn) {
-    moreSafetyRulesBtn.addEventListener("click", () => {
-      closeMoreMenu();
-      openSafetyRulesModal("signs");
     });
   }
   if (openSafetyFromRisksBtn) {
