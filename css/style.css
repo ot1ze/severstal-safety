@@ -5407,6 +5407,9 @@ html.dark-theme:not(.workshop-mode) #profOnbSkipBtn {
   border: 1px solid #cbd5e1;
   background: #0f172a;
   box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+  min-height: 500px;
+  display: flex;
+  flex-direction: column;
 }
 
 .trainer-scene-bg {
@@ -5422,16 +5425,37 @@ html.dark-theme:not(.workshop-mode) #profOnbSkipBtn {
 .trainer-scene-overlay {
   position: relative;
   z-index: 1;
+  flex: 1;
   background: linear-gradient(
     180deg,
-    rgba(15, 23, 42, 0.72) 0%,
-    rgba(15, 23, 42, 0.56) 45%,
-    rgba(15, 23, 42, 0.84) 100%
+    rgba(15, 23, 42, 0.42) 0%,
+    rgba(15, 23, 42, 0.25) 50%,
+    rgba(15, 23, 42, 0.56) 100%
   );
-  padding: 18px;
+  padding: 24px 26px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.trainer-scene-overlay .ppe-opt-grid {
+  max-width: 720px;
+  width: 100%;
+  margin: auto;
+  gap: 12px;
+}
+
+.trainer-scene-stage .ppe-opt-photo {
+  height: 118px;
+}
+
+.trainer-bottom-slot {
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .trainer-question-pill {

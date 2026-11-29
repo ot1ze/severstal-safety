@@ -1312,7 +1312,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let stepIdx = 0;
     let solvedCount = 0;
-    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=73`;
+    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=75`;
     const hasPhotos = currentProfession.id === "steelmaker";
 
     function drawStep() {
@@ -1452,10 +1452,14 @@ document.addEventListener("DOMContentLoaded", () => {
         grid.appendChild(btn);
       });
 
+      const bottomSlot = document.createElement("div");
+      bottomSlot.className = "trainer-bottom-slot";
+      bottomSlot.appendChild(fb);
+      bottomSlot.appendChild(nextRow);
+
       overlay.appendChild(qPill);
       overlay.appendChild(grid);
-      overlay.appendChild(fb);
-      overlay.appendChild(nextRow);
+      overlay.appendChild(bottomSlot);
     }
 
     drawStep();
