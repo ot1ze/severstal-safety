@@ -1470,17 +1470,27 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-    const hasPhotos = currentProfession.id === "steelmaker";
+    const READY_PPE_KEYS = new Set([
+      "steelmaker_1", "steelmaker_2", "steelmaker_3", "steelmaker_4",
+      "roller_1", "roller_2", "roller_3", "roller_4",
+      "mechanic_1", "mechanic_2", "mechanic_3", "mechanic_4",
+      "blast_furnace_1", "blast_furnace_2", "blast_furnace_3", "blast_furnace_4",
+      "electrician_1", "electrician_2",
+      "belaz_1", "belaz_2"
+    ]);
+
     ppeTabCards.innerHTML = currentProfession.ppe
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
-        const imgPath = `media/ppe/${currentProfession.id}_${idx + 1}.webp`;
+        const key = `${currentProfession.id}_${idx + 1}`;
+        const imgPath = `media/ppe/${key}.webp?v=62`;
         const svgHtml = getPpeSvgStub(item);
+        const hasPhoto = READY_PPE_KEYS.has(key);
         return `
         <div class="ppe-card">
           <div class="ppe-card-photo">
             ${
-              hasPhotos
+              hasPhoto
                 ? `<img src="${imgPath}" alt="${esc(item)}" loading="lazy" width="220" height="160" data-zoom-title="${esc(item)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                    <div class="ppe-svg-stub" style="display:none;">${svgHtml}</div>`
                 : `<div class="ppe-svg-stub">${svgHtml}</div>`

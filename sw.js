@@ -2,15 +2,15 @@
 // Кэширует интерфейс, данные инструкций, картинки СИЗ и QR-коды.
 // Тяжёлые видео и PDF не кэшируются заранее, чтобы не перегружать память телефона.
 
-const CACHE_NAME = "severstal-ot-v61";
+const CACHE_NAME = "severstal-ot-v62";
 
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./css/style.css?v=61",
-  "./js/data.js?v=61",
-  "./js/app.js?v=61",
+  "./css/style.css?v=62",
+  "./js/data.js?v=62",
+  "./js/app.js?v=62",
   "./media/brand/logo_color.png",
   "./media/brand/symbol_red.png",
   "./media/brand/app_icon_192.png",
@@ -31,6 +31,22 @@ const CORE_ASSETS = [
   "./media/ppe/steelmaker_2.webp",
   "./media/ppe/steelmaker_3.webp",
   "./media/ppe/steelmaker_4.webp",
+  "./media/ppe/roller_1.webp",
+  "./media/ppe/roller_2.webp",
+  "./media/ppe/roller_3.webp",
+  "./media/ppe/roller_4.webp",
+  "./media/ppe/mechanic_1.webp",
+  "./media/ppe/mechanic_2.webp",
+  "./media/ppe/mechanic_3.webp",
+  "./media/ppe/mechanic_4.webp",
+  "./media/ppe/blast_furnace_1.webp",
+  "./media/ppe/blast_furnace_2.webp",
+  "./media/ppe/blast_furnace_3.webp",
+  "./media/ppe/blast_furnace_4.webp",
+  "./media/ppe/electrician_1.webp",
+  "./media/ppe/electrician_2.webp",
+  "./media/ppe/belaz_1.webp",
+  "./media/ppe/belaz_2.webp",
   "./media/qr/steelmaker.png",
   "./media/qr/roller.png",
   "./media/qr/mechanic.png",
