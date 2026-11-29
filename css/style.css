@@ -5617,6 +5617,7 @@ html.dark-theme:not(.workshop-mode) .shift-time-badge {
 }
 
 html.dark-theme:not(.workshop-mode) .doc-size-badge,
+html.dark-theme:not(.workshop-mode) .doc-size-tag,
 html.dark-theme:not(.workshop-mode) .poster-fmt-btn:not(.active) {
   background: #1b273d !important;
   color: #e2e8f0 !important;
