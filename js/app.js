@@ -3586,7 +3586,11 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", () => {
       if (!currentProfession) return;
       switchSection(btn.dataset.section, true);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      const stage = document.querySelector(".content-stage");
+      if (stage) {
+        const y = stage.getBoundingClientRect().top + window.scrollY - 76;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      }
     });
   });
   if (mbnMenuBtn) {

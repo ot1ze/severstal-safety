@@ -4851,6 +4851,10 @@ html.workshop-mode .hazard-card {
 }
 
 @media (max-width: 820px) {
+  .header-burger-btn {
+    display: none !important;
+  }
+
   body.has-bottom-nav .main-content {
     padding-bottom: 84px;
   }
