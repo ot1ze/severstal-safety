@@ -406,9 +406,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const zoomCaption = document.getElementById("zoomCaption");
   const closeZoomBtn = document.getElementById("closeZoomBtn");
 
-  const journalAllDialog = document.getElementById("journalAllDialog");
-  const openJournalAllBtn = document.getElementById("openJournalAllBtn");
-  const closeJournalAllBtn = document.getElementById("closeJournalAllBtn");
   const journalAllBody = document.getElementById("journalAllBody");
   const clearJournalBtn = document.getElementById("clearJournalBtn");
 
@@ -540,16 +537,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const ONBOARDING_STEPS = [
     {
       targetSelector: ".header-actions",
-      pointerText: "↑ Главное меню и SOS",
-      title: "Верхнее меню: экстренная помощь, журнал и профиль",
-      desc: "Здесь всегда под рукой кнопка SOS (быстрый звонок с телефона), электронный журнал протоколов, методичка мастеру и ваш личный кабинет.",
+      pointerText: "↑ Шапка: SOS, поиск, настройки и мастеру",
+      title: "Верхнее меню: экстренная помощь, настройки и кабинет мастера",
+      desc: "Здесь под рукой: SOS (экстренные телефоны и форма «Сообщить об опасности»), быстрый поиск (Ctrl+K), Настройки ⚙ (тёмная тема и отключение фона), кнопка «Мастеру» (методичка, пятиминутка и журнал) и ваш Профиль.",
       hint: "Подсвечено верхнее меню ↑"
     },
     {
       targetSelector: "#heroDashboard",
-      pointerText: "↓ Ваш статус обучения",
-      title: "Личный статус по вашей профессии",
-      desc: "Здесь видно готовность по вашей специальности (чек-лист + тест). Кнопка «Открыть мою профессию» сразу откроет ваши инструкции.",
+      pointerText: "↓ Ваш статус и вкладыш по ОТ",
+      title: "Личный статус, вкладыш по ОТ и срок инструктажа",
+      desc: "Здесь видно готовность по вашей специальности (чек-лист, тренажёр СИЗ, тест) и дату следующего повторного инструктажа. Кнопка «Открыть мою профессию» сразу откроет ваши инструкции.",
       hint: "Подсвечен блок вашего статуса ↓"
     },
     {
@@ -561,9 +558,9 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       targetSelector: "#professionsGrid",
-      pointerText: "↓ Откройте профессию",
-      title: "Карточки профессий и разделы внутри",
-      desc: "Внутри специальности слева открывается меню: видеоролик, обязательные СИЗ, риски, ошибки, ЧС, чек-лист смены, плакат (A3/A4/A5), тест (18 заданий: 15 вопросов + 3 кейса) и официальные PDF.",
+      pointerText: "↓ Выберите профессию",
+      title: "6 профессий с реальными ИОТ",
+      desc: "Внутри профессии: видео, СИЗ с иллюстрациями и тренажёром, знаки цеха и бирочная система, чек-лист «Перед сменой», тест (18 заданий + «Стоп-право»), плакат (A3/A4/A5) с QR и официальные PDF.",
       hint: "Подсвечен каталог профессий ↓"
     }
   ];
@@ -746,25 +743,25 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       getTarget: () =>
-        window.innerWidth <= 820 ? document.querySelector(".mobile-drawer-bar") : document.getElementById("sidebarNav"),
+        window.innerWidth <= 820 ? document.getElementById("mobileBottomNav") || document.querySelector(".mobile-drawer-bar") : document.getElementById("sidebarNav"),
       pointerText: "↓ Меню всех разделов",
       title: "2. Меню разделов профессии",
-      desc: "Внутри меню собрано всё: видео, обязательные СИЗ с фото, риски и запреты, частые ошибки, 6 аварий/ЧС, чек-лист смены, плакат (A3/A4/A5), тест (18 заданий: 15 вопросов + 3 кейса) и официальные PDF.",
+      desc: "Внутри меню собрано всё: видео, обязательные СИЗ + Тренажёр СИЗ, риски (и знаки/бирочная система), ошибки, 6 ЧС, чек-лист «Перед сменой», тест + «Стоп-право», плакат (A3/A4/A5) и официальные PDF. На телефоне снизу есть быстрая панель в 1 тап!",
       hint: "Подсвечено меню разделов ↓"
     },
     {
       getTarget: () => document.querySelector(".content-stage"),
       pointerText: "↓ Рабочая область",
-      title: "3. Материалы, чек-лист и тестирование",
-      desc: "Здесь открывается выбранный раздел: увеличивайте фото СИЗ нажатием, отмечайте чек-лист смены и сдавайте тест (отметки идут прямо в ваш статус).",
+      title: "3. Материалы, тренажёр, чек-лист и тест",
+      desc: "Увеличивайте иллюстрации СИЗ нажатием, тренируйтесь в подборе комплекта, отмечайте чек-лист смены и сдавайте тест со «Стоп-правом».",
       hint: "Подсвечена рабочая область ↓"
     },
     {
-      getTarget: () => document.getElementById("backToHomeBtn"),
-      pointerText: "↑ Вернуться к профессиям",
-      title: "4. Возврат к общему списку и статусу",
-      desc: "Нажмите «← Все профессии» (или системную кнопку «Назад» на телефоне), чтобы вернуться на главную и проверить обновлённый статус.",
-      hint: "Подсвечена кнопка возврата ↑"
+      getTarget: () => document.getElementById("copyDeepLinkBtn") || document.getElementById("backToHomeBtn"),
+      pointerText: "↑ Ссылка на раздел и возврат",
+      title: "4. Прямая ссылка на раздел и возврат",
+      desc: "Нажмите «Ссылка», чтобы отправить коллеге прямой адрес этого раздела, или «← Все профессии», чтобы вернуться на главную.",
+      hint: "Подсвечены кнопки навигации ↑"
     }
   ];
 
@@ -2079,73 +2076,16 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   glossarySearch.addEventListener("input", (e) => renderGlossary(e.target.value));
-  // Выпадающее меню «Ещё» в шапке (для компактности на телефоне и быстрого доступа)
-  const openMoreMenuBtn = document.getElementById("openMoreMenuBtn");
-  const headerMoreMenu = document.getElementById("headerMoreMenu");
-  const moreJournalBtn = document.getElementById("moreJournalBtn");
-  const moreMasterBtn = document.getElementById("moreMasterBtn");
-  const moreGlossaryBtn = document.getElementById("moreGlossaryBtn");
-  const moreOnboardingBtn = document.getElementById("moreOnboardingBtn");
-  const moreAboutBtn = document.getElementById("moreAboutBtn");
+  const topGuideBtn = document.getElementById("topGuideBtn");
+  const footerGlossaryBtn = document.getElementById("footerGlossaryBtn");
 
-  function closeMoreMenu() {
-    if (!headerMoreMenu) return;
-    headerMoreMenu.hidden = true;
-    if (openMoreMenuBtn) openMoreMenuBtn.setAttribute("aria-expanded", "false");
-  }
-
-  if (openMoreMenuBtn && headerMoreMenu) {
-    openMoreMenuBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const willOpen = headerMoreMenu.hidden;
-      if (moreOnboardingBtn) moreOnboardingBtn.hidden = false;
-      headerMoreMenu.hidden = !willOpen;
-      openMoreMenuBtn.setAttribute("aria-expanded", String(willOpen));
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!headerMoreMenu.hidden && !e.target.closest(".more-menu-wrap")) {
-        closeMoreMenu();
-      }
+  if (topGuideBtn) {
+    topGuideBtn.addEventListener("click", () => {
+      restartOnboardingBtn.click();
     });
   }
-
-  if (moreJournalBtn) {
-    moreJournalBtn.addEventListener("click", () => {
-      closeMoreMenu();
-      openJournalAllBtn.click();
-    });
-  }
-  if (moreMasterBtn) {
-    moreMasterBtn.addEventListener("click", () => {
-      closeMoreMenu();
-      openMasterBtn.click();
-    });
-  }
-  if (moreGlossaryBtn) {
-    moreGlossaryBtn.addEventListener("click", () => {
-      closeMoreMenu();
-      openGlossaryModal();
-    });
-  }
-  if (moreOnboardingBtn) {
-    moreOnboardingBtn.addEventListener("click", () => {
-      closeMoreMenu();
-      if (!homeScreen.hidden) {
-        restartOnboardingBtn.click();
-      } else {
-        backToHomeBtn.click();
-        setTimeout(() => restartOnboardingBtn.click(), 60);
-      }
-    });
-  }
-  if (moreAboutBtn) {
-    moreAboutBtn.addEventListener("click", () => {
-      closeMoreMenu();
-      if (homeScreen.hidden) backToHomeBtn.click();
-      aboutShowBtn.click();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
+  if (footerGlossaryBtn) {
+    footerGlossaryBtn.addEventListener("click", openGlossaryModal);
   }
   closeGlossaryBtn.addEventListener("click", () => glossaryDialog.close());
   glossaryDialog.addEventListener("click", (e) => {
@@ -2249,9 +2189,34 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const masterTabGuideBtn = document.getElementById("masterTabGuideBtn");
+  const masterTabJournalBtn = document.getElementById("masterTabJournalBtn");
+  const masterPaneGuide = document.getElementById("masterPaneGuide");
+  const masterPaneJournal = document.getElementById("masterPaneJournal");
+
+  function switchMasterTab(tab) {
+    const isGuide = tab === "guide";
+    if (masterTabGuideBtn) {
+      masterTabGuideBtn.classList.toggle("active", isGuide);
+      masterTabGuideBtn.setAttribute("aria-selected", String(isGuide));
+    }
+    if (masterTabJournalBtn) {
+      masterTabJournalBtn.classList.toggle("active", !isGuide);
+      masterTabJournalBtn.setAttribute("aria-selected", String(!isGuide));
+    }
+    if (masterPaneGuide) masterPaneGuide.hidden = !isGuide;
+    if (masterPaneJournal) masterPaneJournal.hidden = isGuide;
+    if (!isGuide) renderAllJournal();
+  }
+
+  if (masterTabGuideBtn) masterTabGuideBtn.addEventListener("click", () => switchMasterTab("guide"));
+  if (masterTabJournalBtn) masterTabJournalBtn.addEventListener("click", () => switchMasterTab("journal"));
+
   openMasterBtn.addEventListener("click", () => {
     if (currentProfession && fiveMinProfSelect) fiveMinProfSelect.value = currentProfession.id;
     renderFiveMinBriefing();
+    renderAllJournal();
+    switchMasterTab("guide");
     masterDialog.showModal();
   });
   closeMasterBtn.addEventListener("click", () => masterDialog.close());
@@ -2259,7 +2224,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target === masterDialog) masterDialog.close();
   });
 
-  // SOS-модалка (с кликабельными tel:-ссылками для звонка в 1 нажатие)
+  // SOS-модалка (с кликабельными tel:-ссылками + быстрым переходом к сообщению об опасности)
   function openSosModal() {
     const phonesHtml = data.sosGuide.phones
       .map((p) => {
@@ -2291,6 +2256,10 @@ document.addEventListener("DOMContentLoaded", () => {
       .join("");
 
     sosBody.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding:10px 12px; border-radius:8px; border:1px solid #fecaca; background:rgba(220,38,38,0.06);">
+        <span style="font-size:0.84rem; font-weight:700;">Заметили нарушение или опасную зону?</span>
+        <button type="button" id="sosOpenHazardBtn" class="btn btn-primary-sm">Сообщить об опасности &rarr;</button>
+      </div>
       <h4 style="margin:0 0 8px; color:var(--accent);">Экстренные телефоны</h4>
       <div class="sos-hint-banner">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
@@ -2300,6 +2269,13 @@ document.addEventListener("DOMContentLoaded", () => {
       <h4 style="margin:10px 0 8px; color:var(--primary);">Первая помощь в первые 60 секунд</h4>
       ${cardsHtml}
     `;
+    const sosHazardBtn = sosBody.querySelector("#sosOpenHazardBtn");
+    if (sosHazardBtn) {
+      sosHazardBtn.addEventListener("click", () => {
+        sosDialog.close();
+        openHazardModal();
+      });
+    }
     sosDialog.showModal();
   }
 
@@ -2360,14 +2336,6 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
   }
 
-  openJournalAllBtn.addEventListener("click", () => {
-    renderAllJournal();
-    journalAllDialog.showModal();
-  });
-  closeJournalAllBtn.addEventListener("click", () => journalAllDialog.close());
-  journalAllDialog.addEventListener("click", (e) => {
-    if (e.target === journalAllDialog) journalAllDialog.close();
-  });
   clearJournalBtn.addEventListener("click", () => {
     localStorage.removeItem(JOURNAL_KEY);
     renderAllJournal();
@@ -3606,7 +3574,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (moreInstallPwaBtn) {
     moreInstallPwaBtn.addEventListener("click", async () => {
-      closeMoreMenu();
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         const choice = await deferredInstallPrompt.userChoice;
@@ -3628,16 +3595,12 @@ document.addEventListener("DOMContentLoaded", () => {
   // Режим «В цеху»: высокий контраст и крупный шрифт
   const WORKSHOP_MODE_KEY = "severstal_workshop_mode";
   const toggleWorkshopModeBtn = document.getElementById("toggleWorkshopModeBtn");
-  const moreWorkshopModeBtn = document.getElementById("moreWorkshopModeBtn");
 
   function applyWorkshopMode(enabled) {
     document.documentElement.classList.toggle("workshop-mode", enabled);
     if (toggleWorkshopModeBtn) {
       toggleWorkshopModeBtn.classList.toggle("btn-workshop-active", enabled);
       toggleWorkshopModeBtn.setAttribute("aria-pressed", String(enabled));
-    }
-    if (moreWorkshopModeBtn) {
-      moreWorkshopModeBtn.textContent = enabled ? "Режим в цеху: Вкл" : "Режим в цеху: Выкл";
     }
     const wToggle = document.getElementById("settingWorkshopToggle");
     if (wToggle) wToggle.checked = enabled;
@@ -3658,12 +3621,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (toggleWorkshopModeBtn) {
     toggleWorkshopModeBtn.addEventListener("click", toggleWorkshopMode);
-  }
-  if (moreWorkshopModeBtn) {
-    moreWorkshopModeBtn.addEventListener("click", () => {
-      closeMoreMenu();
-      toggleWorkshopMode();
-    });
   }
 
   // Нижняя мобильная панель быстрого доступа внутри профессии
@@ -3872,7 +3829,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const HAZARDS_KEY = "severstal_hazard_reports_v1";
   const hazardDialog = document.getElementById("hazardDialog");
   const closeHazardBtn = document.getElementById("closeHazardBtn");
-  const moreHazardBtn = document.getElementById("moreHazardBtn");
   const openHazardFromRisksBtn = document.getElementById("openHazardFromRisksBtn");
   const hazardForm = document.getElementById("hazardForm");
   const hazardAreaSelect = document.getElementById("hazardAreaSelect");
@@ -3993,12 +3949,6 @@ document.addEventListener("DOMContentLoaded", () => {
     closeHazardBtn.addEventListener("click", () => hazardDialog.close());
     hazardDialog.addEventListener("click", (e) => {
       if (e.target === hazardDialog) hazardDialog.close();
-    });
-  }
-  if (moreHazardBtn) {
-    moreHazardBtn.addEventListener("click", () => {
-      closeMoreMenu();
-      openHazardModal();
     });
   }
   if (openHazardFromRisksBtn) {

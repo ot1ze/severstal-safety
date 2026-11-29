@@ -5235,6 +5235,103 @@ html.dark-theme:not(.workshop-mode) .mbn-btn.active {
   color: #93c5fd;
 }
 
+/* v69: Доработка Тёмной темы (все белые плашки, подвал, СИЗ и текст) + кнопки шапки */
+.about-strip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+html.dark-theme:not(.workshop-mode) .footer {
+  background: #0f172a !important;
+  border-top: 1px solid #24324a !important;
+  color: #94a3b8 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-dept,
+html.dark-theme:not(.workshop-mode) .prof-card-iot,
+html.dark-theme:not(.workshop-mode) .prof-card-my-badge,
+html.dark-theme:not(.workshop-mode) .prof-badge,
+html.dark-theme:not(.workshop-mode) .iot-pill,
+html.dark-theme:not(.workshop-mode) .status-pill,
+html.dark-theme:not(.workshop-mode) .progress-badge,
+html.dark-theme:not(.workshop-mode) .side-badge:not(.side-badge-ok) {
+  background: #1e293b !important;
+  color: #cbd5e1 !important;
+  border-color: #334155 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-cover-tag {
+  background: rgba(15, 23, 42, 0.86) !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-cover-sub {
+  color: #1e293b !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-cta,
+html.dark-theme:not(.workshop-mode) .quiz-ref-btn {
+  color: #60a5fa !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-meta-row,
+html.dark-theme:not(.workshop-mode) .meta-label {
+  color: #94a3b8 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-card-title,
+html.dark-theme:not(.workshop-mode) .ppe-opt-label,
+html.dark-theme:not(.workshop-mode) .ppe-showcase-text h4,
+html.dark-theme:not(.workshop-mode) .safety-subhead,
+html.dark-theme:not(.workshop-mode) .quiz-head-row h3,
+html.dark-theme:not(.workshop-mode) .checklist-header h3 {
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-card-photo,
+html.dark-theme:not(.workshop-mode) .ppe-opt-photo {
+  background: #1b273d !important;
+  border-color: #2f405c !important;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-card-conseq {
+  background: rgba(220, 38, 38, 0.14) !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+  color: #fecaca !important;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-card-conseq strong {
+  color: #fca5a5 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-trainer-head,
+html.dark-theme:not(.workshop-mode) .guest-account-hint,
+html.dark-theme:not(.workshop-mode) .quiz-case-explain,
+html.dark-theme:not(.workshop-mode) .acc-permit-card {
+  background: #182338 !important;
+  border-color: #2f405c !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .info-risk {
+  background: rgba(217, 119, 6, 0.12) !important;
+  border-color: rgba(251, 191, 36, 0.3) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .info-forbidden,
+html.dark-theme:not(.workshop-mode) .info-emergency {
+  background: rgba(220, 38, 38, 0.12) !important;
+  border-color: rgba(248, 113, 113, 0.3) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .doc-change-status {
+  background: rgba(22, 163, 74, 0.2) !important;
+  color: #86efac !important;
+}
+
 .risk-head-tools {
   display: flex;
   flex-wrap: wrap;

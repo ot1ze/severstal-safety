@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=68">
+  <link rel="stylesheet" href="css/style.css?v=69">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -54,27 +54,9 @@
         <button type="button" id="toggleWorkshopModeBtn" class="btn btn-outline btn-search-ico desktop-only-btn" title="Режим «В цеху»: высокий контраст и крупный шрифт" aria-pressed="false" aria-label="Режим В цеху">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
-        <button type="button" id="openJournalAllBtn" class="btn btn-outline" hidden>
-          <span>Журнал</span>
-        </button>
-        <button type="button" id="openMasterBtn" class="btn btn-outline" hidden>
+        <button type="button" id="openMasterBtn" class="btn btn-outline" title="Методичка, пятиминутка и журнал инструктажей">
           <span>Мастеру</span>
         </button>
-        <div class="more-menu-wrap">
-          <button type="button" id="openMoreMenuBtn" class="btn btn-outline" aria-expanded="false" aria-controls="headerMoreMenu">
-            <span>Ещё &#9662;</span>
-          </button>
-          <div id="headerMoreMenu" class="more-menu-dropdown" hidden>
-            <button type="button" id="moreJournalBtn" class="more-menu-item">Журнал инструктажей</button>
-            <button type="button" id="moreMasterBtn" class="more-menu-item">Памятка мастеру</button>
-            <button type="button" id="moreHazardBtn" class="more-menu-item">Сообщить об опасности</button>
-            <button type="button" id="moreGlossaryBtn" class="more-menu-item">Глоссарий терминов</button>
-            <button type="button" id="moreWorkshopModeBtn" class="more-menu-item">Режим в цеху: Выкл</button>
-            <button type="button" id="moreOnboardingBtn" class="more-menu-item">Гид по сайту</button>
-            <button type="button" id="moreAboutBtn" class="more-menu-item">Зачем нужен сайт</button>
-            <button type="button" id="moreInstallPwaBtn" class="more-menu-item">Добавить на главный экран</button>
-          </div>
-        </div>
         <button type="button" id="openAccountBtn" class="btn btn-account" title="Личный кабинет работника">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span id="headerAccountLabel">Аккаунт</span>
@@ -107,10 +89,13 @@
         </div>
       </div>
 
-      <!-- Компактная строка о проекте сверху: не мешает выбору профессий, разворачивает описание по клику -->
+      <!-- Компактная строка о проекте сверху: не мешает выбору профессий, разворачивает описание и гид по клику -->
       <div id="aboutTopStrip" class="about-top-strip">
         <span><strong>Студенческий проект ЧГУ &bull; ПАО «Северсталь»:</strong> цифровая шпаргалка и проверка знаний по ОТ</span>
-        <button type="button" id="aboutTopOpenBtn" class="btn btn-secondary btn-sm">Зачем нужен сайт? &#9662;</button>
+        <div class="about-strip-actions">
+          <button type="button" id="topGuideBtn" class="btn btn-primary-sm btn-sm">? Гид по сайту</button>
+          <button type="button" id="aboutTopOpenBtn" class="btn btn-secondary btn-sm">Зачем нужен сайт? &#9662;</button>
+        </div>
       </div>
 
       <!-- Приветственный блок: плавный аккордеон (по умолчанию свёрнут) -->
@@ -666,6 +651,7 @@
     <div class="container">
       Учебный проектный прототип (ЧГУ) для ПАО «Северсталь» • Обратная связь:
       <a href="mailto:mevostriakov@chsu.ru">mevostriakov@chsu.ru</a> •
+      <button type="button" id="footerGlossaryBtn" class="link-btn">Глоссарий терминов</button> •
       <button type="button" id="footerFeedbackBtn" class="link-btn">Оценить проект</button>
     </div>
   </footer>
@@ -723,23 +709,38 @@
     <div id="glossaryList" class="dialog-body"></div>
   </dialog>
 
-  <!-- Модальное окно Памятка мастеру -->
-  <dialog id="masterDialog" class="dialog">
+  <!-- Модальное окно: Кабинет мастера (методичка + 5-минутка + журнал инструктажей) -->
+  <dialog id="masterDialog" class="dialog dialog-wide">
     <div class="dialog-header">
-      <h3>Методичка для руководителя цеха</h3>
+      <h3>Кабинет мастера: методичка и журнал</h3>
       <button type="button" id="closeMasterBtn" class="btn-close" aria-label="Закрыть">&times;</button>
     </div>
     <div class="dialog-body">
-      <div id="masterGuideList"></div>
-      <div class="five-min-box">
-        <strong>&#9889; Пятиминутка безопасности перед сменой</strong>
-        <p class="muted" style="margin: 4px 0 0; font-size: 0.82rem;">Соберите готовый планёрный сценарий для бригады по нужной профессии.</p>
-        <div class="five-min-controls">
-          <select id="fiveMinProfSelect" aria-label="Профессия для пятиминутки"></select>
-          <button type="button" id="fiveMinGenerateBtn" class="btn btn-primary-sm">Другой вариант</button>
-          <button type="button" id="fiveMinCopyBtn" class="btn btn-secondary btn-sm">Копировать</button>
+      <div class="safety-tabs" role="tablist" aria-label="Разделы кабинета мастера">
+        <button type="button" id="masterTabGuideBtn" class="safety-tab-btn active" role="tab" aria-selected="true">Методичка и 5-минутка</button>
+        <button type="button" id="masterTabJournalBtn" class="safety-tab-btn" role="tab" aria-selected="false">Электронный журнал</button>
+      </div>
+      <div id="masterPaneGuide">
+        <div id="masterGuideList"></div>
+        <div class="five-min-box">
+          <strong>&#9889; Пятиминутка безопасности перед сменой</strong>
+          <p class="muted" style="margin: 4px 0 0; font-size: 0.82rem;">Соберите готовый планёрный сценарий для бригады по нужной профессии.</p>
+          <div class="five-min-controls">
+            <select id="fiveMinProfSelect" aria-label="Профессия для пятиминутки"></select>
+            <button type="button" id="fiveMinGenerateBtn" class="btn btn-primary-sm">Другой вариант</button>
+            <button type="button" id="fiveMinCopyBtn" class="btn btn-secondary btn-sm">Копировать</button>
+          </div>
+          <div id="fiveMinCard" class="five-min-card"></div>
         </div>
-        <div id="fiveMinCard" class="five-min-card"></div>
+      </div>
+      <div id="masterPaneJournal" hidden>
+        <p class="muted" style="font-size: 0.86rem; margin-top: 0;">
+          Все сформированные на этом устройстве демо-протоколы прохождения инструктажей.
+        </p>
+        <div id="journalAllBody"></div>
+        <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
+          <button type="button" id="clearJournalBtn" class="btn btn-secondary btn-sm">Очистить демо-записи</button>
+        </div>
       </div>
     </div>
   </dialog>
@@ -761,23 +762,6 @@
     </div>
     <div class="zoom-body">
       <img id="zoomImage" src="" alt="">
-    </div>
-  </dialog>
-
-  <!-- Модальное окно Сводного электронного журнала -->
-  <dialog id="journalAllDialog" class="dialog dialog-wide">
-    <div class="dialog-header">
-      <h3>Электронный журнал инструктажей (Демо)</h3>
-      <button type="button" id="closeJournalAllBtn" class="btn-close" aria-label="Закрыть">&times;</button>
-    </div>
-    <div class="dialog-body">
-      <p class="muted" style="font-size: 0.86rem;">
-        Все сформированные на этом устройстве демо-протоколы прохождения инструктажей.
-      </p>
-      <div id="journalAllBody"></div>
-      <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
-        <button type="button" id="clearJournalBtn" class="btn btn-secondary btn-sm">Очистить демо-записи</button>
-      </div>
     </div>
   </dialog>
 
@@ -1148,11 +1132,14 @@
           </div>
           <input type="checkbox" id="settingWorkshopToggle" class="setting-toggle">
         </label>
+        <button type="button" id="moreInstallPwaBtn" class="btn btn-secondary btn-sm" style="width:100%; justify-content:center; margin-top:4px;">
+          Добавить приложение на главный экран
+        </button>
       </div>
     </div>
   </dialog>
 
-  <script src="js/data.js?v=68"></script>
-  <script src="js/app.js?v=68"></script>
+  <script src="js/data.js?v=69"></script>
+  <script src="js/app.js?v=69"></script>
 </body>
 </html>
