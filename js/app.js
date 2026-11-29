@@ -3588,7 +3588,9 @@ document.addEventListener("DOMContentLoaded", () => {
       switchSection(btn.dataset.section, true);
       const stage = document.querySelector(".content-stage");
       if (stage) {
-        const y = stage.getBoundingClientRect().top + window.scrollY - 76;
+        const headerEl = document.querySelector(".header");
+        const headerH = headerEl ? headerEl.getBoundingClientRect().height : 104;
+        const y = stage.getBoundingClientRect().top + window.scrollY - headerH - 12;
         window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
       }
     });
