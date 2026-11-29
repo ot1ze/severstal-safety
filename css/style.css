@@ -4941,17 +4941,20 @@ html.workshop-mode .hazard-card {
   position: fixed;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
   pointer-events: none;
   background: #e2e8f0;
 }
 
 .prof-full-bg img {
   width: 100%;
-  height: 100%;
+  height: 128%;
   object-fit: cover;
-  object-position: center;
+  object-position: center top;
   opacity: 0.56;
   display: block;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
 }
 
 .prof-full-bg::after {

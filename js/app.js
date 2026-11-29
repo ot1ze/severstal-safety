@@ -1074,7 +1074,8 @@ document.addEventListener("DOMContentLoaded", () => {
     profIotBadge.textContent = `На базе ${prof.iotNumber}`;
     const profFullBgImg = document.getElementById("profFullBgImg");
     if (profFullBgImg) {
-      profFullBgImg.src = `media/scenes/${prof.id}.webp?v=65`;
+      profFullBgImg.src = `media/scenes/${prof.id}.webp?v=66`;
+      profFullBgImg.style.transform = "translate3d(0, 0, 0)";
     }
     profHeaderEmblem.className = `prof-header-emblem prof-theme-${prof.id}`;
     profHeaderEmblem.innerHTML = getProfVisual(prof.id).svg;
@@ -4002,5 +4003,25 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   if (openHazardFromRisksBtn) {
     openHazardFromRisksBtn.addEventListener("click", openHazardModal);
+  }
+
+  // Плавный параллакс фона цеха при прокрутке страницы специальности
+  const profBgImgEl = document.getElementById("profFullBgImg");
+  if (profBgImgEl) {
+    let bgRafPending = false;
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (professionScreen.hidden || bgRafPending) return;
+        bgRafPending = true;
+        requestAnimationFrame(() => {
+          bgRafPending = false;
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+          profBgImgEl.style.transform = `translate3d(0, ${(-ratio * 20).toFixed(2)}%, 0)`;
+        });
+      },
+      { passive: true }
+    );
   }
 });
