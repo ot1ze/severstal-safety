@@ -16,9 +16,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=67">
+  <link rel="stylesheet" href="css/style.css?v=68">
 </head>
 <body>
+  <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
+  <div id="siteFullBg" class="site-full-bg" aria-hidden="true">
+    <canvas id="siteBgCanvas"></canvas>
+  </div>
   <noscript>
     <div style="padding:16px;background:#fee2e2;color:#991b1b;font-family:sans-serif;text-align:center;">
       Для работы портала «Инструктажи по ОТ» необходимо включить JavaScript в настройках браузера.
@@ -43,6 +47,9 @@
         </button>
         <button type="button" id="openGlobalSearchBtn" class="btn btn-outline btn-search-ico" title="Быстрый поиск по инструкциям (Ctrl+K)" aria-label="Быстрый поиск">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button type="button" id="openSettingsBtn" class="btn btn-outline btn-search-ico" title="Настройки темы и фона" aria-label="Настройки">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
         <button type="button" id="toggleWorkshopModeBtn" class="btn btn-outline btn-search-ico desktop-only-btn" title="Режим «В цеху»: высокий контраст и крупный шрифт" aria-pressed="false" aria-label="Режим В цеху">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -291,9 +298,6 @@
 
     <!-- ЭКРАН 2: Профессия с левым боковым меню -->
     <section id="professionScreen" class="screen fade-in" hidden>
-      <div id="profFullBg" class="prof-full-bg" aria-hidden="true">
-        <canvas id="profBgCanvas"></canvas>
-      </div>
       <div class="top-nav">
         <div class="top-nav-left">
           <button type="button" id="backToHomeBtn" class="btn btn-secondary btn-back">
@@ -1115,7 +1119,40 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=67"></script>
-  <script src="js/app.js?v=67"></script>
+  <!-- Модальное окно: Настройки портала -->
+  <dialog id="settingsDialog" class="dialog">
+    <div class="dialog-header">
+      <h3>Настройки портала</h3>
+      <button type="button" id="closeSettingsBtn" class="btn-close" aria-label="Закрыть">&times;</button>
+    </div>
+    <div class="dialog-body">
+      <div class="settings-list">
+        <label class="setting-row">
+          <div class="setting-info">
+            <strong>Тёмная тема</strong>
+            <span>Комфортное чтение в темноте и при слабом освещении</span>
+          </div>
+          <input type="checkbox" id="settingDarkThemeToggle" class="setting-toggle">
+        </label>
+        <label class="setting-row">
+          <div class="setting-info">
+            <strong>Интерактивный фон (частицы и сетка)</strong>
+            <span>Отключите на слабых ПК/телефонах или для экономии заряда</span>
+          </div>
+          <input type="checkbox" id="settingBgFxToggle" class="setting-toggle" checked>
+        </label>
+        <label class="setting-row">
+          <div class="setting-info">
+            <strong>Режим «В цеху» (макс. контраст)</strong>
+            <span>Крупный шрифт и чёрно-белый интерфейс при ярком свете</span>
+          </div>
+          <input type="checkbox" id="settingWorkshopToggle" class="setting-toggle">
+        </label>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/data.js?v=68"></script>
+  <script src="js/app.js?v=68"></script>
 </body>
 </html>

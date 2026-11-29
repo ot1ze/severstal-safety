@@ -4905,39 +4905,47 @@ html.workshop-mode .hazard-card {
 
   .header-actions .btn {
     flex: 0 1 auto !important;
-    height: 38px;
-    min-height: 38px;
-    padding: 0 9px;
-    font-size: 0.79rem;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 8px;
+    font-size: 0.78rem;
     white-space: nowrap;
   }
 
   .header-actions .btn-search-ico {
-    flex: 0 0 38px !important;
-    width: 38px;
-    min-width: 38px;
+    flex: 0 0 36px !important;
+    width: 36px;
+    min-width: 36px;
     padding: 0;
   }
 
   #headerAccountLabel {
-    max-width: 88px;
+    max-width: 76px;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 380px) {
+  .header-actions {
+    gap: 4px;
+  }
   .header-actions .btn {
-    padding: 0 7px;
+    padding: 0 6px;
     font-size: 0.74rem;
   }
+  .header-actions .btn-search-ico {
+    flex: 0 0 34px !important;
+    width: 34px;
+    min-width: 34px;
+  }
   #headerAccountLabel {
-    max-width: 68px;
+    max-width: 58px;
   }
 }
 
-/* Полноэкранный интерактивный фон (инженерная сетка + живые частицы/искры + параллакс) */
-.prof-full-bg {
+/* Глобальный полноэкранный интерактивный фон (главная + профессии) */
+.site-full-bg {
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -4946,13 +4954,15 @@ html.workshop-mode .hazard-card {
   background: linear-gradient(160deg, #edf2f8 0%, #e4ebf4 55%, #dde6f2 100%);
 }
 
-.prof-full-bg canvas {
+.site-full-bg canvas {
   width: 100%;
   height: 100%;
   display: block;
 }
 
-#professionScreen > *:not(.prof-full-bg):not(.mobile-bottom-nav):not(.drawer-backdrop) {
+.main-content,
+.footer,
+.offline-banner {
   position: relative;
   z-index: 1;
 }
@@ -4972,12 +4982,12 @@ html.workshop-mode .hazard-card {
   box-shadow: var(--shadow-sm);
 }
 
-html.workshop-mode .prof-full-bg {
+html.workshop-mode .site-full-bg {
   display: none !important;
 }
 
 @media print {
-  .prof-full-bg {
+  .site-full-bg {
     display: none !important;
   }
 }
@@ -5010,6 +5020,219 @@ html.workshop-mode .prof-full-bg {
 .hero-dashboard > * {
   position: relative;
   z-index: 1;
+}
+
+/* =========================================================
+   v68: Окно настроек + Тёмная тема (Dark Mode)
+   ========================================================= */
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f8fafc;
+  cursor: pointer;
+}
+
+.setting-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.setting-info strong {
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.setting-info span {
+  font-size: 0.79rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.setting-toggle {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 44px;
+  height: 24px;
+  background: #cbd5e1;
+  border-radius: 99px;
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.setting-toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.setting-toggle:checked {
+  background: var(--primary);
+}
+
+.setting-toggle:checked::after {
+  transform: translateX(20px);
+}
+
+/* Тёмная тема (не затрагивает режим «В цеху») */
+html.dark-theme:not(.workshop-mode) {
+  --bg: #0b1120;
+  --surface: #131c2e;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #24324a;
+}
+
+html.dark-theme:not(.workshop-mode) body {
+  background: #0b1120;
+  color: #f1f5f9;
+}
+
+html.dark-theme:not(.workshop-mode) .site-full-bg {
+  background: linear-gradient(160deg, #090e1a 0%, #0d1526 55%, #111c33 100%);
+}
+
+html.dark-theme:not(.workshop-mode) .header {
+  background: rgba(15, 23, 42, 0.94);
+  border-bottom-color: var(--accent);
+}
+
+html.dark-theme:not(.workshop-mode) .brand-subtitle,
+html.dark-theme:not(.workshop-mode) .footer {
+  color: #94a3b8;
+}
+
+html.dark-theme:not(.workshop-mode) .brand-logo-img {
+  filter: brightness(0) invert(1);
+}
+
+html.dark-theme:not(.workshop-mode) .brand-symbol-mobile {
+  filter: brightness(1.35) contrast(1.05);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card,
+html.dark-theme:not(.workshop-mode) .content-stage,
+html.dark-theme:not(.workshop-mode) .sidebar-nav,
+html.dark-theme:not(.workshop-mode) .prof-header-card,
+html.dark-theme:not(.workshop-mode) .about-top-strip,
+html.dark-theme:not(.workshop-mode) .briefing-meta-bar,
+html.dark-theme:not(.workshop-mode) .briefing-focus-box,
+html.dark-theme:not(.workshop-mode) .briefing-btn:not(.active),
+html.dark-theme:not(.workshop-mode) .risk-chip:not(.active),
+html.dark-theme:not(.workshop-mode) .info-block,
+html.dark-theme:not(.workshop-mode) .consequence-card,
+html.dark-theme:not(.workshop-mode) .checklist li,
+html.dark-theme:not(.workshop-mode) .quiz-question-box,
+html.dark-theme:not(.workshop-mode) .ppe-card,
+html.dark-theme:not(.workshop-mode) .ppe-task-card,
+html.dark-theme:not(.workshop-mode) .ppe-showcase-box,
+html.dark-theme:not(.workshop-mode) .ppe-opt-card,
+html.dark-theme:not(.workshop-mode) .emerg-case-card,
+html.dark-theme:not(.workshop-mode) .doc-card-row,
+html.dark-theme:not(.workshop-mode) .doc-changes-card,
+html.dark-theme:not(.workshop-mode) .doc-change-item,
+html.dark-theme:not(.workshop-mode) .onboarding-archive-bar,
+html.dark-theme:not(.workshop-mode) .feedback-banner,
+html.dark-theme:not(.workshop-mode) .stop-case-card,
+html.dark-theme:not(.workshop-mode) .hazard-card,
+html.dark-theme:not(.workshop-mode) .hazard-form,
+html.dark-theme:not(.workshop-mode) .five-min-box,
+html.dark-theme:not(.workshop-mode) .five-min-card,
+html.dark-theme:not(.workshop-mode) .five-min-q,
+html.dark-theme:not(.workshop-mode) .protocol-cta-bar,
+html.dark-theme:not(.workshop-mode) .shift-mode-bar,
+html.dark-theme:not(.workshop-mode) .setting-row,
+html.dark-theme:not(.workshop-mode) .dialog,
+html.dark-theme:not(.workshop-mode) .more-menu-dropdown,
+html.dark-theme:not(.workshop-mode) .mobile-bottom-nav,
+html.dark-theme:not(.workshop-mode) .mobile-drawer-btn,
+html.dark-theme:not(.workshop-mode) .signal-item,
+html.dark-theme:not(.workshop-mode) .loto-step-item,
+html.dark-theme:not(.workshop-mode) .loto-prof-item,
+html.dark-theme:not(.workshop-mode) .pipe-card,
+html.dark-theme:not(.workshop-mode) .glossary-item,
+html.dark-theme:not(.workshop-mode) .video-textonly-notice,
+html.dark-theme:not(.workshop-mode) .transcript-details {
+  background: #131c2e !important;
+  border-color: #24324a !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .briefing-selector h3 {
+  background: #131c2e;
+  border-color: #24324a;
+  color: #f1f5f9;
+}
+
+html.dark-theme:not(.workshop-mode) .btn-outline,
+html.dark-theme:not(.workshop-mode) .btn-secondary,
+html.dark-theme:not(.workshop-mode) .quiz-option,
+html.dark-theme:not(.workshop-mode) .more-menu-item,
+html.dark-theme:not(.workshop-mode) .side-btn:not(.active),
+html.dark-theme:not(.workshop-mode) .ppe-mode-switch,
+html.dark-theme:not(.workshop-mode) .safety-tabs,
+html.dark-theme:not(.workshop-mode) .acc-tabs {
+  background: #1b273d !important;
+  color: #e2e8f0 !important;
+  border-color: #2f405c !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-title-h1,
+html.dark-theme:not(.workshop-mode) .prof-card-title,
+html.dark-theme:not(.workshop-mode) .stage-head h3,
+html.dark-theme:not(.workshop-mode) h1,
+html.dark-theme:not(.workshop-mode) h2,
+html.dark-theme:not(.workshop-mode) h3,
+html.dark-theme:not(.workshop-mode) h4,
+html.dark-theme:not(.workshop-mode) .dialog-header h3 {
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .footer a,
+html.dark-theme:not(.workshop-mode) .link-btn {
+  color: #60a5fa;
+}
+
+html.dark-theme:not(.workshop-mode) input,
+html.dark-theme:not(.workshop-mode) select,
+html.dark-theme:not(.workshop-mode) textarea {
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-svg-stub {
+  background: linear-gradient(135deg, #1b273d 0%, #131c2e 100%);
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-svg-stub svg {
+  stroke: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .mbn-btn.active {
+  background: #1e3a5f;
+  color: #93c5fd;
 }
 
 .risk-head-tools {

@@ -1072,7 +1072,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     profBadge.textContent = prof.department;
     profIotBadge.textContent = `На базе ${prof.iotNumber}`;
-    if (typeof startProfBg === "function") startProfBg(prof.id);
+    if (typeof refreshSiteBg === "function") refreshSiteBg();
     profHeaderEmblem.className = `prof-header-emblem prof-theme-${prof.id}`;
     profHeaderEmblem.innerHTML = getProfVisual(prof.id).svg;
     profHeaderSceneImg.src = `media/professions/${prof.id}.webp`;
@@ -1108,7 +1108,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Возврат на главную (визуально)
   function showHomeScreen() {
-    if (typeof stopProfBg === "function") stopProfBg();
     briefingVideo.pause();
     professionScreen.hidden = true;
     homeScreen.hidden = false;
@@ -1120,6 +1119,7 @@ document.addEventListener("DOMContentLoaded", () => {
     profOnboardingSlot.hidden = true;
     restartProfOnboardingBtn.hidden = true;
     currentProfession = null;
+    if (typeof refreshSiteBg === "function") refreshSiteBg();
     renderProfessions(profSearchInput.value);
     renderOnboardingState();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3639,11 +3639,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (moreWorkshopModeBtn) {
       moreWorkshopModeBtn.textContent = enabled ? "Режим в цеху: Вкл" : "Режим в цеху: Выкл";
     }
-    if (enabled) {
-      if (typeof stopProfBg === "function") stopProfBg();
-    } else if (currentProfession && typeof startProfBg === "function") {
-      startProfBg(currentProfession.id);
-    }
+    const wToggle = document.getElementById("settingWorkshopToggle");
+    if (wToggle) wToggle.checked = enabled;
+    if (typeof refreshSiteBg === "function") refreshSiteBg();
   }
 
   function toggleWorkshopMode() {
@@ -4007,9 +4005,19 @@ document.addEventListener("DOMContentLoaded", () => {
     openHazardFromRisksBtn.addEventListener("click", openHazardModal);
   }
 
-  // Живой интерактивный Canvas-фон страницы профессии (сетка + частицы + параллакс + реакция на курсор)
-  const profBgCanvas = document.getElementById("profBgCanvas");
-  const PROF_BG_THEMES = {
+  // Глобальный интерактивный Canvas-фон (главная + профессии) + окно настроек (тёмная тема и отключение фона)
+  const DARK_THEME_KEY = "severstal_dark_theme";
+  const BG_FX_KEY = "severstal_bg_fx";
+  const siteBgCanvas = document.getElementById("siteBgCanvas");
+  const openSettingsBtn = document.getElementById("openSettingsBtn");
+  const settingsDialog = document.getElementById("settingsDialog");
+  const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+  const settingDarkThemeToggle = document.getElementById("settingDarkThemeToggle");
+  const settingBgFxToggle = document.getElementById("settingBgFxToggle");
+  const settingWorkshopToggle = document.getElementById("settingWorkshopToggle");
+
+  const SITE_BG_LIGHT = {
+    home: { primary: "0, 47, 108", secondary: "197, 59, 64", grid: "148, 163, 184" },
     steelmaker: { primary: "220, 38, 38", secondary: "249, 115, 22", grid: "148, 163, 184" },
     roller: { primary: "2, 132, 199", secondary: "0, 47, 108", grid: "148, 163, 184" },
     mechanic: { primary: "15, 118, 110", secondary: "13, 148, 136", grid: "148, 163, 184" },
@@ -4018,8 +4026,19 @@ document.addEventListener("DOMContentLoaded", () => {
     belaz: { primary: "217, 119, 6", secondary: "0, 47, 108", grid: "148, 163, 184" }
   };
 
+  const SITE_BG_DARK = {
+    home: { primary: "56, 189, 248", secondary: "248, 113, 113", grid: "71, 85, 105" },
+    steelmaker: { primary: "248, 113, 113", secondary: "251, 146, 60", grid: "71, 85, 105" },
+    roller: { primary: "56, 189, 248", secondary: "96, 165, 250", grid: "71, 85, 105" },
+    mechanic: { primary: "45, 212, 191", secondary: "56, 189, 248", grid: "71, 85, 105" },
+    blast_furnace: { primary: "251, 146, 60", secondary: "251, 191, 36", grid: "71, 85, 105" },
+    electrician: { primary: "129, 140, 248", secondary: "56, 189, 248", grid: "71, 85, 105" },
+    belaz: { primary: "251, 191, 36", secondary: "96, 165, 250", grid: "71, 85, 105" }
+  };
+
   let bgAnimId = null;
-  let bgTheme = PROF_BG_THEMES.steelmaker;
+  let bgFxEnabled = true;
+  let bgTheme = SITE_BG_LIGHT.home;
   let bgParticles = [];
   let bgW = 0;
   let bgH = 0;
@@ -4039,23 +4058,23 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function resizeBgCanvas() {
-    if (!profBgCanvas) return;
+    if (!siteBgCanvas) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     bgW = window.innerWidth;
     bgH = window.innerHeight;
-    profBgCanvas.width = Math.floor(bgW * dpr);
-    profBgCanvas.height = Math.floor(bgH * dpr);
-    const ctx = profBgCanvas.getContext("2d");
+    siteBgCanvas.width = Math.floor(bgW * dpr);
+    siteBgCanvas.height = Math.floor(bgH * dpr);
+    const ctx = siteBgCanvas.getContext("2d");
     if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!bgParticles.length) initBgParticles();
   }
 
   function drawBgFrame() {
-    if (!profBgCanvas || professionScreen.hidden || document.documentElement.classList.contains("workshop-mode")) {
+    if (!siteBgCanvas || !bgFxEnabled || document.documentElement.classList.contains("workshop-mode")) {
       bgAnimId = null;
       return;
     }
-    const ctx = profBgCanvas.getContext("2d");
+    const ctx = siteBgCanvas.getContext("2d");
     if (!ctx) return;
 
     ctx.clearRect(0, 0, bgW, bgH);
@@ -4098,7 +4117,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (p.y < -20) p.y = bgH + 20;
       if (p.y > bgH + 20) p.y = -20;
 
-      let drawY = ((p.y - sy * p.depth) % (bgH + 40));
+      let drawY = (p.y - sy * p.depth) % (bgH + 40);
       if (drawY < -20) drawY += bgH + 40;
       let drawX = p.x;
 
@@ -4116,7 +4135,7 @@ document.addEventListener("DOMContentLoaded", () => {
       p._dy = drawY;
 
       const col = p.warm ? bgTheme.secondary : bgTheme.primary;
-      ctx.fillStyle = `rgba(${col}, ${0.22 + p.depth * 0.25})`;
+      ctx.fillStyle = `rgba(${col}, ${0.24 + p.depth * 0.25})`;
       ctx.beginPath();
       ctx.arc(drawX, drawY, p.r, 0, Math.PI * 2);
       ctx.fill();
@@ -4153,23 +4172,94 @@ document.addEventListener("DOMContentLoaded", () => {
     bgAnimId = requestAnimationFrame(drawBgFrame);
   }
 
-  function startProfBg(profId) {
-    if (!profBgCanvas) return;
-    bgTheme = PROF_BG_THEMES[profId] || PROF_BG_THEMES.steelmaker;
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  function refreshSiteBg() {
+    if (!siteBgCanvas) return;
+    const isDark = document.documentElement.classList.contains("dark-theme");
+    const isWorkshop = document.documentElement.classList.contains("workshop-mode");
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const key = currentProfession ? currentProfession.id : "home";
+    const map = isDark ? SITE_BG_DARK : SITE_BG_LIGHT;
+    bgTheme = map[key] || map.home;
+
+    if (!bgFxEnabled || isWorkshop || reduced) {
+      if (bgAnimId) {
+        cancelAnimationFrame(bgAnimId);
+        bgAnimId = null;
+      }
+      const ctx = siteBgCanvas.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, siteBgCanvas.width, siteBgCanvas.height);
+      return;
+    }
     resizeBgCanvas();
     if (!bgAnimId) bgAnimId = requestAnimationFrame(drawBgFrame);
   }
 
-  function stopProfBg() {
-    if (bgAnimId) {
-      cancelAnimationFrame(bgAnimId);
-      bgAnimId = null;
-    }
+  function applyDarkTheme(enabled) {
+    document.documentElement.classList.toggle("dark-theme", enabled);
+    if (settingDarkThemeToggle) settingDarkThemeToggle.checked = enabled;
+    refreshSiteBg();
+  }
+
+  function applyBgFx(enabled) {
+    bgFxEnabled = Boolean(enabled);
+    if (settingBgFxToggle) settingBgFxToggle.checked = bgFxEnabled;
+    refreshSiteBg();
+  }
+
+  try {
+    const savedDark = localStorage.getItem(DARK_THEME_KEY) === "1";
+    const savedBg = localStorage.getItem(BG_FX_KEY);
+    applyDarkTheme(savedDark);
+    applyBgFx(savedBg === null ? true : savedBg === "1");
+  } catch {
+    refreshSiteBg();
+  }
+
+  if (openSettingsBtn && settingsDialog) {
+    openSettingsBtn.addEventListener("click", () => {
+      if (settingWorkshopToggle) {
+        settingWorkshopToggle.checked = document.documentElement.classList.contains("workshop-mode");
+      }
+      settingsDialog.showModal();
+    });
+    if (closeSettingsBtn) closeSettingsBtn.addEventListener("click", () => settingsDialog.close());
+    settingsDialog.addEventListener("click", (e) => {
+      if (e.target === settingsDialog) settingsDialog.close();
+    });
+  }
+
+  if (settingDarkThemeToggle) {
+    settingDarkThemeToggle.addEventListener("change", () => {
+      const enabled = settingDarkThemeToggle.checked;
+      applyDarkTheme(enabled);
+      try {
+        localStorage.setItem(DARK_THEME_KEY, enabled ? "1" : "0");
+      } catch {}
+    });
+  }
+
+  if (settingBgFxToggle) {
+    settingBgFxToggle.addEventListener("change", () => {
+      const enabled = settingBgFxToggle.checked;
+      applyBgFx(enabled);
+      try {
+        localStorage.setItem(BG_FX_KEY, enabled ? "1" : "0");
+      } catch {}
+    });
+  }
+
+  if (settingWorkshopToggle) {
+    settingWorkshopToggle.addEventListener("change", () => {
+      const next = settingWorkshopToggle.checked;
+      applyWorkshopMode(next);
+      try {
+        localStorage.setItem(WORKSHOP_MODE_KEY, next ? "1" : "0");
+      } catch {}
+    });
   }
 
   window.addEventListener("resize", () => {
-    if (!professionScreen.hidden) resizeBgCanvas();
+    if (bgFxEnabled) resizeBgCanvas();
   });
   window.addEventListener(
     "mousemove",
