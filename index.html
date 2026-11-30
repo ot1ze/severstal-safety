@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=85">
+  <link rel="stylesheet" href="css/style.css?v=86">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -196,6 +196,8 @@
                 <div class="dash-title-line">Статус обучения</div>
                 <div class="dash-prof-sub" id="dashProfTitle">Специальность не выбрана</div>
                 <div class="dash-worker-sub" id="dashWorkerMeta">Работник</div>
+                <div class="dash-iot-line" id="dashIotLine">ИОТ</div>
+                <div class="dash-journal-mini" id="dashJournalMini">Протоколов нет</div>
               </div>
             </div>
             <span class="mono dash-badge" id="dashReadyBadge">0%</span>
@@ -205,6 +207,10 @@
           </div>
           <div class="dash-metrics">
             <div class="dash-metric">
+              <strong id="dashTrainerStatus">Не пройден</strong>
+              <span>Тренажёр СИЗ</span>
+            </div>
+            <div class="dash-metric">
               <strong id="dashTestStatus">Не сдан</strong>
               <span>Тест по профессии</span>
             </div>
@@ -212,15 +218,8 @@
               <strong class="mono" id="dashChecksCount">0 / 6</strong>
               <span>Чек-лист смены</span>
             </div>
-            <div class="dash-metric">
-              <strong class="mono" id="dashJournalCount">0</strong>
-              <span>Мои протоколы</span>
-            </div>
-            <div class="dash-metric">
-              <strong class="mono" id="dashIotCode">ИОТ</strong>
-              <span id="dashIotPages">Актуальная ИОТ</span>
-            </div>
           </div>
+          <button type="button" class="dash-next-step" id="dashNextStep">Следующий шаг: пройдите тренажёр СИЗ &rarr;</button>
           <div class="dash-footer-actions">
             <button type="button" id="dashOpenMyProfBtn" class="btn btn-hero-accent-sm">Открыть мою профессию &rarr;</button>
             <button type="button" id="dashManageAccBtn" class="btn btn-hero-ghost-sm">Профиль / Выход</button>
@@ -1137,7 +1136,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=85"></script>
-  <script src="js/app.js?v=85"></script>
+  <script src="js/data.js?v=86"></script>
+  <script src="js/app.js?v=86"></script>
 </body>
 </html>

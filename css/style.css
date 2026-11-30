@@ -2301,7 +2301,7 @@ body {
 
 .dash-metrics {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -2315,13 +2315,64 @@ body {
 }
 
 .dash-metric strong {
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   color: #ffffff;
 }
 
 .dash-metric span {
   font-size: 0.74rem;
   color: rgba(255, 255, 255, 0.78);
+}
+
+/* v86: компактные данные статуса — протоколы и ИОТ строками, «следующий шаг» */
+.hero-dashboard .dash-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+}
+
+.hero-dashboard .dash-head-left > div {
+  min-width: 0;
+}
+
+.dash-journal-mini {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.75);
+  margin-top: 3px;
+}
+
+.dash-iot-line {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: 3px;
+}
+
+.dash-next-step {
+  width: 100%;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.dash-next-step:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.dash-next-step.is-done {
+  background: rgba(74, 222, 128, 0.18);
+  border-color: rgba(74, 222, 128, 0.55);
+  cursor: default;
 }
 
 @media (max-width: 820px) {
@@ -6172,5 +6223,14 @@ html.dark-theme:not(.workshop-mode) .global-search-item mark {
   .prof-badge {
     white-space: normal;
     text-align: left;
+  }
+  .dash-metrics {
+    gap: 6px;
+  }
+  .dash-metric {
+    padding: 7px 8px;
+  }
+  .dash-metric strong {
+    font-size: 0.86rem;
   }
 }

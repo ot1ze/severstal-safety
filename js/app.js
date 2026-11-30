@@ -127,6 +127,15 @@ document.addEventListener("DOMContentLoaded", () => {
       .replace(/'/g, "&#39;");
   }
 
+  // Русское склонение числительных: 1 протокол, 2 протокола, 5 протоколов
+  function plural(n, one, few, many) {
+    const m10 = n % 10;
+    const m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+  }
+
   function loadGuestProgress() {
     const fallback = { checks: {}, passedQuizzes: {}, passedTrainers: {} };
     try {
@@ -263,10 +272,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const dashReadyBadge = document.getElementById("dashReadyBadge");
   const dashProgressFill = document.getElementById("dashProgressFill");
   const dashTestStatus = document.getElementById("dashTestStatus");
+  const dashTrainerStatus = document.getElementById("dashTrainerStatus");
   const dashChecksCount = document.getElementById("dashChecksCount");
-  const dashJournalCount = document.getElementById("dashJournalCount");
-  const dashIotCode = document.getElementById("dashIotCode");
-  const dashIotPages = document.getElementById("dashIotPages");
+  const dashJournalMini = document.getElementById("dashJournalMini");
+  const dashIotLine = document.getElementById("dashIotLine");
+  const dashNextStep = document.getElementById("dashNextStep");
   const dashOpenMyProfBtn = document.getElementById("dashOpenMyProfBtn");
   const dashManageAccBtn = document.getElementById("dashManageAccBtn");
 
@@ -422,7 +432,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const doneChecks = prof.checklist.filter((_, idx) => Boolean(accProg.checks[`${prof.id}_${idx}`])).length;
     const testPassed = Boolean(accProg.passedQuizzes[prof.id]);
     const trainerPassed = Boolean(accProg.passedTrainers && accProg.passedTrainers[prof.id]);
-    const pct = Math.round((doneChecks / Math.max(1, totalChecks)) * 50 + (testPassed ? 50 : 0));
+    // Готовность = среднее трёх модулей: чек-лист, тренажёр СИЗ и тест
+    const pct = Math.round(
+      ((doneChecks / Math.max(1, totalChecks) + (trainerPassed ? 1 : 0) + (testPassed ? 1 : 0)) / 3) * 100
+    );
     const myRecords = getJournalHistory().filter((it) =>
       it.accountId ? it.accountId === acc.id && it.profId === prof.id : it.prof === prof.title
     );
@@ -890,14 +903,37 @@ document.addEventListener("DOMContentLoaded", () => {
     dashProfThumb.src = `media/professions_square/${status.prof.id}.webp`;
     dashProfThumb.alt = status.prof.title;
     dashProfThumb.hidden = false;
-    dashWorkerMeta.textContent = acc.tabNum ? `${acc.fullName} • Таб. №${acc.tabNum}` : acc.fullName;
+    dashWorkerMeta.textContent = acc.tabNum ? `${acc.fullName} • Таб.\u00A0№${acc.tabNum}` : acc.fullName;
+    dashIotLine.textContent = `${status.prof.iotNumber} • актуальная редакция`;
     dashReadyBadge.textContent = `${status.pct}%`;
     dashProgressFill.style.width = `${status.pct}%`;
+    dashTrainerStatus.textContent = status.trainerPassed ? "Пройден" : "Не пройден";
     dashTestStatus.textContent = status.testPassed ? "Сдан" : "Не сдан";
     dashChecksCount.textContent = `${status.doneChecks} / ${status.totalChecks}`;
-    dashJournalCount.textContent = String(status.myProtocols);
-    dashIotCode.textContent = status.prof.iotNumber;
-    dashIotPages.textContent = "Актуальная ИОТ";
+    const protocolsWord = plural(status.myProtocols, "протокол", "протокола", "протоколов");
+    dashJournalMini.textContent = status.myProtocols
+      ? `Мои протоколы: ${status.myProtocols} ${protocolsWord}`
+      : "Протоколов нет";
+
+    const remainingChecks = status.totalChecks - status.doneChecks;
+    if (!status.trainerPassed) {
+      dashNextStep.textContent = "Следующий шаг: пройдите тренажёр СИЗ \u2192";
+      dashNextStep.dataset.sec = "trainer";
+      dashNextStep.classList.remove("is-done");
+    } else if (!status.testPassed) {
+      dashNextStep.textContent = "Следующий шаг: сдайте тест по профессии \u2192";
+      dashNextStep.dataset.sec = "quiz";
+      dashNextStep.classList.remove("is-done");
+    } else if (remainingChecks > 0) {
+      const checksWord = plural(remainingChecks, "пункт", "пункта", "пунктов");
+      dashNextStep.textContent = `Следующий шаг: отметьте ${remainingChecks} ${checksWord} чек-листа \u2192`;
+      dashNextStep.dataset.sec = "checklist";
+      dashNextStep.classList.remove("is-done");
+    } else {
+      dashNextStep.textContent = "Все модули пройдены — допуск к смене \u2713";
+      dashNextStep.dataset.sec = "";
+      dashNextStep.classList.add("is-done");
+    }
   }
 
   // Полоса фильтров TOP-10 рисков
@@ -3092,6 +3128,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!acc) return;
       const myProf = data.professions.find((p) => p.id === acc.profId);
       if (myProf) openProfession(myProf, "video", true);
+    });
+
+    dashNextStep.addEventListener("click", () => {
+      const acc = getActiveAccount();
+      if (!acc) return;
+      const myProf = data.professions.find((p) => p.id === acc.profId);
+      if (myProf) openProfession(myProf, dashNextStep.dataset.sec || "video", true);
     });
 
     goMyProfBtn.addEventListener("click", () => {
