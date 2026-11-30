@@ -903,7 +903,16 @@ body:has(dialog[open]) {
 }
 
 .dialog::backdrop {
+  background: transparent;
+}
+
+/* v96: затемнение страницы при открытом окне — под шапкой, чтобы она не «пропадала» */
+body:has(dialog[open])::before {
+  content: "";
+  position: fixed;
+  inset: 0;
   background: rgba(15, 23, 42, 0.55);
+  z-index: 15;
 }
 
 .dialog-header {

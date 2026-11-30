@@ -2,15 +2,15 @@
 // Кэширует интерфейс, данные инструкций, картинки СИЗ и QR-коды.
 // Тяжёлые видео и PDF не кэшируются заранее, чтобы не перегружать память телефона.
 
-const CACHE_NAME = "severstal-ot-v95";
+const CACHE_NAME = "severstal-ot-v96";
 
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./css/style.css?v=95",
-  "./js/data.js?v=95",
-  "./js/app.js?v=95",
+  "./css/style.css?v=96",
+  "./js/data.js?v=96",
+  "./js/app.js?v=96",
   "./media/brand/logo_color.png",
   "./media/brand/symbol_red.png",
   "./media/brand/unity_blue.png",
