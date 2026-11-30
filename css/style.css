@@ -5138,6 +5138,7 @@ html.workshop-mode .site-full-bg {
 
 /* Тёмная тема (не затрагивает режим «В цеху») */
 html.dark-theme:not(.workshop-mode) {
+  color-scheme: dark;
   --bg: #0b1120;
   --surface: #131c2e;
   --text: #f1f5f9;
@@ -5255,12 +5256,22 @@ html.dark-theme:not(.workshop-mode) .link-btn {
   color: #60a5fa;
 }
 
-html.dark-theme:not(.workshop-mode) input,
+/* Селектор намеренно исключает .setting-toggle: у тумблера свой фон-дорожка,
+   иначе общее правило делает вкл/выкл неразличимыми в тёмной теме */
+html.dark-theme:not(.workshop-mode) input:not(.setting-toggle),
 html.dark-theme:not(.workshop-mode) select,
 html.dark-theme:not(.workshop-mode) textarea {
   background: #0f172a !important;
   color: #f1f5f9 !important;
   border-color: #334155 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .setting-toggle {
+  background: #64748b;
+}
+
+html.dark-theme:not(.workshop-mode) .setting-toggle:checked {
+  background: #3b82f6;
 }
 
 html.dark-theme:not(.workshop-mode) .ppe-svg-stub {

@@ -2445,18 +2445,18 @@ document.addEventListener("DOMContentLoaded", () => {
           <span class="protocol-demo-stamp">ДЕМО-ПРОТОКОЛ (ПРИМЕР)</span>
         </div>
         <div style="font-weight: 700; color: var(--primary); margin-bottom: 6px;">
-          ПРОТОКОЛ № ${recordId} ПРОХОЖДЕНИЯ ИНСТРУКТАЖА ПО ОХРАНЕ ТРУДА
+          ПРОТОКОЛ № ${esc(recordId)} ПРОХОЖДЕНИЯ ИНСТРУКТАЖА ПО ОХРАНЕ ТРУДА
         </div>
         <table class="protocol-table">
-          <tr><td>Дата и время</td><td><strong>${dateStr}</strong></td></tr>
-          <tr><td>Работник</td><td><strong>${worker}</strong> (таб. № ${tabNum})</td></tr>
-          <tr><td>Подразделение</td><td>${dept}</td></tr>
-          <tr><td>Профессия</td><td>${profTitleText}</td></tr>
-          <tr><td>Вид инструктажа</td><td><strong>${briefing}</strong></td></tr>
-          <tr><td>Основание</td><td>${iot}</td></tr>
-          <tr><td>Чек-лист СИЗ</td><td>Отмечено пунктов: <strong>${chk}</strong></td></tr>
-          <tr><td>Проверка знаний</td><td><span class="${isOk ? "protocol-status-ok" : "protocol-status-pending"}">${resultLabel}</span></td></tr>
-          <tr><td>Инструктирующий</td><td>${master} (подтверждено в системе)</td></tr>
+          <tr><td>Дата и время</td><td><strong>${esc(dateStr)}</strong></td></tr>
+          <tr><td>Работник</td><td><strong>${esc(worker)}</strong> (таб. № ${esc(tabNum)})</td></tr>
+          <tr><td>Подразделение</td><td>${esc(dept)}</td></tr>
+          <tr><td>Профессия</td><td>${esc(profTitleText)}</td></tr>
+          <tr><td>Вид инструктажа</td><td><strong>${esc(briefing)}</strong></td></tr>
+          <tr><td>Основание</td><td>${esc(iot)}</td></tr>
+          <tr><td>Чек-лист СИЗ</td><td>Отмечено пунктов: <strong>${esc(chk)}</strong></td></tr>
+          <tr><td>Проверка знаний</td><td><span class="${isOk ? "protocol-status-ok" : "protocol-status-pending"}">${esc(resultLabel)}</span></td></tr>
+          <tr><td>Инструктирующий</td><td>${esc(master)} (подтверждено в системе)</td></tr>
         </table>
         <div style="font-size: 0.76rem; color: var(--muted); margin-top: 8px;">
           * Учебный демонстрационный образец для защиты проекта ЧГУ.
