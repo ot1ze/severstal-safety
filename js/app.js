@@ -1364,6 +1364,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=75`;
     const hasPhotos = currentProfession.id === "steelmaker";
 
+    // Новая попытка: снимаем прошлый зачёт, чтобы статус в профиле честно обнулился
+    function resetTrainerAttempt() {
+      if (progress.passedTrainers && progress.passedTrainers[currentProfession.id]) {
+        progress.passedTrainers[currentProfession.id] = false;
+        saveProgress();
+        updateSidebarBadges();
+        updateHomeDashboard();
+      }
+      renderPpeTrainer();
+    }
+
     function drawStep() {
       const isFinished = stepIdx >= tasks.length;
       ppeTrainerBox.innerHTML = `
@@ -1384,7 +1395,7 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
 
       const resetBtn = ppeTrainerBox.querySelector("#ppeTrainerResetBtn");
-      if (resetBtn) resetBtn.addEventListener("click", renderPpeTrainer);
+      if (resetBtn) resetBtn.addEventListener("click", resetTrainerAttempt);
 
       const overlay = ppeTrainerBox.querySelector("#trainerSceneOverlay");
       const scoreEl = ppeTrainerBox.querySelector("#ppeTrainerScore");
@@ -1392,24 +1403,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (isFinished) {
         const allOk = solvedCount === tasks.length;
-        if (allOk) {
-          if (!progress.passedTrainers) progress.passedTrainers = {};
-          progress.passedTrainers[currentProfession.id] = true;
-          saveProgress();
-          updateSidebarBadges();
-          updateHomeDashboard();
-        }
+        // Статус тренажёра выставляется по итогу каждой попытки:
+        // успешное перепрохождение подтверждает зачёт, неудачное — снимает его
+        if (!progress.passedTrainers) progress.passedTrainers = {};
+        progress.passedTrainers[currentProfession.id] = allOk;
+        saveProgress();
+        updateSidebarBadges();
+        updateHomeDashboard();
         overlay.innerHTML = `
           <div class="trainer-summary-card fade-in">
             <h4>${allOk ? "Отлично! Все СИЗ подобраны верно" : "Тренажёр завершён"}</h4>
             <p>Ваш результат: <strong>${solvedCount} из ${tasks.length}</strong>. ${
-              allOk ? "Статус тренажёра СИЗ зачтён в профиль!" : "Для зачёта в профиль нужно ответить правильно на все ситуации."
+              allOk
+                ? "Статус тренажёра СИЗ зачтён в профиль!"
+                : "Статус не зачтён: для отметки в профиле ответьте правильно на все ситуации."
             }</p>
             <button type="button" class="btn btn-primary-sm" id="trainerRetryAllBtn">Пройти ещё раз</button>
           </div>
         `;
         const retryAllBtn = overlay.querySelector("#trainerRetryAllBtn");
-        if (retryAllBtn) retryAllBtn.addEventListener("click", renderPpeTrainer);
+        if (retryAllBtn) retryAllBtn.addEventListener("click", resetTrainerAttempt);
         return;
       }
 
