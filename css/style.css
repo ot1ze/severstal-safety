@@ -5755,6 +5755,28 @@ html.dark-theme:not(.workshop-mode) .protocol-sheet img {
   filter: none !important;
 }
 
+/* v85: результаты глобального поиска в тёмной теме (карточки были светло-серыми) */
+html.dark-theme:not(.workshop-mode) .global-search-item {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .global-search-item:hover {
+  background: #1b273d !important;
+  border-color: #3b82f6 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .global-search-badge {
+  background: #1e3a5f !important;
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .global-search-item mark {
+  background: #facc15 !important;
+  color: #0f172a !important;
+}
+
 .risk-head-tools {
   display: flex;
   flex-wrap: wrap;
