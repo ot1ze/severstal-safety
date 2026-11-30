@@ -2541,9 +2541,10 @@ body {
 .prof-card-my-badge {
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--primary);
-  background: #dbeafe;
-  padding: 3px 8px;
+  color: var(--prof-accent, var(--primary));
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  padding: 3px 9px;
   border-radius: 999px;
 }
 
@@ -5355,7 +5356,6 @@ html.dark-theme:not(.workshop-mode) .footer {
 
 html.dark-theme:not(.workshop-mode) .prof-card-dept,
 html.dark-theme:not(.workshop-mode) .prof-card-iot,
-html.dark-theme:not(.workshop-mode) .prof-card-my-badge,
 html.dark-theme:not(.workshop-mode) .prof-badge,
 html.dark-theme:not(.workshop-mode) .iot-pill,
 html.dark-theme:not(.workshop-mode) .status-pill,
@@ -6527,4 +6527,19 @@ html.dark-theme:not(.workshop-mode) .brand-symbol-mobile {
   .hero-dashboard .dash-prof-sub {
     margin-top: 8px;
   }
+}
+
+/* =========================================================
+   v94: чип «Моя специальность» — внутри цветной плашки карточки,
+   видимая синяя обводка выбранной карточки в тёмной теме
+   ========================================================= */
+html.dark-theme:not(.workshop-mode) .prof-card-my-badge {
+  background: rgba(15, 23, 42, 0.86) !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-mine {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.55), var(--shadow-sm) !important;
 }

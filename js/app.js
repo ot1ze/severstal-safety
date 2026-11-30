@@ -1076,11 +1076,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const isMine = Boolean(acc && acc.profId === prof.id);
       const isPassed = Boolean(acc && progress.passedQuizzes[prof.id]);
       const chkDone = acc ? prof.checklist.filter((_, idx) => Boolean(progress.checks[`${prof.id}_${idx}`])).length : 0;
-      const statusBadges = acc
-        ? `${isMine ? '<span class="prof-card-my-badge">Моя специальность</span>' : ""}${
-            isPassed ? '<span class="prof-card-done">&#10003; Сдано</span>' : ""
-          }`
-        : "";
+      const statusBadges = acc && isPassed ? '<span class="prof-card-done">&#10003; Сдано</span>' : "";
       const rightMeta = isMine
         ? `Чек: ${chkDone}/${prof.checklist.length}`
         : "Инструкция ИОТ";
@@ -1096,6 +1092,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="prof-cover-meta">
             <span class="prof-cover-tag">${visual.tag}</span>
             <span class="prof-cover-sub">${visual.sub}</span>
+            ${isMine ? '<span class="prof-card-my-badge">Моя специальность</span>' : ""}
           </div>
         </div>
         <span class="prof-card-title">${prof.title}</span>
