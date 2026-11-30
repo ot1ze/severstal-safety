@@ -279,6 +279,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const dashNextStep = document.getElementById("dashNextStep");
   const dashNextStepLong = document.getElementById("dashNextStepLong");
   const dashNextStepShort = document.getElementById("dashNextStepShort");
+  const dashNextStepIco = document.getElementById("dashNextStepIco");
+  const DASH_STEP_ICONS = {
+    trainer: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    quiz: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><polyline points="9 14 11 16 15 12"/></svg>',
+    checklist: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    done: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+  };
   const dashOpenMyProfBtn = document.getElementById("dashOpenMyProfBtn");
   const dashManageAccBtn = document.getElementById("dashManageAccBtn");
 
@@ -906,7 +913,7 @@ document.addEventListener("DOMContentLoaded", () => {
     dashProfThumb.alt = status.prof.title;
     dashProfThumb.hidden = false;
     dashWorkerMeta.textContent = acc.tabNum ? `${acc.fullName} • Таб.\u00A0№${acc.tabNum}` : acc.fullName;
-    dashIotLine.textContent = `${status.prof.iotNumber} • актуальна`;
+    dashIotLine.textContent = status.prof.iotNumber;
     dashReadyBadge.textContent = `${status.pct}%`;
     dashProgressFill.style.width = `${status.pct}%`;
     dashTrainerStatus.textContent = status.trainerPassed ? "Пройден" : "Не пройден";
@@ -920,22 +927,26 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!status.trainerPassed) {
       dashNextStepLong.textContent = "Следующий шаг: пройдите тренажёр СИЗ \u2192";
       dashNextStepShort.textContent = "Тренажёр СИЗ \u2192";
+      dashNextStepIco.innerHTML = DASH_STEP_ICONS.trainer;
       dashNextStep.dataset.sec = "trainer";
       dashNextStep.classList.remove("is-done");
     } else if (!status.testPassed) {
       dashNextStepLong.textContent = "Следующий шаг: сдайте тест по профессии \u2192";
       dashNextStepShort.textContent = "Тест по профессии \u2192";
+      dashNextStepIco.innerHTML = DASH_STEP_ICONS.quiz;
       dashNextStep.dataset.sec = "quiz";
       dashNextStep.classList.remove("is-done");
     } else if (remainingChecks > 0) {
       const checksWord = plural(remainingChecks, "пункт", "пункта", "пунктов");
       dashNextStepLong.textContent = `Следующий шаг: отметьте ${remainingChecks} ${checksWord} чек-листа \u2192`;
       dashNextStepShort.textContent = `Чек-лист: осталось ${remainingChecks} \u2192`;
+      dashNextStepIco.innerHTML = DASH_STEP_ICONS.checklist;
       dashNextStep.dataset.sec = "checklist";
       dashNextStep.classList.remove("is-done");
     } else {
       dashNextStepLong.textContent = "Все модули пройдены — допуск к смене \u2713";
       dashNextStepShort.textContent = "Всё пройдено \u2713";
+      dashNextStepIco.innerHTML = DASH_STEP_ICONS.done;
       dashNextStep.dataset.sec = "";
       dashNextStep.classList.add("is-done");
     }
@@ -3153,6 +3164,15 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!acc) return;
       const myProf = data.professions.find((p) => p.id === acc.profId);
       if (myProf) openProfession(myProf, dashNextStep.dataset.sec || "video", true);
+    });
+
+    document.querySelectorAll(".dash-metric[data-sec]").forEach((tile) => {
+      tile.addEventListener("click", () => {
+        const acc = getActiveAccount();
+        if (!acc) return;
+        const myProf = data.professions.find((p) => p.id === acc.profId);
+        if (myProf) openProfession(myProf, tile.dataset.sec || "video", true);
+      });
     });
 
     goMyProfBtn.addEventListener("click", () => {

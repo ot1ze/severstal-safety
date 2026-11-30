@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=89">
+  <link rel="stylesheet" href="css/style.css?v=90">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -196,7 +196,7 @@
                 <div class="dash-title-line">Статус обучения</div>
                 <div class="dash-prof-sub" id="dashProfTitle">Специальность не выбрана</div>
                 <div class="dash-worker-sub" id="dashWorkerMeta">Работник</div>
-                <div class="dash-iot-line" id="dashIotLine">ИОТ</div>
+                <div class="dash-iot-line"><span id="dashIotLine">ИОТ</span><span class="iot-flag" id="dashIotFlag"> • актуальна</span></div>
                 <div class="dash-journal-mini" id="dashJournalMini">Протоколов нет</div>
               </div>
             </div>
@@ -206,29 +206,35 @@
             <div class="dash-progress-fill" id="dashProgressFill" style="width: 0%;"></div>
           </div>
           <div class="dash-metrics">
-            <div class="dash-metric">
+            <button type="button" class="dash-metric" data-sec="trainer" aria-label="Открыть тренажёр СИЗ">
+              <span class="dash-metric-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
               <strong id="dashTrainerStatus">Не пройден</strong>
               <span>Тренажёр СИЗ</span>
-            </div>
-            <div class="dash-metric">
+            </button>
+            <button type="button" class="dash-metric" data-sec="quiz" aria-label="Открыть тест по профессии">
+              <span class="dash-metric-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><polyline points="9 14 11 16 15 12"/></svg></span>
               <strong id="dashTestStatus">Не сдан</strong>
               <span>Тест по профессии</span>
-            </div>
-            <div class="dash-metric">
+            </button>
+            <button type="button" class="dash-metric" data-sec="checklist" aria-label="Открыть чек-лист смены">
+              <span class="dash-metric-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
               <strong class="mono" id="dashChecksCount">0 / 6</strong>
               <span>Чек-лист смены</span>
-            </div>
+            </button>
           </div>
           <button type="button" class="dash-next-step" id="dashNextStep">
+            <span class="ns-ico" id="dashNextStepIco" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
             <span class="ns-long" id="dashNextStepLong">Следующий шаг: пройдите тренажёр СИЗ &rarr;</span>
             <span class="ns-short" id="dashNextStepShort">Тренажёр СИЗ &rarr;</span>
           </button>
           <div class="dash-footer-actions">
-            <button type="button" id="dashOpenMyProfBtn" class="btn btn-hero-accent-sm">
+            <button type="button" id="dashOpenMyProfBtn" class="btn btn-hero-light-sm">
+              <svg class="ico btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
               <span class="lbl-long">Открыть мою профессию &rarr;</span>
               <span class="lbl-short">Профессия &rarr;</span>
             </button>
             <button type="button" id="dashManageAccBtn" class="btn btn-hero-ghost-sm">
+              <svg class="ico btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               <span class="lbl-long">Профиль / Выход</span>
               <span class="lbl-short">Профиль</span>
             </button>
@@ -1145,7 +1151,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=89"></script>
-  <script src="js/app.js?v=89"></script>
+  <script src="js/data.js?v=90"></script>
+  <script src="js/app.js?v=90"></script>
 </body>
 </html>
