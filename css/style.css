@@ -5358,6 +5358,38 @@ html.dark-theme:not(.workshop-mode) .acc-permit-card {
   color: #e2e8f0 !important;
 }
 
+html.dark-theme:not(.workshop-mode) .acc-profile-card {
+  background: #141e30 !important;
+  border-color: #273752 !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-profile-name {
+  color: #f8fafc !important;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-profile-spec,
+html.dark-theme:not(.workshop-mode) .acc-profile-stats {
+  color: #cbd5e1 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-profile-spec strong,
+html.dark-theme:not(.workshop-mode) .acc-profile-stats strong {
+  color: #f8fafc !important;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-permit-title {
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-permit-ok {
+  color: #4ade80 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-permit-wait {
+  color: #fbbf24 !important;
+}
+
 html.dark-theme:not(.workshop-mode) .info-risk {
   background: rgba(217, 119, 6, 0.12) !important;
   border-color: rgba(251, 191, 36, 0.3) !important;
