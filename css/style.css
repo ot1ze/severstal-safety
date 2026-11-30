@@ -2208,7 +2208,7 @@ body {
 /* Split-Hero с живым дашбордом справа */
 .split-hero {
   display: grid;
-  grid-template-columns: 1.45fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 18px;
   background: linear-gradient(135deg, #002352 0%, #003b82 65%, #0a4694 100%);
   color: #ffffff;
@@ -3036,10 +3036,10 @@ body {
 }
 
 .dash-prof-thumb {
-  width: 48px;
-  height: 48px;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
-  border-radius: 10px;
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.94);
   padding: 3px;
   flex-shrink: 0;

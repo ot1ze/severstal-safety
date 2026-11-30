@@ -904,15 +904,14 @@ document.addEventListener("DOMContentLoaded", () => {
     dashProfThumb.alt = status.prof.title;
     dashProfThumb.hidden = false;
     dashWorkerMeta.textContent = acc.tabNum ? `${acc.fullName} • Таб.\u00A0№${acc.tabNum}` : acc.fullName;
-    dashIotLine.textContent = `${status.prof.iotNumber} • актуальная редакция`;
+    dashIotLine.textContent = `${status.prof.iotNumber} • актуальна`;
     dashReadyBadge.textContent = `${status.pct}%`;
     dashProgressFill.style.width = `${status.pct}%`;
     dashTrainerStatus.textContent = status.trainerPassed ? "Пройден" : "Не пройден";
     dashTestStatus.textContent = status.testPassed ? "Сдан" : "Не сдан";
     dashChecksCount.textContent = `${status.doneChecks} / ${status.totalChecks}`;
-    const protocolsWord = plural(status.myProtocols, "протокол", "протокола", "протоколов");
     dashJournalMini.textContent = status.myProtocols
-      ? `Мои протоколы: ${status.myProtocols} ${protocolsWord}`
+      ? `Мои протоколы: ${status.myProtocols}`
       : "Протоколов нет";
 
     const remainingChecks = status.totalChecks - status.doneChecks;
