@@ -6427,3 +6427,81 @@ html.dark-theme:not(.workshop-mode) .global-search-item mark {
     min-width: 40px !important;
   }
 }
+
+/* =========================================================
+   v91: карточки профессий компактнее на телефоне (описание под «?»),
+   светлый синий текст в тёмной теме у кнопки раздела и меню
+   ========================================================= */
+html.dark-theme:not(.workshop-mode) .mobile-drawer-text small {
+  color: #94a3b8 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .mobile-drawer-text strong,
+html.dark-theme:not(.workshop-mode) .mobile-drawer-btn .hamburger-ico {
+  color: #93c5fd !important;
+}
+
+.prof-card:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.prof-card-badges {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.prof-card-help {
+  display: none;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--primary);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  line-height: 1;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-help {
+  background: #1b273d !important;
+  color: #93c5fd !important;
+  border-color: #334155 !important;
+}
+
+@media (max-width: 600px) {
+  .prof-card-help {
+    display: inline-flex;
+    margin-left: auto;
+    order: 1;
+  }
+
+  .prof-card-dept {
+    min-width: 0;
+    max-width: calc(100% - 36px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .prof-card-badges {
+    flex-basis: 100%;
+    order: 2;
+  }
+
+  .prof-card-desc {
+    display: none;
+  }
+
+  .prof-card.prof-card-open .prof-card-desc {
+    display: block;
+  }
+}

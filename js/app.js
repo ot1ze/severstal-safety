@@ -1086,9 +1086,10 @@ document.addEventListener("DOMContentLoaded", () => {
         : "Инструкция ИОТ";
       const visual = getProfVisual(prof.id);
 
-      const card = document.createElement("button");
-      card.type = "button";
+      const card = document.createElement("div");
       card.className = `prof-card${isMine ? " prof-card-mine" : ""}`;
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
       card.innerHTML = `
         <div class="prof-card-cover prof-theme-${prof.id}" aria-hidden="true">
           <div class="prof-emblem-box">${visual.svg}</div>
@@ -1099,7 +1100,8 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         <div class="prof-card-top">
           <span class="prof-card-dept">${prof.department}</span>
-          ${statusBadges ? `<div style="display:flex;gap:4px;flex-wrap:wrap;">${statusBadges}</div>` : ""}
+          ${statusBadges ? `<div class="prof-card-badges">${statusBadges}</div>` : ""}
+          <button type="button" class="prof-card-help" aria-expanded="false" aria-label="Кратко о профессии">?</button>
         </div>
         <span class="prof-card-title">${prof.title}</span>
         <span class="prof-card-desc">${prof.description}</span>
@@ -1109,7 +1111,20 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         <span class="prof-card-cta">Открыть инструктаж &rarr;</span>
       `;
+      const helpBtn = card.querySelector(".prof-card-help");
+      helpBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const expanded = card.classList.toggle("prof-card-open");
+        helpBtn.setAttribute("aria-expanded", String(expanded));
+      });
       card.addEventListener("click", () => openProfession(prof, "video", true));
+      card.addEventListener("keydown", (e) => {
+        if (e.target !== card) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openProfession(prof, "video", true);
+        }
+      });
       professionsGrid.appendChild(card);
     });
     updateHomeDashboard();
