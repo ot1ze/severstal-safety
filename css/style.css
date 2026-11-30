@@ -6566,5 +6566,5 @@ dialog#globalSearchDialog {
 }
 
 dialog#globalSearchDialog .global-search-list {
-  min-height: 220px;
+  min-height: 0;
 }
