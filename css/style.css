@@ -6552,3 +6552,19 @@ html.dark-theme:not(.workshop-mode) .prof-card-mine {
   border-color: #3b82f6 !important;
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.55), var(--shadow-sm) !important;
 }
+
+/* =========================================================
+   v98: окно быстрого поиска закреплено у верха экрана,
+   список результатов не меняет высоту скачками
+   ========================================================= */
+dialog#globalSearchDialog {
+  position: fixed;
+  top: 9vh;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+}
+
+dialog#globalSearchDialog .global-search-list {
+  min-height: 220px;
+}
