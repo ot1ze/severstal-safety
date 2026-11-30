@@ -36,9 +36,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-body:has(dialog[open]) {
-  overflow: hidden;
-}
+/* v97: при открытом окне страницу больше не «замораживаем» —
+   из-за overflow:hidden липкая шапка отклеивалась и исчезала при прокрутке.
+   Окно центрировано во вьюпорте, вне клика по окну — затемнение и закрытие. */
 
 .container {
   width: 100%;
