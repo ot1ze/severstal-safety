@@ -277,6 +277,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const dashJournalMini = document.getElementById("dashJournalMini");
   const dashIotLine = document.getElementById("dashIotLine");
   const dashNextStep = document.getElementById("dashNextStep");
+  const dashNextStepLong = document.getElementById("dashNextStepLong");
+  const dashNextStepShort = document.getElementById("dashNextStepShort");
   const dashOpenMyProfBtn = document.getElementById("dashOpenMyProfBtn");
   const dashManageAccBtn = document.getElementById("dashManageAccBtn");
 
@@ -916,20 +918,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const remainingChecks = status.totalChecks - status.doneChecks;
     if (!status.trainerPassed) {
-      dashNextStep.textContent = "Следующий шаг: пройдите тренажёр СИЗ \u2192";
+      dashNextStepLong.textContent = "Следующий шаг: пройдите тренажёр СИЗ \u2192";
+      dashNextStepShort.textContent = "Тренажёр СИЗ \u2192";
       dashNextStep.dataset.sec = "trainer";
       dashNextStep.classList.remove("is-done");
     } else if (!status.testPassed) {
-      dashNextStep.textContent = "Следующий шаг: сдайте тест по профессии \u2192";
+      dashNextStepLong.textContent = "Следующий шаг: сдайте тест по профессии \u2192";
+      dashNextStepShort.textContent = "Тест по профессии \u2192";
       dashNextStep.dataset.sec = "quiz";
       dashNextStep.classList.remove("is-done");
     } else if (remainingChecks > 0) {
       const checksWord = plural(remainingChecks, "пункт", "пункта", "пунктов");
-      dashNextStep.textContent = `Следующий шаг: отметьте ${remainingChecks} ${checksWord} чек-листа \u2192`;
+      dashNextStepLong.textContent = `Следующий шаг: отметьте ${remainingChecks} ${checksWord} чек-листа \u2192`;
+      dashNextStepShort.textContent = `Чек-лист: осталось ${remainingChecks} \u2192`;
       dashNextStep.dataset.sec = "checklist";
       dashNextStep.classList.remove("is-done");
     } else {
-      dashNextStep.textContent = "Все модули пройдены — допуск к смене \u2713";
+      dashNextStepLong.textContent = "Все модули пройдены — допуск к смене \u2713";
+      dashNextStepShort.textContent = "Всё пройдено \u2713";
       dashNextStep.dataset.sec = "";
       dashNextStep.classList.add("is-done");
     }

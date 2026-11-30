@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=88">
+  <link rel="stylesheet" href="css/style.css?v=89">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -219,10 +219,19 @@
               <span>Чек-лист смены</span>
             </div>
           </div>
-          <button type="button" class="dash-next-step" id="dashNextStep">Следующий шаг: пройдите тренажёр СИЗ &rarr;</button>
+          <button type="button" class="dash-next-step" id="dashNextStep">
+            <span class="ns-long" id="dashNextStepLong">Следующий шаг: пройдите тренажёр СИЗ &rarr;</span>
+            <span class="ns-short" id="dashNextStepShort">Тренажёр СИЗ &rarr;</span>
+          </button>
           <div class="dash-footer-actions">
-            <button type="button" id="dashOpenMyProfBtn" class="btn btn-hero-accent-sm">Открыть мою профессию &rarr;</button>
-            <button type="button" id="dashManageAccBtn" class="btn btn-hero-ghost-sm">Профиль / Выход</button>
+            <button type="button" id="dashOpenMyProfBtn" class="btn btn-hero-accent-sm">
+              <span class="lbl-long">Открыть мою профессию &rarr;</span>
+              <span class="lbl-short">Профессия &rarr;</span>
+            </button>
+            <button type="button" id="dashManageAccBtn" class="btn btn-hero-ghost-sm">
+              <span class="lbl-long">Профиль / Выход</span>
+              <span class="lbl-short">Профиль</span>
+            </button>
           </div>
         </div>
       </div>
@@ -1136,7 +1145,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=88"></script>
-  <script src="js/app.js?v=88"></script>
+  <script src="js/data.js?v=89"></script>
+  <script src="js/app.js?v=89"></script>
 </body>
 </html>

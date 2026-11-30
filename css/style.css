@@ -6234,3 +6234,45 @@ html.dark-theme:not(.workshop-mode) .global-search-item mark {
     font-size: 0.86rem;
   }
 }
+
+/* =========================================================
+   v89: нижние кнопки карточки статуса — поровну, компактные подписи на телефоне
+   ========================================================= */
+.hero-dashboard .dash-footer-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.hero-dashboard .dash-footer-actions .btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ns-short,
+.lbl-short {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .ns-long,
+  .lbl-long {
+    display: none;
+  }
+  .ns-short,
+  .lbl-short {
+    display: inline;
+  }
+  .hero-dashboard .dash-next-step {
+    text-align: center;
+    padding: 9px 11px;
+    font-size: 0.8rem;
+  }
+  .hero-dashboard .dash-footer-actions .btn {
+    padding: 9px 8px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+}
