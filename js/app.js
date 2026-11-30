@@ -1090,9 +1090,9 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="prof-card-cover prof-theme-${prof.id}" aria-hidden="true">
           <div class="prof-emblem-box">${visual.svg}</div>
           <div class="prof-cover-meta">
+            ${isMine ? '<span class="prof-card-my-badge">Моя специальность</span>' : ""}
             <span class="prof-cover-tag">${visual.tag}</span>
             <span class="prof-cover-sub">${visual.sub}</span>
-            ${isMine ? '<span class="prof-card-my-badge">Моя специальность</span>' : ""}
           </div>
         </div>
         <span class="prof-card-title">${prof.title}</span>
