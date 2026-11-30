@@ -6507,8 +6507,9 @@ html.dark-theme:not(.workshop-mode) .prof-card-help {
 }
 
 /* =========================================================
-   v92: белый символ бренда в тёмной теме на телефоне, отступ у %,
-   название профессии выше — сразу под цветной плашкой (телефон)
+   v92: белый символ бренда в тёмной теме на телефоне, отступ у %
+   v93: название профессии поднято под цветную плашку на ПК и телефоне
+        (порядок задан в разметке карточки, CSS-порядок убран)
    ========================================================= */
 html.dark-theme:not(.workshop-mode) .brand-symbol-mobile {
   filter: brightness(0) invert(1);
@@ -6525,25 +6526,5 @@ html.dark-theme:not(.workshop-mode) .brand-symbol-mobile {
 
   .hero-dashboard .dash-prof-sub {
     margin-top: 8px;
-  }
-
-  .prof-card-title {
-    order: 1;
-  }
-
-  .prof-card-top {
-    order: 2;
-  }
-
-  .prof-card-desc {
-    order: 3;
-  }
-
-  .prof-card-meta-row {
-    order: 4;
-  }
-
-  .prof-card-cta {
-    order: 5;
   }
 }

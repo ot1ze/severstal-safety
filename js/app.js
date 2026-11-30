@@ -1098,12 +1098,12 @@ document.addEventListener("DOMContentLoaded", () => {
             <span class="prof-cover-sub">${visual.sub}</span>
           </div>
         </div>
+        <span class="prof-card-title">${prof.title}</span>
         <div class="prof-card-top">
           <span class="prof-card-dept">${prof.department}</span>
           ${statusBadges ? `<div class="prof-card-badges">${statusBadges}</div>` : ""}
           <button type="button" class="prof-card-help" aria-expanded="false" aria-label="Кратко о профессии">?</button>
         </div>
-        <span class="prof-card-title">${prof.title}</span>
         <span class="prof-card-desc">${prof.description}</span>
         <div class="prof-card-meta-row">
           <span class="prof-card-iot">${prof.iotNumber}</span>
