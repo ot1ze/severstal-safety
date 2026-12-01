@@ -7969,7 +7969,7 @@ dialog#globalSearchDialog {
 /* 3–4. Единый размер закрытых карточек профессий и чёткий отступ перед кнопкой */
 @media (min-width: 601px) {
   .prof-card {
-    min-height: 256px;
+    min-height: 278px;
   }
 }
 
