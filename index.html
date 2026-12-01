@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=112">
+  <link rel="stylesheet" href="css/style.css?v=113">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -50,6 +50,9 @@
         </button>
         <button type="button" id="openSettingsBtn" class="btn btn-outline btn-search-ico" title="Настройки темы и фона" aria-label="Настройки">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button type="button" id="openMasterBtn" class="btn btn-outline" title="Методичка, пятиминутка, журнал и контроль работников" hidden>
+          <span>Методичка</span>
         </button>
         <button type="button" id="openAccountBtn" class="btn btn-account" title="Личный кабинет работника">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -190,7 +193,7 @@
             <div class="dash-head-left">
               <div id="dashProfEmblem" class="dash-prof-emblem" aria-hidden="true"></div>
               <div>
-                <div class="dash-title-line">Статус обучения</div>
+                <div class="dash-title-line" id="dashTitleLine">Статус обучения</div>
                 <div class="dash-prof-sub" id="dashProfTitle">Специальность не выбрана</div>
                 <div class="dash-worker-sub" id="dashWorkerMeta">Работник</div>
                 <div class="dash-iot-line"><span id="dashIotLine">ИОТ</span><span class="iot-flag" id="dashIotFlag"> • актуальна</span></div>
@@ -423,6 +426,10 @@
             <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="docs">
               <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
               <span>Официальные ИОТ</span>
+            </button>
+            <button type="button" id="footerGlossaryBtn" class="side-btn">
+              <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+              <span>Глоссарий терминов</span>
             </button>
           </div>
         </aside>
@@ -695,9 +702,7 @@
     <div class="container">
       Учебный проектный прототип (ЧГУ) для ПАО «Северсталь» • Обратная связь:
       <a href="mailto:mevostriakov@chsu.ru">mevostriakov@chsu.ru</a> •
-      <button type="button" id="footerGlossaryBtn" class="link-btn">Глоссарий терминов</button> •
-      <button type="button" id="footerFeedbackBtn" class="link-btn">Оценить проект</button> •
-      <button type="button" id="openMasterBtn" class="link-btn">Методичка и журнал</button>
+      <button type="button" id="footerFeedbackBtn" class="link-btn">Оценить проект</button>
     </div>
   </footer>
 
@@ -1214,7 +1219,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=112"></script>
-  <script src="js/app.js?v=112"></script>
+  <script src="js/data.js?v=113"></script>
+  <script src="js/app.js?v=113"></script>
 </body>
 </html>

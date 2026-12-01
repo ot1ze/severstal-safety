@@ -636,6 +636,13 @@ document.addEventListener("DOMContentLoaded", () => {
       quizGuestHint.hidden = false;
       checklistSubtitle.textContent = "Гостевой режим (для сохранения статуса войдите в аккаунт)";
     }
+    if (openMasterBtn) {
+      const showMasterBtn = Boolean(
+        adminActive ||
+          (acc && isAccountApproved(acc) && (getAccountRole(acc) === "master" || getAccountRole(acc) === "ot"))
+      );
+      openMasterBtn.hidden = !showMasterBtn;
+    }
     updateHomeDashboard();
     renderAboutScreenState();
     renderOnboardingState();
@@ -698,7 +705,7 @@ document.addEventListener("DOMContentLoaded", () => {
       targetSelector: ".header-actions",
       pointerText: "↑ Шапка: SOS, поиск, настройки и профиль",
       title: "Верхнее меню: экстренная помощь, настройки и профиль",
-      desc: "Здесь под рукой: SOS (экстренные телефоны и форма «Сообщить об опасности»), быстрый поиск (Ctrl+K), Настройки ⚙ (тёмная тема, режим «В цеху» и фон) и Профиль (Работник, Мастер, ОТиПБ или Админ). «Методичка и журнал» находятся внизу в подвале сайта.",
+      desc: "Здесь под рукой: SOS (экстренные телефоны и форма «Сообщить об опасности»), быстрый поиск (Ctrl+K), Настройки ⚙ (тёмная тема, режим «В цеху» и фон) и Профиль (Работник, Мастер, ОТиПБ или Админ). У Мастеров, ОТиПБ и Админа здесь также появляется кнопка «Методичка».",
       hint: "Подсвечено верхнее меню ↑"
     },
     {
@@ -1049,6 +1056,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateHomeDashboard() {
     const acc = getActiveAccount();
     const adminActive = isAdminSession() && !acc;
+    const dashTitleLine = document.getElementById("dashTitleLine");
+    const dashIotFlag = document.getElementById("dashIotFlag");
     if (!acc && !adminActive) {
       heroGuestBox.hidden = false;
       heroDashboard.hidden = true;
@@ -1069,19 +1078,21 @@ document.addEventListener("DOMContentLoaded", () => {
         "Управление и заявки \u2192",
         "Админка \u2192"
       );
+      if (dashTitleLine) dashTitleLine.textContent = "Администрирование";
       dashProfTitle.textContent = "Панель администратора";
       if (dashProfEmblem) {
         dashProfEmblem.className = "dash-prof-emblem dash-emblem-admin";
         dashProfEmblem.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="2.5"/></svg>`;
       }
       dashWorkerMeta.textContent = "ot1ze • Управление ролями, заявками и KPI";
-      dashIotLine.textContent = pendingCount ? `Заявок на роль: ${pendingCount}` : "Новых заявок нет";
+      dashIotLine.textContent = pendingCount ? `Заявок на роль: ${pendingCount}` : "Новых заявок на роль нет";
+      if (dashIotFlag) dashIotFlag.hidden = true;
+      if (dashJournalMini) dashJournalMini.hidden = true;
       dashReadyBadge.textContent = "Админ";
       dashProgressFill.style.width = "100%";
       dashTrainerStatus.textContent = `${workerCount} чел.`;
       dashTestStatus.textContent = pendingCount ? `${pendingCount} ждёт` : "0 ждёт";
       dashChecksCount.textContent = `${allAccs.length} акк.`;
-      dashJournalMini.textContent = "Открыть заявки в Профиле";
       dashNextStepLong.textContent = pendingCount
         ? `Есть новые заявки (${pendingCount}) — подтвердите в Профиле →`
         : "Управление аккаунтами и контроль работников →";
@@ -1112,7 +1123,8 @@ document.addEventListener("DOMContentLoaded", () => {
         role === "ot" ? "Контроль \u2192" : "Профессия \u2192"
       );
 
-      dashProfTitle.textContent = role === "ot" ? "Контроль ОТиПБ (все цехи)" : `Мастер: ${cleanProfName}`;
+      if (dashTitleLine) dashTitleLine.textContent = role === "ot" ? "Контроль ОТиПБ" : "Контроль участка";
+      dashProfTitle.textContent = role === "ot" ? "Охрана труда и промбезопасность" : `Мастер: ${cleanProfName}`;
       if (dashProfEmblem) {
         if (role === "ot") {
           dashProfEmblem.className = "dash-prof-emblem dash-emblem-ot";
@@ -1123,17 +1135,18 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
       dashWorkerMeta.textContent = `${acc.fullName} • ${ROLE_LABELS[role]}${approved ? "" : " (ожидает одобрения)"}`;
-      dashIotLine.textContent = approved ? (role === "ot" ? "Все 6 специальностей" : profObj.iotNumber) : "Доступ закрыт до подтверждения";
+      dashIotLine.textContent = approved
+        ? role === "ot"
+          ? "Доступ ко всем 6 специальностям предприятия"
+          : `${cleanProfName} • ${profObj.iotNumber}`
+        : "Доступ закрыт до подтверждения администратором";
+      if (dashIotFlag) dashIotFlag.hidden = true;
+      if (dashJournalMini) dashJournalMini.hidden = true;
       dashReadyBadge.textContent = approved ? `${readyCount}/${scopedWorkers.length}` : "Ожидает";
       dashProgressFill.style.width = approved && scopedWorkers.length ? `${Math.round((readyCount / scopedWorkers.length) * 100)}%` : "0%";
       dashTrainerStatus.textContent = approved ? `${scopedWorkers.length} чел.` : "Закрыто";
       dashTestStatus.textContent = approved ? `${readyCount} доп.` : "Закрыто";
       dashChecksCount.textContent = approved ? `${scopedWorkers.length - readyCount} не доп.` : "—";
-      dashJournalMini.textContent = approved
-        ? role === "ot"
-          ? "Доступ ко всем 6 профессиям"
-          : "Контроль работников по специальности"
-        : "Заявка у администратора";
 
       if (!approved) {
         dashNextStepLong.textContent = "Аккаунт ждёт одобрения администратора — открыть профиль →";
@@ -1150,6 +1163,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       return;
     }
+
+    if (dashTitleLine) dashTitleLine.textContent = "Статус обучения";
+    if (dashIotFlag) dashIotFlag.hidden = false;
+    if (dashJournalMini) dashJournalMini.hidden = false;
 
     setDashboardMetricLabels(
       "Тренажёр СИЗ",
