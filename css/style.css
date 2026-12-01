@@ -5486,42 +5486,52 @@ html.dark-theme:not(.workshop-mode) .shift-mode-bar strong {
 }
 
 html.dark-theme:not(.workshop-mode) .prof-theme-steelmaker {
-  --prof-accent: #f87171;
-  --prof-bg: linear-gradient(135deg, #2a1215 0%, #3b151a 100%);
+  --prof-accent: #fca5a5;
+  --prof-border: rgba(248, 113, 113, 0.48);
+  --prof-bg: linear-gradient(135deg, #5c161d 0%, #881b25 100%);
 }
 
 html.dark-theme:not(.workshop-mode) .prof-theme-roller {
-  --prof-accent: #38bdf8;
-  --prof-bg: linear-gradient(135deg, #0f2537 0%, #14324a 100%);
+  --prof-accent: #7dd3fc;
+  --prof-border: rgba(56, 189, 248, 0.48);
+  --prof-bg: linear-gradient(135deg, #103b5c 0%, #165687 100%);
 }
 
 html.dark-theme:not(.workshop-mode) .prof-theme-mechanic {
-  --prof-accent: #2dd4bf;
-  --prof-bg: linear-gradient(135deg, #0f2926 0%, #133834 100%);
+  --prof-accent: #5eead4;
+  --prof-border: rgba(45, 212, 191, 0.48);
+  --prof-bg: linear-gradient(135deg, #0f473e 0%, #146356 100%);
 }
 
 html.dark-theme:not(.workshop-mode) .prof-theme-blast_furnace {
-  --prof-accent: #fb923c;
-  --prof-bg: linear-gradient(135deg, #2c180c 0%, #3d2110 100%);
+  --prof-accent: #fdba74;
+  --prof-border: rgba(251, 146, 60, 0.48);
+  --prof-bg: linear-gradient(135deg, #612c0c 0%, #8f3f10 100%);
 }
 
 html.dark-theme:not(.workshop-mode) .prof-theme-electrician {
-  --prof-accent: #818cf8;
-  --prof-bg: linear-gradient(135deg, #171a36 0%, #1e2347 100%);
+  --prof-accent: #a5b4fc;
+  --prof-border: rgba(129, 140, 248, 0.50);
+  --prof-bg: linear-gradient(135deg, #272b66 0%, #373d8f 100%);
 }
 
 html.dark-theme:not(.workshop-mode) .prof-theme-belaz {
-  --prof-accent: #fbbf24;
-  --prof-bg: linear-gradient(135deg, #2b210b 0%, #3b2d0d 100%);
+  --prof-accent: #fde047;
+  --prof-border: rgba(251, 191, 36, 0.48);
+  --prof-bg: linear-gradient(135deg, #573f0c 0%, #805c10 100%);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-cover {
+  border: 1px solid var(--prof-border, rgba(148, 163, 184, 0.3));
 }
 
 html.dark-theme:not(.workshop-mode) .prof-emblem-box {
-  background: rgba(15, 23, 42, 0.88) !important;
-  border-color: rgba(148, 163, 184, 0.25) !important;
+  background: rgba(11, 17, 32, 0.86) !important;
+  border-color: var(--prof-border, rgba(148, 163, 184, 0.35)) !important;
 }
 
 html.dark-theme:not(.workshop-mode) .prof-cover-sub {
-  color: #cbd5e1 !important;
+  color: #e2e8f0 !important;
 }
 
 html.dark-theme:not(.workshop-mode) .onboarding-card {
