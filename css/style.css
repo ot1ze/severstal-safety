@@ -6742,3 +6742,275 @@ button.prof-card-cta {
     min-height: 38px;
   }
 }
+
+/* =========================================================
+   v102: Разгрузка карточек и шапки профессии (бейдж разряда,
+         единая кнопка «?» и сворачиваемые детали инструктажа)
+   ========================================================= */
+.prof-card-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.prof-card-head-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.prof-rank-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: #e8effa;
+  color: var(--primary);
+  border: 1px solid #cbd5e1;
+  white-space: nowrap;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-rank-badge {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.35);
+}
+
+.prof-card-help {
+  display: inline-flex !important;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  flex: 0 0 auto;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.prof-card.prof-card-open .prof-card-help {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  border-color: var(--primary) !important;
+}
+
+@media (max-width: 600px) {
+  .prof-card-help {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.prof-card-details {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  font-size: 0.84rem;
+}
+
+.prof-card.prof-card-open .prof-card-details {
+  display: flex;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-details {
+  background: #0f172a;
+  border-color: #273752;
+}
+
+.prof-card-details-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.prof-card-details .prof-card-dept {
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+}
+
+.prof-card-details .prof-card-desc {
+  display: block !important;
+  margin: 0;
+}
+
+.prof-card-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+/* Шапка внутри профессии */
+.prof-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.prof-info-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.prof-info-toggle-btn:hover {
+  background: #eef2ff;
+  border-color: #93c5fd;
+}
+
+.prof-info-toggle-btn.is-open {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.prof-q-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: var(--primary);
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+.prof-info-toggle-btn.is-open .prof-q-circle {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-info-toggle-btn {
+  background: #1b273d;
+  border-color: #334155;
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-info-toggle-btn.is-open {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-q-circle {
+  background: #0f172a;
+  color: #93c5fd;
+}
+
+.prof-header-details {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-header-details {
+  background: #0f172a;
+  border-color: #273752;
+}
+
+.prof-details-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.prof-dept-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-dept-pill {
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
+/* Компактные переключатели «Когда и кто проводит» и «Главный акцент» */
+.briefing-extra-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.briefing-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.briefing-toggle-pill:hover {
+  border-color: #93c5fd;
+  background: #f8fafc;
+}
+
+.briefing-toggle-pill.is-open {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.briefing-toggle-pill .pill-chevron {
+  font-size: 0.78rem;
+  transition: transform 0.15s ease;
+}
+
+.briefing-toggle-pill.is-open .pill-chevron {
+  transform: rotate(180deg);
+}
+
+html.dark-theme:not(.workshop-mode) .briefing-toggle-pill {
+  background: #131c2e;
+  border-color: #273752;
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .briefing-toggle-pill.is-open {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+}

@@ -1082,6 +1082,7 @@ document.addEventListener("DOMContentLoaded", () => {
         : "Инструкция ИОТ";
       const visual = getProfVisual(prof.id);
 
+      const { name: cleanTitle, rank: profRank } = splitProfTitleRank(prof.title);
       const card = document.createElement("div");
       card.className = `prof-card${isMine ? " prof-card-mine" : ""}`;
       card.innerHTML = `
@@ -1093,18 +1094,24 @@ document.addEventListener("DOMContentLoaded", () => {
             <span class="prof-cover-sub">${visual.sub}</span>
           </div>
         </div>
-        <span class="prof-card-title">${prof.title}</span>
-        <div class="prof-card-top">
-          <span class="prof-card-dept">${prof.department}</span>
+        <div class="prof-card-head-row">
+          <div class="prof-card-head-text">
+            <span class="prof-card-title">${cleanTitle}</span>
+            ${profRank ? `<span class="prof-rank-badge">${profRank}</span>` : ""}
+          </div>
+          <button type="button" class="prof-card-help" aria-expanded="false" aria-label="Показать цех, ИОТ и описание" title="Цех, ИОТ и описание">?</button>
+        </div>
+        <div class="prof-card-details">
+          <div class="prof-card-details-badges">
+            <span class="prof-card-dept">${prof.department}</span>
+            <span class="prof-card-iot mono">${prof.iotNumber}</span>
+          </div>
+          <span class="prof-card-desc">${prof.description}</span>
+        </div>
+        <div class="prof-card-footer-row">
+          <button type="button" class="prof-card-cta">Открыть инструктаж &rarr;</button>
           ${statusBadges ? `<div class="prof-card-badges">${statusBadges}</div>` : ""}
-          <button type="button" class="prof-card-help" aria-expanded="false" aria-label="Кратко о профессии">?</button>
         </div>
-        <span class="prof-card-desc">${prof.description}</span>
-        <div class="prof-card-meta-row">
-          <span class="prof-card-iot">${prof.iotNumber}</span>
-          <span>${rightMeta}</span>
-        </div>
-        <button type="button" class="prof-card-cta">Открыть инструктаж &rarr;</button>
       `;
       const helpBtn = card.querySelector(".prof-card-help");
       helpBtn.addEventListener("click", (e) => {
@@ -1120,20 +1127,69 @@ document.addEventListener("DOMContentLoaded", () => {
 
   profSearchInput.addEventListener("input", (e) => renderProfessions(e.target.value));
 
+  // Выделяет разряд из названия профессии в отдельный аккуратный бейдж
+  function splitProfTitleRank(rawTitle) {
+    const match = String(rawTitle || "").match(/\(([^)]*\bр\.)\)/i);
+    if (!match) return { name: rawTitle, rank: "" };
+    const clean = rawTitle.replace(match[0], "").replace(/\s{2,}/g, " ").trim();
+    const rankNum = match[1].replace(/\s*р\.?/i, "").trim();
+    return { name: clean, rank: `${rankNum} разряд` };
+  }
+
+  const profRankBadge = document.getElementById("profRankBadge");
+  const profHeaderDeptBadge = document.getElementById("profHeaderDeptBadge");
+  const profDetailsToggleBtn = document.getElementById("profDetailsToggleBtn");
+  const profHeaderDetails = document.getElementById("profHeaderDetails");
+  const toggleBriefingMetaBtn = document.getElementById("toggleBriefingMetaBtn");
+  const toggleBriefingFocusBtn = document.getElementById("toggleBriefingFocusBtn");
+  const briefingMetaBar = document.getElementById("briefingMetaBar");
+
+  function setupToggleButton(btn, target) {
+    if (!btn || !target) return;
+    btn.addEventListener("click", () => {
+      const willOpen = target.hidden;
+      target.hidden = !willOpen;
+      btn.setAttribute("aria-expanded", String(willOpen));
+      btn.classList.toggle("is-open", willOpen);
+    });
+  }
+  setupToggleButton(profDetailsToggleBtn, profHeaderDetails);
+  setupToggleButton(toggleBriefingMetaBtn, briefingMetaBar);
+  setupToggleButton(toggleBriefingFocusBtn, briefingFocusBox);
+
   // 2. Открытие профессии (с поддержкой кнопки «Назад» через History API)
   function openProfession(prof, section = "video", pushHistory = true) {
     currentProfession = prof;
     currentBriefing = data.briefingTypes[0];
 
+    const { name: cleanTitle, rank: profRank } = splitProfTitleRank(prof.title);
     profBadge.textContent = prof.department;
+    if (profHeaderDeptBadge) profHeaderDeptBadge.textContent = prof.department;
     profIotBadge.textContent = `На базе ${prof.iotNumber}`;
     if (typeof refreshSiteBg === "function") refreshSiteBg();
     profHeaderEmblem.className = `prof-header-emblem prof-theme-${prof.id}`;
     profHeaderEmblem.innerHTML = getProfVisual(prof.id).svg;
     profHeaderSceneImg.src = `media/professions/${prof.id}.webp`;
-    profHeaderSceneImg.alt = `${prof.title} - схема рабочего места`;
-    profTitle.textContent = prof.title;
+    profHeaderSceneImg.alt = `${cleanTitle} - схема рабочего места`;
+    profTitle.textContent = cleanTitle;
+    if (profRankBadge) {
+      profRankBadge.textContent = profRank;
+      profRankBadge.hidden = !profRank;
+    }
     profDesc.textContent = prof.description;
+
+    // Сворачиваем второстепенные справочные блоки по умолчанию
+    [
+      [profDetailsToggleBtn, profHeaderDetails],
+      [toggleBriefingMetaBtn, briefingMetaBar],
+      [toggleBriefingFocusBtn, briefingFocusBox],
+    ].forEach(([btn, box]) => {
+      if (box) box.hidden = true;
+      if (btn) {
+        btn.setAttribute("aria-expanded", "false");
+        btn.classList.remove("is-open");
+      }
+    });
 
     homeScreen.hidden = true;
     professionScreen.hidden = false;

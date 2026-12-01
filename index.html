@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=101">
+  <link rel="stylesheet" href="css/style.css?v=102">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -302,7 +302,7 @@
             &#128279; Ссылка
           </button>
         </div>
-        <span id="profBadge" class="prof-badge"></span>
+        <span id="profBadge" class="prof-badge" hidden></span>
       </div>
 
       <!-- Липкая плашка обучения внутри специальности (для новых пользователей) -->
@@ -328,11 +328,23 @@
             <div class="prof-header-top">
               <div id="profHeaderEmblem" class="prof-header-emblem" aria-hidden="true"></div>
               <div class="prof-header-meta">
-                <div id="profIotBadge" class="iot-pill mono">ИОТ</div>
-                <h1 id="profTitle" class="prof-title-h1">Название профессии</h1>
+                <div class="prof-title-row">
+                  <h1 id="profTitle" class="prof-title-h1">Название профессии</h1>
+                  <span id="profRankBadge" class="prof-rank-badge" hidden></span>
+                  <button type="button" id="profDetailsToggleBtn" class="prof-info-toggle-btn" aria-expanded="false" aria-controls="profHeaderDetails" title="Показать цех, ИОТ и описание">
+                    <span class="prof-q-circle">?</span>
+                    <span>О профессии и ИОТ</span>
+                  </button>
+                </div>
               </div>
             </div>
-            <p id="profDesc" class="muted" style="margin: 8px 0 0;"></p>
+            <div id="profHeaderDetails" class="prof-header-details" hidden>
+              <div class="prof-details-badges">
+                <span id="profIotBadge" class="iot-pill mono">ИОТ</span>
+                <span id="profHeaderDeptBadge" class="prof-dept-pill"></span>
+              </div>
+              <p id="profDesc" class="muted" style="margin: 8px 0 0;"></p>
+            </div>
           </div>
           <button type="button" id="profHeaderSceneBtn" class="prof-header-scene-btn" title="Нажмите, чтобы увеличить схему рабочего места">
             <img id="profHeaderSceneImg" class="prof-header-scene-img" src="" alt="">
@@ -347,12 +359,24 @@
         <div id="briefingButtons" class="briefing-buttons"></div>
       </div>
 
+      <!-- Кнопки быстрого раскрытия деталей инструктажа (скрыты по умолчанию, чтобы не перегружать экран) -->
+      <div class="briefing-extra-toggles">
+        <button type="button" id="toggleBriefingMetaBtn" class="briefing-toggle-pill" aria-expanded="false" aria-controls="briefingMetaBar">
+          <span>Когда и кто проводит</span>
+          <span class="pill-chevron">&#9662;</span>
+        </button>
+        <button type="button" id="toggleBriefingFocusBtn" class="briefing-toggle-pill" aria-expanded="false" aria-controls="briefingFocusBox">
+          <span>Главный акцент инструктажа</span>
+          <span class="pill-chevron">&#9662;</span>
+        </button>
+      </div>
+
       <!-- Мета-бар и акцент инструктажа -->
-      <div id="briefingMetaBar" class="briefing-meta-bar">
+      <div id="briefingMetaBar" class="briefing-meta-bar" hidden>
         <div><span class="meta-label">Когда проводится:</span> <strong id="metaPeriod"></strong></div>
         <div><span class="meta-label">Кто проводит:</span> <strong id="metaInstructor"></strong></div>
       </div>
-      <div id="briefingFocusBox" class="briefing-focus-box"></div>
+      <div id="briefingFocusBox" class="briefing-focus-box" hidden></div>
 
       <!-- Кнопка открытия выдвижного меню (на телефоне) -->
       <div class="mobile-drawer-bar">
@@ -1151,7 +1175,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=101"></script>
-  <script src="js/app.js?v=101"></script>
+  <script src="js/data.js?v=102"></script>
+  <script src="js/app.js?v=102"></script>
 </body>
 </html>
