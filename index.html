@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=109">
+  <link rel="stylesheet" href="css/style.css?v=110">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -766,6 +766,7 @@
       <div class="safety-tabs" role="tablist" aria-label="Разделы кабинета мастера">
         <button type="button" id="masterTabGuideBtn" class="safety-tab-btn active" role="tab" aria-selected="true">Методичка и 5-минутка</button>
         <button type="button" id="masterTabJournalBtn" class="safety-tab-btn" role="tab" aria-selected="false">Электронный журнал</button>
+        <button type="button" id="masterTabTeamBtn" class="safety-tab-btn" role="tab" aria-selected="false">Работники</button>
       </div>
       <div id="masterPaneGuide">
         <div id="masterGuideList"></div>
@@ -789,6 +790,7 @@
           <button type="button" id="clearJournalBtn" class="btn btn-secondary btn-sm">Очистить демо-записи</button>
         </div>
       </div>
+      <div id="masterPaneTeam" hidden></div>
     </div>
   </dialog>
 
@@ -884,105 +886,6 @@
           </button>
           <div id="feedbackStatus" class="feedback-status" hidden></div>
         </div>
-
-        <div class="dev-login-toggle">
-          <button type="button" id="toggleDevLoginBtn" class="link-btn" style="font-size: 0.8rem; color: var(--muted);">
-            Вход для разработчика (просмотр оценок)
-          </button>
-        </div>
-
-        <div id="devLoginBox" class="dev-login-box" hidden>
-          <div class="protocol-form-row">
-            <label class="fb-label">
-              <span>Логин:</span>
-              <input type="text" id="devLoginInput" placeholder="Логин">
-            </label>
-            <label class="fb-label">
-              <span>Пароль:</span>
-              <input type="password" id="devPassInput" placeholder="Пароль">
-            </label>
-          </div>
-          <button type="button" id="devLoginBtn" class="btn btn-primary-sm" style="margin-top: 8px; width: 100%;">
-            Войти в панель оценок
-          </button>
-          <div id="devLoginError" class="muted" style="color: var(--accent); font-size: 0.82rem; margin-top: 6px;" hidden>
-            Неверный логин или пароль.
-          </div>
-        </div>
-      </div>
-
-      <div id="feedbackAdminPane" hidden>
-        <div class="admin-top-bar">
-          <strong>Панель администратора (ot1ze)</strong>
-          <div style="display:flex; gap:6px;">
-            <button type="button" id="devLogoutBtn" class="btn btn-secondary btn-sm">Выйти</button>
-          </div>
-        </div>
-
-        <div class="acc-tabs" role="tablist" style="margin-bottom: 12px;">
-          <button type="button" id="adminTabAccountsBtn" class="acc-tab-btn active" role="tab" aria-selected="true">Аккаунты и доступ к PDF</button>
-          <button type="button" id="adminTabReviewsBtn" class="acc-tab-btn" role="tab" aria-selected="false">Отзывы и KPI</button>
-        </div>
-
-        <!-- Вкладка админки 1: Управление аккаунтами и правами на PDF -->
-        <div id="adminAccountsSection">
-          <div class="admin-global-pdf-box">
-            <label class="admin-check-row">
-              <input type="checkbox" id="adminGlobalDocsBypass">
-              <span><strong>Открыть PDF-файлы всем на этом устройстве без пароля</strong> (для проверки или общего доступа)</span>
-            </label>
-          </div>
-
-          <div class="admin-section-bar">
-            <strong>Созданные аккаунты (<span id="adminAccountsCount">0</span>)</strong>
-            <button type="button" id="adminOpenCreateAccBtn" class="btn btn-primary-sm">+ Создать аккаунт</button>
-          </div>
-
-          <form id="adminAccForm" class="admin-acc-form" hidden>
-            <h4 id="adminAccFormTitle" style="margin: 0 0 8px; color: var(--primary);">Новый аккаунт работника</h4>
-            <div class="protocol-form-row">
-              <label class="fb-label">
-                <span>ФИО работника *</span>
-                <input type="text" id="adminAccName" required placeholder="ФИО">
-              </label>
-              <label class="fb-label">
-                <span>Табельный № *</span>
-                <input type="text" id="adminAccTab" required placeholder="Уникальный таб. №">
-              </label>
-            </div>
-            <div class="protocol-form-row">
-              <label class="fb-label">
-                <span>Специальность *</span>
-                <select id="adminAccProf" required></select>
-              </label>
-              <label class="fb-label">
-                <span id="adminAccPassLabel">Пароль / PIN (от 4 симв.) *</span>
-                <input type="password" id="adminAccPass" placeholder="Минимум 4 символа">
-              </label>
-            </div>
-            <label class="admin-check-row" style="margin-top: 2px;">
-              <input type="checkbox" id="adminAccDocsAccess">
-              <span>Разрешить просмотр и скачивание PDF-файлов без ввода пароля</span>
-            </label>
-            <div id="adminAccFormError" class="acc-error" hidden></div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px;">
-              <button type="submit" id="adminAccSubmitBtn" class="btn btn-primary-sm">Сохранить аккаунт</button>
-              <button type="button" id="adminAccCancelBtn" class="btn btn-secondary btn-sm">Отмена</button>
-            </div>
-          </form>
-
-          <div id="adminAccountsList" class="admin-accounts-list"></div>
-        </div>
-
-        <!-- Вкладка админки 2: Отзывы и KPI -->
-        <div id="adminReviewsSection" hidden>
-          <div style="display:flex; justify-content:flex-end; gap:6px; margin-bottom: 10px;">
-            <button type="button" id="refreshReviewsBtn" class="btn btn-secondary btn-sm">Обновить</button>
-            <button type="button" id="exportReviewsCsvBtn" class="btn btn-secondary btn-sm">CSV</button>
-          </div>
-          <div id="adminKpiCards" class="admin-kpi-grid"></div>
-          <div id="adminReviewsList" style="overflow-x:auto;"></div>
-        </div>
       </div>
     </div>
   </dialog>
@@ -1003,15 +906,26 @@
 
         <form id="accCreateForm" class="acc-form">
           <label class="fb-label">
-            <span>ФИО работника *</span>
+            <span>Роль в системе *</span>
+            <select id="accRegRole" required>
+              <option value="worker">Работник (прохождение инструктажей)</option>
+              <option value="master">Мастер участка (контроль своей специальности)</option>
+              <option value="ot">Специалист ОТиПБ (контроль всех работников)</option>
+            </select>
+          </label>
+          <div id="accRegRoleHint" class="acc-role-hint" hidden>
+            После регистрации аккаунт будет ожидать одобрения администратора. До подтверждения список работников скрыт.
+          </div>
+          <label class="fb-label">
+            <span>ФИО *</span>
             <input type="text" id="accRegName" required placeholder="Например: Смирнов Алексей Петрович">
           </label>
           <label class="fb-label">
             <span>Табельный номер *</span>
             <input type="text" id="accRegTabNum" required placeholder="Например: 48291 (уникальный для входа)">
           </label>
-          <label class="fb-label">
-            <span>Ваша специальность (профессия) *</span>
+          <label class="fb-label" id="accRegProfWrap">
+            <span>Специальность (профессия) *</span>
             <select id="accRegProf" required></select>
           </label>
           <label class="fb-label">
@@ -1029,8 +943,8 @@
 
         <form id="accLoginForm" class="acc-form" hidden>
           <label class="fb-label">
-            <span>Табельный номер *</span>
-            <input type="text" id="accLoginId" required placeholder="Введите ваш табельный №">
+            <span>Табельный номер или логин *</span>
+            <input type="text" id="accLoginId" required placeholder="Табельный № (или логин администратора)">
           </label>
           <label class="fb-label">
             <span>Пароль / PIN *</span>
@@ -1041,16 +955,11 @@
             Войти в личный кабинет
           </button>
         </form>
-
-        <div class="dev-login-toggle" style="margin-top: 12px;">
-          <button type="button" id="accAdminEntryBtn" class="link-btn" style="font-size: 0.8rem; color: var(--muted);">
-            Вход для администратора (управление аккаунтами)
-          </button>
-        </div>
       </div>
 
       <!-- Состояние 2: Пользователь вошёл -->
       <div id="accountProfilePane" hidden>
+        <div id="accPendingBanner" class="acc-pending-banner" hidden></div>
         <div class="acc-profile-card">
           <div class="acc-profile-hero">
             <div class="acc-avatar-box">
@@ -1064,7 +973,10 @@
             <div class="acc-profile-id">
               <div class="acc-profile-top">
                 <div>
-                  <div id="accProfFullName" class="acc-profile-name">ФИО работника</div>
+                  <div class="acc-profile-name-row">
+                    <div id="accProfFullName" class="acc-profile-name">ФИО работника</div>
+                    <span id="accProfRoleBadge" class="acc-role-badge">Работник</span>
+                  </div>
                   <div id="accProfTabMeta" class="muted mono" style="font-size: 0.8rem;">Таб. №</div>
                 </div>
                 <span id="accProfStatusBadge" class="acc-status-pill mono">0%</span>
@@ -1080,7 +992,7 @@
           <div id="accPermitCard" class="acc-permit-card"></div>
         </div>
 
-        <div class="acc-form" style="margin-top: 12px;">
+        <div class="acc-form" id="accChangeProfWrap" style="margin-top: 12px;">
           <label class="fb-label">
             <span>Сменить специальность:</span>
             <div class="acc-change-row" style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -1094,9 +1006,111 @@
         </div>
 
         <div class="acc-profile-actions">
+          <button type="button" id="accTeamMonitorBtn" class="btn btn-primary-sm" hidden>Контроль работников</button>
           <button type="button" id="accGoMyProfBtn" class="btn btn-primary-sm">Открыть мою профессию</button>
           <button type="button" id="accLogoutBtn" class="btn btn-secondary btn-sm">Выйти из аккаунта</button>
           <button type="button" id="accDeleteBtn" class="btn btn-secondary btn-sm" style="color: var(--accent);">Удалить профиль</button>
+        </div>
+      </div>
+
+      <!-- Состояние 3: Профиль администратора (ot1ze) -->
+      <div id="accAdminPane" hidden>
+        <div class="admin-top-bar">
+          <div>
+            <strong>Профиль администратора (ot1ze)</strong>
+            <div class="muted" style="font-size: 0.78rem;">Заявки на роли Мастер/ОТиПБ, аккаунты, права на PDF и отзывы</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="adminOpenTeamBtn" class="btn btn-primary-sm btn-sm">Контроль всех работников</button>
+            <button type="button" id="devLogoutBtn" class="btn btn-secondary btn-sm">Выйти</button>
+          </div>
+        </div>
+
+        <div class="acc-tabs" role="tablist" style="margin-bottom: 12px;">
+          <button type="button" id="adminTabAccountsBtn" class="acc-tab-btn active" role="tab" aria-selected="true">Аккаунты и заявки</button>
+          <button type="button" id="adminTabReviewsBtn" class="acc-tab-btn" role="tab" aria-selected="false">Отзывы и KPI</button>
+        </div>
+
+        <div id="adminAccountsSection">
+          <div id="adminPendingSection" class="admin-pending-box" hidden>
+            <div class="admin-pending-head">
+              <strong>Заявки на подтверждение роли (<span id="adminPendingCount">0</span>)</strong>
+              <span class="muted" style="font-size: 0.78rem;">Мастера и ОТиПБ видят работников только после одобрения</span>
+            </div>
+            <div id="adminPendingList" class="admin-accounts-list"></div>
+          </div>
+
+          <div class="admin-global-pdf-box">
+            <label class="admin-check-row">
+              <input type="checkbox" id="adminGlobalDocsBypass">
+              <span><strong>Открыть PDF-файлы всем на этом устройстве без пароля</strong> (для проверки или общего доступа)</span>
+            </label>
+          </div>
+
+          <div class="admin-section-bar">
+            <strong>Все аккаунты (<span id="adminAccountsCount">0</span>)</strong>
+            <button type="button" id="adminOpenCreateAccBtn" class="btn btn-primary-sm">+ Создать аккаунт</button>
+          </div>
+
+          <form id="adminAccForm" class="admin-acc-form" hidden>
+            <h4 id="adminAccFormTitle" style="margin: 0 0 8px; color: var(--primary);">Новый аккаунт</h4>
+            <div class="protocol-form-row">
+              <label class="fb-label">
+                <span>ФИО *</span>
+                <input type="text" id="adminAccName" required placeholder="ФИО">
+              </label>
+              <label class="fb-label">
+                <span>Табельный № *</span>
+                <input type="text" id="adminAccTab" required placeholder="Уникальный таб. №">
+              </label>
+            </div>
+            <div class="protocol-form-row">
+              <label class="fb-label">
+                <span>Роль *</span>
+                <select id="adminAccRole">
+                  <option value="worker">Работник</option>
+                  <option value="master">Мастер</option>
+                  <option value="ot">Специалист ОТиПБ</option>
+                </select>
+              </label>
+              <label class="fb-label" id="adminAccProfWrap">
+                <span>Специальность *</span>
+                <select id="adminAccProf" required></select>
+              </label>
+            </div>
+            <div class="protocol-form-row">
+              <label class="fb-label">
+                <span id="adminAccPassLabel">Пароль / PIN (от 4 симв.) *</span>
+                <input type="password" id="adminAccPass" placeholder="Минимум 4 символа">
+              </label>
+              <div class="admin-check-col">
+                <label class="admin-check-row">
+                  <input type="checkbox" id="adminAccApproved" checked>
+                  <span>Права роли подтверждены</span>
+                </label>
+                <label class="admin-check-row">
+                  <input type="checkbox" id="adminAccDocsAccess">
+                  <span>PDF без пароля</span>
+                </label>
+              </div>
+            </div>
+            <div id="adminAccFormError" class="acc-error" hidden></div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px;">
+              <button type="submit" id="adminAccSubmitBtn" class="btn btn-primary-sm">Сохранить аккаунт</button>
+              <button type="button" id="adminAccCancelBtn" class="btn btn-secondary btn-sm">Отмена</button>
+            </div>
+          </form>
+
+          <div id="adminAccountsList" class="admin-accounts-list"></div>
+        </div>
+
+        <div id="adminReviewsSection" hidden>
+          <div style="display:flex; justify-content:flex-end; gap:6px; margin-bottom: 10px;">
+            <button type="button" id="refreshReviewsBtn" class="btn btn-secondary btn-sm">Обновить</button>
+            <button type="button" id="exportReviewsCsvBtn" class="btn btn-secondary btn-sm">CSV</button>
+          </div>
+          <div id="adminKpiCards" class="admin-kpi-grid"></div>
+          <div id="adminReviewsList" style="overflow-x:auto;"></div>
         </div>
       </div>
     </div>
@@ -1202,7 +1216,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=109"></script>
-  <script src="js/app.js?v=109"></script>
+  <script src="js/data.js?v=110"></script>
+  <script src="js/app.js?v=110"></script>
 </body>
 </html>

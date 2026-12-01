@@ -9,9 +9,103 @@ document.addEventListener("DOMContentLoaded", () => {
   const ACCOUNTS_KEY = "severstal_worker_accounts_v1";
   const ACTIVE_ACC_KEY = "severstal_active_account_id_v1";
   const ACC_PROGRESS_KEY = "severstal_account_progress_v1";
+  const ADMIN_SESSION_KEY = "severstal_admin_session_v1";
+  const EXAM_VALID_DAYS = 30;
   // Пароль администратора ot1ze (141otz141) и пароль к файлам ИОТ (CHSUtest) - SHA-256
   const ADMIN_PASS_HASH = "ec95e177f99cec044567e838340bae7a4c89371963d7c72bb9b3a48b3bf0ac04";
   const DOCS_PASS_HASH = "25e41fe823700e204bedef5118c42054bf7606d2f3a94df0458042bda8755644";
+
+  const ROLE_LABELS = {
+    worker: "Работник",
+    master: "Мастер",
+    ot: "Специалист ОТиПБ",
+    admin: "Администратор"
+  };
+
+  function getTodayISO() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function formatShortDateRU(tsOrIso) {
+    if (!tsOrIso) return "—";
+    const d = new Date(tsOrIso);
+    return Number.isFinite(d.getTime()) ? d.toLocaleDateString("ru-RU") : "—";
+  }
+
+  function getAccountRole(acc) {
+    return acc && (acc.role === "master" || acc.role === "ot") ? acc.role : "worker";
+  }
+
+  function isAccountApproved(acc) {
+    if (!acc) return false;
+    return getAccountRole(acc) === "worker" ? true : Boolean(acc.approved);
+  }
+
+  function isAdminSession() {
+    try {
+      return localStorage.getItem(ADMIN_SESSION_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function setAdminSession(active) {
+    try {
+      if (active) localStorage.setItem(ADMIN_SESSION_KEY, "1");
+      else localStorage.removeItem(ADMIN_SESSION_KEY);
+    } catch {}
+  }
+
+  function ensureDailyChecklist(prog) {
+    if (!prog || typeof prog !== "object") return false;
+    const today = getTodayISO();
+    if (prog.checkDate !== today) {
+      prog.checks = {};
+      prog.checkDate = today;
+      return true;
+    }
+    return false;
+  }
+
+  function getExamCycleInfo(accProg, profId) {
+    const rawPassed = Boolean(accProg && accProg.passedQuizzes && accProg.passedQuizzes[profId]);
+    if (!rawPassed) {
+      return { passed: false, expired: false, passedAt: 0, nextAt: 0, daysLeft: 0 };
+    }
+    const ts = accProg && accProg.examDates ? Number(accProg.examDates[profId] || 0) : 0;
+    if (!ts || !Number.isFinite(ts)) {
+      return { passed: true, expired: false, passedAt: 0, nextAt: 0, daysLeft: EXAM_VALID_DAYS };
+    }
+    const nextAt = ts + EXAM_VALID_DAYS * 86400000;
+    const diffMs = nextAt - Date.now();
+    const daysLeft = Math.ceil(diffMs / 86400000);
+    const expired = diffMs <= 0;
+    return {
+      passed: !expired,
+      expired,
+      passedAt: ts,
+      nextAt,
+      daysLeft: Math.max(0, daysLeft)
+    };
+  }
+
+  function buildProgressWithMeta(acc, prog) {
+    const base = prog && typeof prog === "object" ? { ...prog } : {};
+    base.checks = base.checks || {};
+    base.passedQuizzes = base.passedQuizzes || {};
+    base.passedTrainers = base.passedTrainers || {};
+    base.examDates = base.examDates || {};
+    if (!base.checkDate) base.checkDate = getTodayISO();
+    base._meta = {
+      role: getAccountRole(acc),
+      approved: isAccountApproved(acc)
+    };
+    return base;
+  }
 
   // Облачная БД Supabase (общая синхронизация аккаунтов, прогресса, прав на PDF и отзывов)
   const SUPABASE_URL = "https://tciamdbjtowgszhtpmxv.supabase.co";
@@ -40,6 +134,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function mapRowToAccount(row) {
+    const meta = row.progress && typeof row.progress === "object" ? row.progress._meta : null;
+    const role = meta && (meta.role === "master" || meta.role === "ot") ? meta.role : "worker";
+    const approved = role === "worker" ? true : Boolean(meta && meta.approved);
     return {
       id: row.id,
       fullName: row.full_name,
@@ -47,6 +144,8 @@ document.addEventListener("DOMContentLoaded", () => {
       profId: row.prof_id,
       passHash: row.pass_hash,
       canAccessDocs: Boolean(row.can_access_docs),
+      role,
+      approved,
       createdAt: row.created_at
     };
   }
@@ -79,7 +178,7 @@ document.addEventListener("DOMContentLoaded", () => {
           prof_id: acc.profId,
           pass_hash: acc.passHash,
           can_access_docs: Boolean(acc.canAccessDocs),
-          progress: accProg || { checks: {}, passedQuizzes: {} }
+          progress: buildProgressWithMeta(acc, accProg)
         })
       });
       return { ok: true };
@@ -100,7 +199,7 @@ document.addEventListener("DOMContentLoaded", () => {
           prof_id: acc.profId,
           pass_hash: acc.passHash,
           can_access_docs: Boolean(acc.canAccessDocs),
-          progress: accProg || { checks: {}, passedQuizzes: {} }
+          progress: buildProgressWithMeta(acc, accProg)
         })
       });
       return { ok: true };
@@ -137,15 +236,19 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function loadGuestProgress() {
-    const fallback = { checks: {}, passedQuizzes: {}, passedTrainers: {} };
+    const fallback = { checks: {}, checkDate: getTodayISO(), passedQuizzes: {}, passedTrainers: {}, examDates: {} };
     try {
       const raw = JSON.parse(localStorage.getItem(GUEST_PROGRESS_KEY));
       if (!raw || typeof raw !== "object") return fallback;
-      return {
+      const p = {
         checks: raw.checks || {},
+        checkDate: raw.checkDate || "",
         passedQuizzes: raw.passedQuizzes || {},
-        passedTrainers: raw.passedTrainers || {}
+        passedTrainers: raw.passedTrainers || {},
+        examDates: raw.examDates || {}
       };
+      ensureDailyChecklist(p);
+      return p;
     } catch {
       return fallback;
     }
@@ -195,10 +298,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function getAccountProgress(accId) {
     const map = loadAllAccProgress();
-    const p = map[accId] || { checks: {}, passedQuizzes: {}, passedTrainers: {} };
+    const p = map[accId] || { checks: {}, checkDate: getTodayISO(), passedQuizzes: {}, passedTrainers: {}, examDates: {} };
     if (!p.checks) p.checks = {};
     if (!p.passedQuizzes) p.passedQuizzes = {};
     if (!p.passedTrainers) p.passedTrainers = {};
+    if (!p.examDates) p.examDates = {};
+    ensureDailyChecklist(p);
     return p;
   }
 
@@ -217,14 +322,16 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch {}
       return;
     }
+    const payload = buildProgressWithMeta(acc, progress);
+    progress = payload;
     try {
       const map = loadAllAccProgress();
-      map[acc.id] = progress;
+      map[acc.id] = payload;
       localStorage.setItem(ACC_PROGRESS_KEY, JSON.stringify(map));
     } catch {}
     sbFetch(`worker_accounts?id=eq.${encodeURIComponent(acc.id)}`, {
       method: "PATCH",
-      body: JSON.stringify({ progress })
+      body: JSON.stringify({ progress: payload })
     }).catch(() => {});
   }
 
@@ -438,8 +545,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const prof = data.professions.find((p) => p.id === acc.profId) || data.professions[0];
     const accProg = getAccountProgress(acc.id);
     const totalChecks = prof.checklist.length;
-    const doneChecks = prof.checklist.filter((_, idx) => Boolean(accProg.checks[`${prof.id}_${idx}`])).length;
-    const testPassed = Boolean(accProg.passedQuizzes[prof.id]);
+    const isToday = accProg.checkDate === getTodayISO();
+    const doneChecks = isToday
+      ? prof.checklist.filter((_, idx) => Boolean(accProg.checks[`${prof.id}_${idx}`])).length
+      : 0;
+    const examInfo = getExamCycleInfo(accProg, prof.id);
+    const testPassed = examInfo.passed;
     const trainerPassed = Boolean(accProg.passedTrainers && accProg.passedTrainers[prof.id]);
     // Готовность = среднее трёх модулей: чек-лист, тренажёр СИЗ и тест
     const pct = Math.round(
@@ -449,7 +560,17 @@ document.addEventListener("DOMContentLoaded", () => {
       it.accountId ? it.accountId === acc.id && it.profId === prof.id : it.prof === prof.title
     );
     const myProtocols = myRecords.length;
-    return { prof, totalChecks, doneChecks, testPassed, trainerPassed, pct, myProtocols, lastRecord: myRecords[0] || null };
+    return {
+      prof,
+      totalChecks,
+      doneChecks,
+      testPassed,
+      examInfo,
+      trainerPassed,
+      pct,
+      myProtocols,
+      lastRecord: myRecords[0] || null
+    };
   }
 
   // Расчёт ориентировочной даты следующего повторного инструктажа (раз в 3 мес. по ГОСТ 12.0.004 для опасных профессий)
@@ -464,7 +585,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateSidebarBadges() {
     if (!currentProfession) return;
     const pid = currentProfession.id;
-    const quizPassed = Boolean(progress.passedQuizzes && progress.passedQuizzes[pid]);
+    const examInfo = getExamCycleInfo(progress, pid);
+    const quizPassed = examInfo.passed;
     const trainerPassed = Boolean(progress.passedTrainers && progress.passedTrainers[pid]);
     if (sidebarTrainerBadge) {
       const tTotal = (currentProfession.ppeTrainer || []).length || 3;
@@ -473,7 +595,7 @@ document.addEventListener("DOMContentLoaded", () => {
       sidebarTrainerBadge.classList.toggle("side-badge-warn", !trainerPassed);
     }
     if (sidebarQuizBadge) {
-      sidebarQuizBadge.textContent = quizPassed ? "✓ Сдан" : `0/${currentProfession.quiz.length}`;
+      sidebarQuizBadge.textContent = quizPassed ? "✓ Сдан" : examInfo.expired ? "Просрочен" : `0/${currentProfession.quiz.length}`;
       sidebarQuizBadge.classList.toggle("side-badge-ok", quizPassed);
       sidebarQuizBadge.classList.toggle("side-badge-warn", !quizPassed);
     }
@@ -489,13 +611,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateAccountUI() {
     const acc = getActiveAccount();
+    const adminActive = isAdminSession() && !acc;
     progress = loadProgress();
     if (acc) {
-      headerAccountLabel.textContent = formatShortWorkerName(acc.fullName);
+      const role = getAccountRole(acc);
+      const roleShort = role === "master" ? "Мастер" : role === "ot" ? "ОТиПБ" : "";
+      headerAccountLabel.textContent = roleShort
+        ? `${roleShort}: ${formatShortWorkerName(acc.fullName)}`
+        : formatShortWorkerName(acc.fullName);
       openAccountBtn.classList.add("signed-in");
       checklistGuestHint.hidden = true;
       quizGuestHint.hidden = true;
-      checklistSubtitle.textContent = "Отметки сохраняются в вашем личном профиле";
+      checklistSubtitle.textContent = "Отметки обновляются ежедневно и сохраняются в вашем профиле";
+    } else if (adminActive) {
+      headerAccountLabel.textContent = "Админ (ot1ze)";
+      openAccountBtn.classList.add("signed-in");
+      checklistGuestHint.hidden = true;
+      quizGuestHint.hidden = true;
+      checklistSubtitle.textContent = "Режим администратора";
     } else {
       headerAccountLabel.textContent = "Аккаунт";
       openAccountBtn.classList.remove("signed-in");
@@ -895,10 +1028,25 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Живой дашборд статуса обучения: скрыт для гостя, персонализирован под специальность после входа
+  // Живой дашборд статуса обучения: скрыт для гостя, персонализирован под роль и специальность после входа
+  function setDashboardMetricLabels(l1, l2, l3, openBtnLong, openBtnShort) {
+    const labels = heroDashboard ? heroDashboard.querySelectorAll(".dash-metric > span:last-child") : [];
+    const texts = [l1, l2, l3];
+    labels.forEach((el, idx) => {
+      if (texts[idx]) el.textContent = texts[idx];
+    });
+    if (dashOpenMyProfBtn) {
+      const longEl = dashOpenMyProfBtn.querySelector(".lbl-long");
+      const shortEl = dashOpenMyProfBtn.querySelector(".lbl-short");
+      if (longEl && openBtnLong) longEl.textContent = openBtnLong;
+      if (shortEl && openBtnShort) shortEl.textContent = openBtnShort;
+    }
+  }
+
   function updateHomeDashboard() {
     const acc = getActiveAccount();
-    if (!acc) {
+    const adminActive = isAdminSession() && !acc;
+    if (!acc && !adminActive) {
       heroGuestBox.hidden = false;
       heroDashboard.hidden = true;
       return;
@@ -907,6 +1055,97 @@ document.addEventListener("DOMContentLoaded", () => {
     heroGuestBox.hidden = true;
     heroDashboard.hidden = false;
 
+    if (adminActive) {
+      const allAccs = loadAccounts();
+      const pendingCount = allAccs.filter((a) => getAccountRole(a) !== "worker" && !isAccountApproved(a)).length;
+      const workerCount = allAccs.filter((a) => getAccountRole(a) === "worker").length;
+      setDashboardMetricLabels(
+        "Работников",
+        "Заявки на роль",
+        "Всего аккаунтов",
+        "Управление и заявки \u2192",
+        "Админка \u2192"
+      );
+      dashProfTitle.textContent = "Панель администратора";
+      if (dashProfEmblem) {
+        dashProfEmblem.className = "dash-prof-emblem prof-theme-electrician";
+        dashProfEmblem.innerHTML = DASH_STEP_ICONS.trainer;
+      }
+      dashWorkerMeta.textContent = "ot1ze • Управление ролями, заявками и KPI";
+      dashIotLine.textContent = pendingCount ? `Заявок на роль: ${pendingCount}` : "Новых заявок нет";
+      dashReadyBadge.textContent = "Админ";
+      dashProgressFill.style.width = "100%";
+      dashTrainerStatus.textContent = `${workerCount} чел.`;
+      dashTestStatus.textContent = pendingCount ? `${pendingCount} ждёт` : "0 ждёт";
+      dashChecksCount.textContent = `${allAccs.length} акк.`;
+      dashJournalMini.textContent = "Открыть заявки в Профиле";
+      dashNextStepLong.textContent = pendingCount
+        ? `Есть новые заявки (${pendingCount}) — подтвердите в Профиле →`
+        : "Управление аккаунтами и контроль работников →";
+      dashNextStepShort.textContent = pendingCount ? `Заявки (${pendingCount}) →` : "Профиль админа →";
+      dashNextStepIco.innerHTML = DASH_STEP_ICONS.done;
+      dashNextStep.dataset.sec = "__open_admin__";
+      dashNextStep.classList.remove("is-done");
+      return;
+    }
+
+    const role = getAccountRole(acc);
+    const approved = isAccountApproved(acc);
+
+    if (role === "master" || role === "ot") {
+      const allWorkers = loadAccounts().filter((w) => getAccountRole(w) === "worker");
+      const scopedWorkers = role === "master" ? allWorkers.filter((w) => w.profId === acc.profId) : allWorkers;
+      const readyCount = scopedWorkers.filter((w) => {
+        const st = computeAccountStatus(w);
+        return st.testPassed && st.doneChecks === st.totalChecks;
+      }).length;
+      const profObj = data.professions.find((p) => p.id === acc.profId) || data.professions[0];
+      const { name: cleanProfName } = splitProfTitleRank(profObj.title);
+      setDashboardMetricLabels(
+        "В зоне контроля",
+        "Допущены сегодня",
+        "Без допуска",
+        role === "ot" ? "Контроль ОТиПБ \u2192" : "Открыть мою профессию \u2192",
+        role === "ot" ? "Контроль \u2192" : "Профессия \u2192"
+      );
+
+      dashProfTitle.textContent = role === "ot" ? "Контроль ОТиПБ (все цехи)" : `Мастер: ${cleanProfName}`;
+      if (dashProfEmblem) {
+        dashProfEmblem.className = `dash-prof-emblem prof-theme-${profObj.id}`;
+        dashProfEmblem.innerHTML = getProfVisual(profObj.id).svg;
+      }
+      dashWorkerMeta.textContent = `${acc.fullName} • ${ROLE_LABELS[role]}${approved ? "" : " (ожидает одобрения)"}`;
+      dashIotLine.textContent = approved ? (role === "ot" ? "Все 6 специальностей" : profObj.iotNumber) : "Доступ закрыт до подтверждения";
+      dashReadyBadge.textContent = approved ? `${readyCount}/${scopedWorkers.length}` : "Ожидает";
+      dashProgressFill.style.width = approved && scopedWorkers.length ? `${Math.round((readyCount / scopedWorkers.length) * 100)}%` : "0%";
+      dashTrainerStatus.textContent = approved ? `${scopedWorkers.length} чел.` : "Закрыто";
+      dashTestStatus.textContent = approved ? `${readyCount} доп.` : "Закрыто";
+      dashChecksCount.textContent = approved ? `${scopedWorkers.length - readyCount} не доп.` : "—";
+      dashJournalMini.textContent = approved ? "Контроль в разделе «Мастеру»" : "Заявка у администратора";
+
+      if (!approved) {
+        dashNextStepLong.textContent = "Аккаунт ждёт одобрения администратора — открыть профиль →";
+        dashNextStepShort.textContent = "Ожидает одобрения →";
+        dashNextStepIco.innerHTML = DASH_STEP_ICONS.checklist;
+        dashNextStep.dataset.sec = "__open_profile__";
+        dashNextStep.classList.remove("is-done");
+      } else {
+        dashNextStepLong.textContent = "Открыть список и статусы работников →";
+        dashNextStepShort.textContent = "Мои работники →";
+        dashNextStepIco.innerHTML = DASH_STEP_ICONS.done;
+        dashNextStep.dataset.sec = "__open_team__";
+        dashNextStep.classList.add("is-done");
+      }
+      return;
+    }
+
+    setDashboardMetricLabels(
+      "Тренажёр СИЗ",
+      "Экзамен (30 дн.)",
+      "Чек-лист сегодня",
+      "Открыть мою профессию \u2192",
+      "Профессия \u2192"
+    );
     const status = computeAccountStatus(acc);
     const { name: cleanProfName, rank: cleanProfRank } = splitProfTitleRank(status.prof.title);
     dashProfTitle.textContent = cleanProfRank ? `${cleanProfName} (${cleanProfRank})` : cleanProfName;
@@ -919,7 +1158,11 @@ document.addEventListener("DOMContentLoaded", () => {
     dashReadyBadge.textContent = `${status.pct}%`;
     dashProgressFill.style.width = `${status.pct}%`;
     dashTrainerStatus.textContent = status.trainerPassed ? "Пройден" : "Не пройден";
-    dashTestStatus.textContent = status.testPassed ? "Сдан" : "Не сдан";
+    dashTestStatus.textContent = status.testPassed
+      ? `Сдан (${status.examInfo.daysLeft} дн.)`
+      : status.examInfo.expired
+        ? "Просрочен"
+        : "Не сдан";
     dashChecksCount.textContent = `${status.doneChecks} / ${status.totalChecks}`;
     dashJournalMini.textContent = status.myProtocols
       ? `Мои протоколы: ${status.myProtocols}`
@@ -933,8 +1176,10 @@ document.addEventListener("DOMContentLoaded", () => {
       dashNextStep.dataset.sec = "trainer";
       dashNextStep.classList.remove("is-done");
     } else if (!status.testPassed) {
-      dashNextStepLong.textContent = "Следующий шаг: сдайте тест по профессии \u2192";
-      dashNextStepShort.textContent = "Тест по профессии \u2192";
+      dashNextStepLong.textContent = status.examInfo.expired
+        ? "Срок экзамена (30 дн.) истёк — пересдайте экзамен \u2192"
+        : "Следующий шаг: сдайте экзамен по профессии \u2192";
+      dashNextStepShort.textContent = status.examInfo.expired ? "Пересдать экзамен \u2192" : "Экзамен \u2192";
       dashNextStepIco.innerHTML = DASH_STEP_ICONS.quiz;
       dashNextStep.dataset.sec = "quiz";
       dashNextStep.classList.remove("is-done");
@@ -1827,6 +2072,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderChecklist() {
+    if (ensureDailyChecklist(progress)) saveProgress();
     checklistItems.innerHTML = "";
     const total = currentProfession.checklist.length;
     let checkedCount = 0;
@@ -1851,6 +2097,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
       checkbox.addEventListener("change", () => {
+        ensureDailyChecklist(progress);
         if (checkbox.checked) {
           if (!progress.shiftSessions) progress.shiftSessions = {};
           if (!progress.shiftSessions[currentProfession.id] || !progress.shiftSessions[currentProfession.id].startedAt) {
@@ -2375,10 +2622,20 @@ document.addEventListener("DOMContentLoaded", () => {
           : isExam
             ? "Итог экзамена: "
             : "Итог обучения: ";
+      const examCredited = passed && !isStopMode && isExam;
+      const resultBadgeText = isStopMode
+        ? (passed ? "Зачтено \u2713" : "Не зачтено")
+        : isExam
+          ? (passed ? "Экзамен сдан \u2713" : "Не сдан")
+          : (passed ? "Обучение пройдено" : "Нужно повторить");
       const resultHint = passed
-        ? isRetryWrong
-          ? "Все ошибки исправлены — тест зачтён!"
-          : "Отлично! Инструктаж успешно усвоен."
+        ? isStopMode
+          ? "Кейсы «Стоп-права» разобраны верно."
+          : isExam
+            ? isRetryWrong
+              ? "Все ошибки исправлены — экзамен зачтён на 30 дней!"
+              : "Отлично! Экзамен сдан и зачтён в профиль на 30 дней."
+            : "Тренировка завершена. Внимание: в статус и допуск засчитывается только «Режим экзамена»!"
         : isRetryWrong
           ? "Для зачёта исправьте все оставшиеся ошибки или пройдите тест заново."
           : `Для зачёта нужно минимум ${passThreshold} правильных ответа.`;
@@ -2388,7 +2645,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="quiz-score ${passed ? "is-passed" : "is-failed"}">
             <div class="quiz-score-top">
               <span class="quiz-step-mode-pill ${isExam ? "is-exam" : "is-learn"}">${modeTitle}</span>
-              <span class="quiz-score-badge">${passed ? "Зачтено \u2713" : "Не зачтено"}</span>
+              <span class="quiz-score-badge">${resultBadgeText}</span>
             </div>
             <div class="quiz-score-main">${modeLabel}<strong>${score} из ${total}</strong> (${pct}%).</div>
             <div class="quiz-score-hint">${resultHint}</div>
@@ -2443,8 +2700,11 @@ document.addEventListener("DOMContentLoaded", () => {
         fullBtn.addEventListener("click", () => renderQuiz(currentProfession.quiz, false, null));
       }
 
-      if (passed && !isStopMode) {
+      if (examCredited) {
+        if (!progress.passedQuizzes) progress.passedQuizzes = {};
+        if (!progress.examDates) progress.examDates = {};
         progress.passedQuizzes[currentProfession.id] = true;
+        progress.examDates[currentProfession.id] = Date.now();
         saveProgress();
         updateSidebarBadges();
         updateHomeDashboard();
@@ -2600,34 +2860,326 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const masterTabGuideBtn = document.getElementById("masterTabGuideBtn");
   const masterTabJournalBtn = document.getElementById("masterTabJournalBtn");
+  const masterTabTeamBtn = document.getElementById("masterTabTeamBtn");
   const masterPaneGuide = document.getElementById("masterPaneGuide");
   const masterPaneJournal = document.getElementById("masterPaneJournal");
+  const masterPaneTeam = document.getElementById("masterPaneTeam");
+
+  let teamFilterSpec = "all";
+  let teamFilterStatus = "all";
+  let teamSearchQuery = "";
+
+  function renderTeamWorkersRows(scopedWorkers) {
+    const wrap = document.getElementById("teamWorkersRows");
+    const countEl = document.getElementById("teamFilteredCount");
+    if (!wrap) return;
+
+    const q = teamSearchQuery.trim().toLowerCase();
+    const filtered = scopedWorkers.filter((w) => {
+      if (teamFilterSpec !== "all" && w.profId !== teamFilterSpec) return false;
+      const st = computeAccountStatus(w);
+      const ready = st.testPassed && st.doneChecks === st.totalChecks;
+      if (teamFilterStatus === "ready" && !ready) return false;
+      if (teamFilterStatus === "not_ready" && ready) return false;
+      if (teamFilterStatus === "expired" && !st.examInfo.expired && st.testPassed) return false;
+      if (q) {
+        const hay = `${w.fullName || ""} ${w.tabNum || ""} ${st.prof.title || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (countEl) countEl.textContent = String(filtered.length);
+
+    if (!filtered.length) {
+      wrap.innerHTML = `<p class="muted" style="font-size:0.86rem; margin: 10px 0;">По выбранным фильтрам работников не найдено.</p>`;
+      return;
+    }
+
+    wrap.innerHTML = filtered
+      .map((w) => {
+        const st = computeAccountStatus(w);
+        const { name: profName, rank: profRank } = splitProfTitleRank(st.prof.title);
+        const ready = st.testPassed && st.doneChecks === st.totalChecks;
+        const ex = st.examInfo;
+        let examHtml = `<span class="team-pill is-bad">Не сдан</span>`;
+        if (ex.passed) {
+          const passedStr = ex.passedAt ? formatShortDateRU(ex.passedAt) : "—";
+          const nextStr = ex.nextAt ? formatShortDateRU(ex.nextAt) : "через 30 дн.";
+          examHtml = `<span class="team-pill is-ok">Сдан</span><div class="team-sub-note">Сдан: ${passedStr} • Пересдача: ${nextStr} (ост. ${ex.daysLeft} дн.)</div>`;
+        } else if (ex.expired) {
+          examHtml = `<span class="team-pill is-warn">Просрочен</span><div class="team-sub-note">Прошлый экзамен: ${formatShortDateRU(ex.passedAt)} (&gt;30 дн.)</div>`;
+        }
+        const checkOk = st.doneChecks === st.totalChecks;
+        return `
+          <div class="team-worker-card ${ready ? "is-ready" : "is-pending"}">
+            <div class="team-worker-top">
+              <div>
+                <div class="team-worker-name">${esc(w.fullName)}</div>
+                <div class="team-worker-meta mono">Таб. №${esc(w.tabNum || "—")} • ${esc(profName)}${profRank ? ` (${esc(profRank)})` : ""}</div>
+              </div>
+              <span class="team-admission-pill ${ready ? "is-ok" : "is-bad"}">
+                ${ready ? "Допущен ✓" : "Не допущен"}
+              </span>
+            </div>
+            <div class="team-worker-metrics">
+              <div class="team-metric-cell">
+                <span class="team-metric-lbl">Тренажёр СИЗ</span>
+                <span class="team-pill ${st.trainerPassed ? "is-ok" : "is-bad"}">${st.trainerPassed ? "Пройден" : "Не пройден"}</span>
+              </div>
+              <div class="team-metric-cell">
+                <span class="team-metric-lbl">Экзамен (30 дн.)</span>
+                <div>${examHtml}</div>
+              </div>
+              <div class="team-metric-cell">
+                <span class="team-metric-lbl">Чек-лист сегодня</span>
+                <span class="team-pill ${checkOk ? "is-ok" : "is-warn"} mono">${st.doneChecks} / ${st.totalChecks}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function renderMasterTeamPane() {
+    if (!masterPaneTeam) return;
+    const adminActive = isAdminSession() && !getActiveAccount();
+    const acc = getActiveAccount();
+    const role = adminActive ? "admin" : acc ? getAccountRole(acc) : "guest";
+    const approved = adminActive ? true : acc ? isAccountApproved(acc) : false;
+
+    if (masterTabTeamBtn) {
+      masterTabTeamBtn.textContent =
+        role === "admin"
+          ? "Контроль работников"
+          : role === "ot"
+            ? "Контроль ОТиПБ"
+            : role === "master"
+              ? "Мои работники"
+              : "Работники";
+    }
+
+    if (!adminActive && role !== "master" && role !== "ot") {
+      masterPaneTeam.innerHTML = `
+        <div class="team-lock-card">
+          <h4>Доступ к мониторингу работников</h4>
+          <p class="muted">
+            Просматривать список работников, статус сегодняшнего чек-листа и сроки пересдачи экзамена могут только
+            <strong>Мастера участков</strong> (по своей специальности) и <strong>специалисты ОТиПБ</strong> (по всему предприятию).
+          </p>
+          <button type="button" class="btn btn-primary-sm" id="teamOpenAccBtn">Войти / зарегистрироваться в Профиле</button>
+        </div>
+      `;
+      const btn = document.getElementById("teamOpenAccBtn");
+      if (btn) {
+        btn.addEventListener("click", () => {
+          masterDialog.close();
+          document.getElementById("openAccountBtn").click();
+        });
+      }
+      return;
+    }
+
+    if (!approved) {
+      masterPaneTeam.innerHTML = `
+        <div class="team-lock-card is-waiting">
+          <h4>Аккаунт ожидает подтверждения</h4>
+          <p>
+            Вы зарегистрированы как <strong>${ROLE_LABELS[role]}</strong> (${esc(acc.fullName)}).
+            Администратор должен подтвердить ваши права в своём профиле, после чего здесь откроется список работников.
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    const allWorkers = loadAccounts().filter((w) => getAccountRole(w) === "worker");
+    const isMaster = role === "master";
+    if (isMaster) teamFilterSpec = acc.profId;
+    const scopedWorkers = isMaster ? allWorkers.filter((w) => w.profId === acc.profId) : allWorkers;
+    const profObj = data.professions.find((p) => p.id === acc.profId) || data.professions[0];
+
+    const readyCount = scopedWorkers.filter((w) => {
+      const st = computeAccountStatus(w);
+      return st.testPassed && st.doneChecks === st.totalChecks;
+    }).length;
+    const expiredCount = scopedWorkers.filter((w) => computeAccountStatus(w).examInfo.expired).length;
+    const noCheckCount = scopedWorkers.filter((w) => {
+      const st = computeAccountStatus(w);
+      return st.doneChecks < st.totalChecks;
+    }).length;
+
+    masterPaneTeam.innerHTML = `
+      <div class="team-scope-head">
+        <div>
+          <strong>${
+            role === "admin"
+              ? "Контроль всех работников (Администратор)"
+              : role === "ot"
+                ? "Контроль ОТиПБ (все специальности)"
+                : `Мои работники: ${esc(splitProfTitleRank(profObj.title).name)}`
+          }</strong>
+          <div class="muted" style="font-size:0.8rem;">
+            ${isMaster ? `Специальность мастера: ${esc(profObj.title)} (${esc(profObj.department)})` : "Сводка по экзаменам (цикл 30 дн.) и сегодняшним чек-листам"}
+          </div>
+        </div>
+        <div class="team-head-btns">
+          <button type="button" id="teamSyncCloudBtn" class="btn btn-secondary btn-sm">Обновить</button>
+          <button type="button" id="teamExportCsvBtn" class="btn btn-secondary btn-sm">CSV</button>
+        </div>
+      </div>
+
+      <div class="team-kpi-row">
+        <div class="team-kpi-card"><strong>${scopedWorkers.length}</strong><span>Всего работников</span></div>
+        <div class="team-kpi-card is-ok"><strong>${readyCount}</strong><span>Допущены сегодня</span></div>
+        <div class="team-kpi-card is-warn"><strong>${expiredCount}</strong><span>Экзамен просрочен</span></div>
+        <div class="team-kpi-card"><strong>${noCheckCount}</strong><span>Без чек-листа</span></div>
+      </div>
+
+      <div class="team-filters-bar">
+        <input type="search" id="teamSearchInput" value="${esc(teamSearchQuery)}" placeholder="Поиск по ФИО или табельному №...">
+        ${
+          !isMaster
+            ? `<select id="teamSpecSelect" aria-label="Фильтр по специальности">
+                <option value="all"${teamFilterSpec === "all" ? " selected" : ""}>Все специальности</option>
+                ${data.professions
+                  .map(
+                    (p) =>
+                      `<option value="${p.id}"${teamFilterSpec === p.id ? " selected" : ""}>${esc(splitProfTitleRank(p.title).name)}</option>`
+                  )
+                  .join("")}
+              </select>`
+            : ""
+        }
+        <select id="teamStatusSelect" aria-label="Фильтр по статусу">
+          <option value="all"${teamFilterStatus === "all" ? " selected" : ""}>Все статусы</option>
+          <option value="not_ready"${teamFilterStatus === "not_ready" ? " selected" : ""}>Только не допущенные</option>
+          <option value="expired"${teamFilterStatus === "expired" ? " selected" : ""}>Экзамен не сдан / просрочен</option>
+          <option value="ready"${teamFilterStatus === "ready" ? " selected" : ""}>Допущенные сегодня</option>
+        </select>
+      </div>
+
+      <div class="muted" style="font-size:0.8rem; margin-bottom:8px;">
+        Показано: <strong id="teamFilteredCount">${scopedWorkers.length}</strong> • Чек-лист сбрасывается ежедневно (${getTodayISO()})
+      </div>
+      <div id="teamWorkersRows" class="team-workers-list"></div>
+    `;
+
+    renderTeamWorkersRows(scopedWorkers);
+
+    const searchEl = document.getElementById("teamSearchInput");
+    const specEl = document.getElementById("teamSpecSelect");
+    const statusEl = document.getElementById("teamStatusSelect");
+    const syncBtn = document.getElementById("teamSyncCloudBtn");
+    const csvBtn = document.getElementById("teamExportCsvBtn");
+
+    if (searchEl) {
+      searchEl.addEventListener("input", () => {
+        teamSearchQuery = searchEl.value;
+        renderTeamWorkersRows(scopedWorkers);
+      });
+    }
+    if (specEl) {
+      specEl.addEventListener("change", () => {
+        teamFilterSpec = specEl.value;
+        renderTeamWorkersRows(scopedWorkers);
+      });
+    }
+    if (statusEl) {
+      statusEl.addEventListener("change", () => {
+        teamFilterStatus = statusEl.value;
+        renderTeamWorkersRows(scopedWorkers);
+      });
+    }
+    if (syncBtn) {
+      syncBtn.addEventListener("click", async () => {
+        syncBtn.disabled = true;
+        syncBtn.textContent = "Синхр...";
+        await syncAccountsFromCloud();
+        refreshAllAfterAccountChange();
+        renderMasterTeamPane();
+      });
+    }
+    if (csvBtn) {
+      csvBtn.addEventListener("click", () => {
+        const rows = [
+          ["ФИО", "Табельный №", "Специальность", "Тренажёр СИЗ", "Экзамен", "Дата экзамена", "Следующая пересдача", "Чек-лист сегодня", "Допуск"],
+          ...scopedWorkers.map((w) => {
+            const st = computeAccountStatus(w);
+            const ex = st.examInfo;
+            const ready = st.testPassed && st.doneChecks === st.totalChecks;
+            return [
+              w.fullName,
+              w.tabNum || "",
+              st.prof.title,
+              st.trainerPassed ? "Пройден" : "Не пройден",
+              ex.passed ? "Сдан" : ex.expired ? "Просрочен" : "Не сдан",
+              ex.passedAt ? formatShortDateRU(ex.passedAt) : "",
+              ex.nextAt ? formatShortDateRU(ex.nextAt) : "",
+              `${st.doneChecks}/${st.totalChecks}`,
+              ready ? "Допущен" : "Не допущен"
+            ];
+          })
+        ];
+        const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(";")).join("\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+        a.download = `workers_status_${getTodayISO()}.csv`;
+        a.click();
+      });
+    }
+  }
 
   function switchMasterTab(tab) {
     const isGuide = tab === "guide";
+    const isJournal = tab === "journal";
+    const isTeam = tab === "team";
     if (masterTabGuideBtn) {
       masterTabGuideBtn.classList.toggle("active", isGuide);
       masterTabGuideBtn.setAttribute("aria-selected", String(isGuide));
     }
     if (masterTabJournalBtn) {
-      masterTabJournalBtn.classList.toggle("active", !isGuide);
-      masterTabJournalBtn.setAttribute("aria-selected", String(!isGuide));
+      masterTabJournalBtn.classList.toggle("active", isJournal);
+      masterTabJournalBtn.setAttribute("aria-selected", String(isJournal));
+    }
+    if (masterTabTeamBtn) {
+      masterTabTeamBtn.classList.toggle("active", isTeam);
+      masterTabTeamBtn.setAttribute("aria-selected", String(isTeam));
     }
     if (masterPaneGuide) masterPaneGuide.hidden = !isGuide;
-    if (masterPaneJournal) masterPaneJournal.hidden = isGuide;
-    if (!isGuide) renderAllJournal();
+    if (masterPaneJournal) masterPaneJournal.hidden = !isJournal;
+    if (masterPaneTeam) masterPaneTeam.hidden = !isTeam;
+    if (isJournal) renderAllJournal();
+    if (isTeam) renderMasterTeamPane();
+  }
+
+  function openMasterModal(preferredTab = null) {
+    if (currentProfession && fiveMinProfSelect) fiveMinProfSelect.value = currentProfession.id;
+    renderFiveMinBriefing();
+    renderAllJournal();
+    renderMasterTeamPane();
+
+    const adminActive = isAdminSession() && !getActiveAccount();
+    const acc = getActiveAccount();
+    const canAutoTeam = adminActive || (acc && (getAccountRole(acc) === "master" || getAccountRole(acc) === "ot"));
+    const targetTab = preferredTab || (canAutoTeam ? "team" : "guide");
+    switchMasterTab(targetTab);
+    masterDialog.showModal();
+
+    syncAccountsFromCloud().then((ok) => {
+      if (ok && masterDialog.open) {
+        renderMasterTeamPane();
+        updateHomeDashboard();
+      }
+    });
   }
 
   if (masterTabGuideBtn) masterTabGuideBtn.addEventListener("click", () => switchMasterTab("guide"));
   if (masterTabJournalBtn) masterTabJournalBtn.addEventListener("click", () => switchMasterTab("journal"));
+  if (masterTabTeamBtn) masterTabTeamBtn.addEventListener("click", () => switchMasterTab("team"));
 
-  openMasterBtn.addEventListener("click", () => {
-    if (currentProfession && fiveMinProfSelect) fiveMinProfSelect.value = currentProfession.id;
-    renderFiveMinBriefing();
-    renderAllJournal();
-    switchMasterTab("guide");
-    masterDialog.showModal();
-  });
+  openMasterBtn.addEventListener("click", () => openMasterModal(null));
   closeMasterBtn.addEventListener("click", () => masterDialog.close());
   masterDialog.addEventListener("click", (e) => {
     if (e.target === masterDialog) masterDialog.close();
@@ -2864,16 +3416,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   })();
 
-  // Обратная связь + Панель разработчика (ot1ze)
+  // Обратная связь (оценка проекта и отправка отзыва)
   (function initFeedback() {
-    const GOOGLE_SCRIPT_URL = "";
-    const AUTH_USER = "ot1ze";
-
     const dialog = document.getElementById("feedbackDialog");
     const openBtns = [document.getElementById("openFeedbackBtn"), document.getElementById("footerFeedbackBtn")];
     const closeBtn = document.getElementById("closeFeedbackBtn");
-    const userPane = document.getElementById("feedbackUserPane");
-    const adminPane = document.getElementById("feedbackAdminPane");
 
     const starBtns = document.querySelectorAll(".star-btn");
     const formWrap = document.getElementById("feedbackFormWrap");
@@ -2882,19 +3429,120 @@ document.addEventListener("DOMContentLoaded", () => {
     const sendBtn = document.getElementById("sendFeedbackBtn");
     const statusBox = document.getElementById("feedbackStatus");
 
-    const toggleDevBtn = document.getElementById("toggleDevLoginBtn");
-    const devLoginBox = document.getElementById("devLoginBox");
-    const devLoginInput = document.getElementById("devLoginInput");
-    const devPassInput = document.getElementById("devPassInput");
-    const devLoginBtn = document.getElementById("devLoginBtn");
-    const devLoginError = document.getElementById("devLoginError");
-    const accAdminEntryBtn = document.getElementById("accAdminEntryBtn");
-    const accountDialogEl = document.getElementById("accountDialog");
+    let selectedRating = 0;
 
+    openBtns.forEach((b) => {
+      if (b) {
+        b.addEventListener("click", () => {
+          statusBox.hidden = true;
+          dialog.showModal();
+        });
+      }
+    });
+    closeBtn.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    starBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedRating = Number(btn.dataset.val);
+        starBtns.forEach((s) => s.classList.toggle("selected", Number(s.dataset.val) === selectedRating));
+        formWrap.hidden = false;
+        statusBox.hidden = true;
+      });
+    });
+
+    sendBtn.addEventListener("click", async () => {
+      if (!selectedRating) return;
+      const comment = commentInput.value.trim() || "Без комментария";
+      const author = authorInput.value.trim() || "Анонимный участник";
+      const entry = { rating: selectedRating, comment, author, date: new Date().toLocaleString("ru-RU") };
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Сохранение...";
+
+      try {
+        const list = JSON.parse(localStorage.getItem(FEEDBACK_KEY) || "[]");
+        list.unshift(entry);
+        localStorage.setItem(FEEDBACK_KEY, JSON.stringify(list));
+      } catch {}
+
+      try {
+        await sbFetch("safety_reviews", {
+          method: "POST",
+          body: JSON.stringify(entry)
+        });
+      } catch {}
+
+      statusBox.textContent = `Спасибо! Ваша оценка (${selectedRating} ★) сохранена.`;
+      statusBox.hidden = false;
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Отправить отзыв";
+      commentInput.value = "";
+    });
+  })();
+
+  // Личный кабинет (Работник / Мастер / ОТиПБ / Администратор ot1ze)
+  (function initAccountSystem() {
+    const AUTH_USER = "ot1ze";
+    const dialog = document.getElementById("accountDialog");
+    const dialogTitle = document.getElementById("accountDialogTitle");
+    const closeBtn = document.getElementById("closeAccountBtn");
+    const authPane = document.getElementById("accountAuthPane");
+    const profilePane = document.getElementById("accountProfilePane");
+    const adminPane = document.getElementById("accAdminPane");
+
+    const tabCreateBtn = document.getElementById("accTabCreateBtn");
+    const tabLoginBtn = document.getElementById("accTabLoginBtn");
+    const createForm = document.getElementById("accCreateForm");
+    const loginForm = document.getElementById("accLoginForm");
+
+    const regRole = document.getElementById("accRegRole");
+    const regRoleHint = document.getElementById("accRegRoleHint");
+    const regName = document.getElementById("accRegName");
+    const regTabNum = document.getElementById("accRegTabNum");
+    const regProfWrap = document.getElementById("accRegProfWrap");
+    const regProf = document.getElementById("accRegProf");
+    const regPass = document.getElementById("accRegPass");
+    const regError = document.getElementById("accRegError");
+
+    const loginId = document.getElementById("accLoginId");
+    const loginPass = document.getElementById("accLoginPass");
+    const loginError = document.getElementById("accLoginError");
+
+    const pendingBanner = document.getElementById("accPendingBanner");
+    const profFullName = document.getElementById("accProfFullName");
+    const profRoleBadge = document.getElementById("accProfRoleBadge");
+    const profTabMeta = document.getElementById("accProfTabMeta");
+    const profStatusBadge = document.getElementById("accProfStatusBadge");
+    const profSpecName = document.getElementById("accProfSpecName");
+    const profSummaryStats = document.getElementById("accProfSummaryStats");
+    const accProgressFill = document.getElementById("accProgressFill");
+    const accPhotoImg = document.getElementById("accPhotoImg");
+    const accPhotoInput = document.getElementById("accPhotoInput");
+    const accPhotoUploadBtn = document.getElementById("accPhotoUploadBtn");
+    const accPhotoResetBtn = document.getElementById("accPhotoResetBtn");
+    const changeProfWrap = document.getElementById("accChangeProfWrap");
+    const changeProfSelect = document.getElementById("accChangeProfSelect");
+    const saveProfBtn = document.getElementById("accSaveProfBtn");
+    const saveProfMsg = document.getElementById("accSaveProfMsg");
+    const teamMonitorBtn = document.getElementById("accTeamMonitorBtn");
+    const goMyProfBtn = document.getElementById("accGoMyProfBtn");
+    const logoutBtn = document.getElementById("accLogoutBtn");
+    const deleteBtn = document.getElementById("accDeleteBtn");
+
+    // Элементы панели администратора внутри #accountDialog
+    const adminOpenTeamBtn = document.getElementById("adminOpenTeamBtn");
+    const devLogoutBtn = document.getElementById("devLogoutBtn");
     const adminTabAccountsBtn = document.getElementById("adminTabAccountsBtn");
     const adminTabReviewsBtn = document.getElementById("adminTabReviewsBtn");
     const adminAccountsSection = document.getElementById("adminAccountsSection");
     const adminReviewsSection = document.getElementById("adminReviewsSection");
+
+    const adminPendingSection = document.getElementById("adminPendingSection");
+    const adminPendingCount = document.getElementById("adminPendingCount");
+    const adminPendingList = document.getElementById("adminPendingList");
 
     const adminGlobalDocsBypass = document.getElementById("adminGlobalDocsBypass");
     const adminAccountsCount = document.getElementById("adminAccountsCount");
@@ -2903,9 +3551,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const adminAccFormTitle = document.getElementById("adminAccFormTitle");
     const adminAccName = document.getElementById("adminAccName");
     const adminAccTab = document.getElementById("adminAccTab");
+    const adminAccRole = document.getElementById("adminAccRole");
+    const adminAccProfWrap = document.getElementById("adminAccProfWrap");
     const adminAccProf = document.getElementById("adminAccProf");
     const adminAccPassLabel = document.getElementById("adminAccPassLabel");
     const adminAccPass = document.getElementById("adminAccPass");
+    const adminAccApproved = document.getElementById("adminAccApproved");
     const adminAccDocsAccess = document.getElementById("adminAccDocsAccess");
     const adminAccFormError = document.getElementById("adminAccFormError");
     const adminAccCancelBtn = document.getElementById("adminAccCancelBtn");
@@ -2913,17 +3564,116 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const refreshReviewsBtn = document.getElementById("refreshReviewsBtn");
     const exportReviewsCsvBtn = document.getElementById("exportReviewsCsvBtn");
-    const devLogoutBtn = document.getElementById("devLogoutBtn");
     const adminKpiCards = document.getElementById("adminKpiCards");
     const adminReviewsList = document.getElementById("adminReviewsList");
 
-    let selectedRating = 0;
     let cachedReviews = [];
     let editingAccountId = null;
 
-    adminAccProf.innerHTML = data.professions
-      .map((p) => `<option value="${p.id}">${p.title} (${p.department})</option>`)
-      .join("");
+    const PHOTO_STORAGE_KEY = "severstal_ot_photos_v1";
+    function loadPhotoMap() {
+      try {
+        return JSON.parse(localStorage.getItem(PHOTO_STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+    function savePhotoForAccount(acc, dataUrl) {
+      const map = loadPhotoMap();
+      const key = acc.tabNum || acc.id;
+      if (dataUrl) map[key] = dataUrl;
+      else delete map[key];
+      try {
+        localStorage.setItem(PHOTO_STORAGE_KEY, JSON.stringify(map));
+      } catch {}
+    }
+    function getPhotoForAccount(acc) {
+      const map = loadPhotoMap();
+      return map[acc.tabNum || acc.id] || "";
+    }
+
+    if (accPhotoUploadBtn && accPhotoInput) {
+      accPhotoUploadBtn.addEventListener("click", () => accPhotoInput.click());
+      accPhotoInput.addEventListener("change", () => {
+        const file = accPhotoInput.files && accPhotoInput.files[0];
+        const acc = getActiveAccount();
+        if (!file || !acc) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 240;
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            const compressed = canvas.toDataURL("image/jpeg", 0.82);
+            savePhotoForAccount(acc, compressed);
+            renderProfileView(acc);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+        accPhotoInput.value = "";
+      });
+    }
+    if (accPhotoResetBtn) {
+      accPhotoResetBtn.addEventListener("click", () => {
+        const acc = getActiveAccount();
+        if (!acc) return;
+        savePhotoForAccount(acc, "");
+        renderProfileView(acc);
+      });
+    }
+
+    function fillProfessionSelects() {
+      const optionsHtml = data.professions
+        .map((p) => `<option value="${p.id}">${p.title} (${p.department})</option>`)
+        .join("");
+      regProf.innerHTML = optionsHtml;
+      changeProfSelect.innerHTML = optionsHtml;
+      if (adminAccProf) adminAccProf.innerHTML = optionsHtml;
+    }
+    fillProfessionSelects();
+
+    function syncRegRoleFields() {
+      const role = regRole ? regRole.value : "worker";
+      const isOt = role === "ot";
+      if (regProfWrap) regProfWrap.hidden = isOt;
+      if (regProf) regProf.required = !isOt;
+      if (regRoleHint) regRoleHint.hidden = role === "worker";
+    }
+    if (regRole) {
+      regRole.addEventListener("change", syncRegRoleFields);
+      syncRegRoleFields();
+    }
+
+    function syncAdminAccRoleFields() {
+      if (!adminAccRole) return;
+      const role = adminAccRole.value;
+      const isOt = role === "ot";
+      if (adminAccProfWrap) adminAccProfWrap.hidden = isOt;
+      if (adminAccProf) adminAccProf.required = !isOt;
+    }
+    if (adminAccRole) {
+      adminAccRole.addEventListener("change", syncAdminAccRoleFields);
+    }
+
+    function switchAuthTab(mode) {
+      const isCreate = mode === "create";
+      tabCreateBtn.classList.toggle("active", isCreate);
+      tabCreateBtn.setAttribute("aria-selected", String(isCreate));
+      tabLoginBtn.classList.toggle("active", !isCreate);
+      tabLoginBtn.setAttribute("aria-selected", String(!isCreate));
+      createForm.hidden = !isCreate;
+      loginForm.hidden = isCreate;
+      regError.hidden = true;
+      loginError.hidden = true;
+    }
 
     function switchAdminTab(tab) {
       const isAcc = tab === "accounts";
@@ -2951,22 +3701,28 @@ document.addEventListener("DOMContentLoaded", () => {
       adminAccForm.hidden = false;
       adminAccFormError.hidden = true;
       if (acc) {
-        adminAccFormTitle.textContent = "Изменить аккаунт работника";
+        const role = getAccountRole(acc);
+        adminAccFormTitle.textContent = "Изменить аккаунт";
         adminAccName.value = acc.fullName || "";
         adminAccTab.value = acc.tabNum || "";
+        if (adminAccRole) adminAccRole.value = role;
         adminAccProf.value = acc.profId || data.professions[0].id;
         adminAccPassLabel.textContent = "Новый пароль (оставьте пустым, чтобы не менять)";
         adminAccPass.value = "";
+        if (adminAccApproved) adminAccApproved.checked = isAccountApproved(acc);
         adminAccDocsAccess.checked = Boolean(acc.canAccessDocs);
       } else {
-        adminAccFormTitle.textContent = "Создать аккаунт работника";
+        adminAccFormTitle.textContent = "Создать аккаунт";
         adminAccName.value = "";
         adminAccTab.value = "";
+        if (adminAccRole) adminAccRole.value = "worker";
         adminAccProf.value = data.professions[0].id;
         adminAccPassLabel.textContent = "Пароль / PIN (от 4 симв.) *";
         adminAccPass.value = "";
+        if (adminAccApproved) adminAccApproved.checked = true;
         adminAccDocsAccess.checked = false;
       }
+      syncAdminAccRoleFields();
       adminAccName.focus();
     }
 
@@ -2980,6 +3736,55 @@ document.addEventListener("DOMContentLoaded", () => {
         adminGlobalDocsBypass.checked = false;
       }
 
+      // 1. Блок заявок (Мастер / ОТиПБ, ожидающие одобрения)
+      const pending = list.filter((a) => getAccountRole(a) !== "worker" && !isAccountApproved(a));
+      if (adminPendingSection && adminPendingList && adminPendingCount) {
+        adminPendingCount.textContent = String(pending.length);
+        adminPendingSection.hidden = pending.length === 0;
+        adminPendingList.innerHTML = "";
+        pending.forEach((acc) => {
+          const role = getAccountRole(acc);
+          const profObj = data.professions.find((p) => p.id === acc.profId) || data.professions[0];
+          const card = document.createElement("div");
+          card.className = "admin-acc-card admin-pending-card";
+          card.innerHTML = `
+            <div class="admin-acc-head">
+              <div>
+                <strong>${esc(acc.fullName)}</strong>
+                ${acc.tabNum ? `<span class="muted mono" style="font-size:0.78rem;"> • Таб. №${esc(acc.tabNum)}</span>` : ""}
+                <div class="muted" style="font-size:0.8rem; margin-top:2px;">
+                  Запрашиваемая роль: <strong>${ROLE_LABELS[role]}</strong>${role === "master" ? ` (${esc(profObj.title)})` : " (все специальности)"}
+                </div>
+              </div>
+              <span class="admin-badge is-pending">Ожидает одобрения</span>
+            </div>
+            <div class="admin-acc-actions">
+              <button type="button" class="btn btn-primary-sm adm-approve-btn">Одобрить права</button>
+              <button type="button" class="btn btn-secondary btn-sm adm-reject-btn" style="color:var(--accent);">Отклонить и удалить</button>
+            </div>
+          `;
+          card.querySelector(".adm-approve-btn").addEventListener("click", async () => {
+            const accounts = loadAccounts();
+            const target = accounts.find((x) => x.id === acc.id);
+            if (!target) return;
+            target.approved = true;
+            saveAccounts(accounts);
+            await cloudUpsertAccount(target, getAccountProgress(target.id));
+            renderAdminAccounts();
+            refreshAllAfterAccountChange();
+          });
+          card.querySelector(".adm-reject-btn").addEventListener("click", () => {
+            if (!confirm(`Отклонить заявку и удалить аккаунт «${acc.fullName}»?`)) return;
+            const remaining = loadAccounts().filter((x) => x.id !== acc.id);
+            saveAccounts(remaining);
+            cloudDeleteAccount(acc.id);
+            renderAdminAccounts();
+            refreshAllAfterAccountChange();
+          });
+          adminPendingList.appendChild(card);
+        });
+      }
+
       if (!list.length) {
         adminAccountsList.innerHTML =
           '<p class="muted" style="font-size:0.86rem;">Созданных аккаунтов пока нет. Нажмите «+ Создать аккаунт».</p>';
@@ -2989,34 +3794,68 @@ document.addEventListener("DOMContentLoaded", () => {
       adminAccountsList.innerHTML = "";
       list.forEach((acc) => {
         const status = computeAccountStatus(acc);
+        const role = getAccountRole(acc);
+        const approved = isAccountApproved(acc);
         const isActive = Boolean(activeAcc && activeAcc.id === acc.id);
         const card = document.createElement("div");
         card.className = `admin-acc-card${isActive ? " active-session" : ""}`;
+        const specLine = role === "ot" ? "Контроль всех специальностей (ОТиПБ)" : `${status.prof.title} (${status.prof.department})`;
+        const progressLine =
+          role === "worker"
+            ? ` • Готовность: <strong>${status.pct}%</strong> (экз: ${status.testPassed ? "сдан" : status.examInfo.expired ? "просрочен" : "нет"}, чек: ${status.doneChecks}/${status.totalChecks})`
+            : "";
+
         card.innerHTML = `
           <div class="admin-acc-head">
             <div>
               <strong>${esc(acc.fullName)}</strong>
               ${acc.tabNum ? `<span class="muted mono" style="font-size:0.78rem;"> • Таб. №${esc(acc.tabNum)}</span>` : ""}
               <div class="muted" style="font-size:0.8rem; margin-top:2px;">
-                ${status.prof.title} (${status.prof.department}) • Статус: <strong>${status.pct}%</strong> (тест: ${status.testPassed ? "сдан" : "нет"}, чек: ${status.doneChecks}/${status.totalChecks})
+                ${esc(specLine)}${progressLine}
               </div>
             </div>
             <div class="admin-acc-badges">
-              ${isActive ? '<span class="admin-badge" style="background:#dbeafe; color:#002f6c;">Активен сейчас</span>' : ""}
+              <span class="admin-badge role-${role}">${ROLE_LABELS[role]}</span>
+              ${
+                role !== "worker"
+                  ? `<span class="admin-badge ${approved ? "pdf-ok" : "is-pending"}">${approved ? "Одобрен" : "Ожидает"}</span>`
+                  : ""
+              }
               <span class="admin-badge ${acc.canAccessDocs ? "pdf-ok" : "pdf-lock"}">
-                ${acc.canAccessDocs ? "PDF: без пароля" : "PDF: по паролю"}
+                ${acc.canAccessDocs ? "PDF: открыт" : "PDF: пароль"}
               </span>
             </div>
           </div>
           <div class="admin-acc-actions">
+            ${
+              role !== "worker"
+                ? `<button type="button" class="btn btn-secondary btn-sm adm-toggle-approve">${
+                    approved ? "Заморозить права" : "Одобрить роль ✓"
+                  }</button>`
+                : ""
+            }
             <button type="button" class="btn btn-secondary btn-sm adm-toggle-pdf">${
-              acc.canAccessDocs ? "Закрыть PDF без пароля" : "Выдать право на PDF"
+              acc.canAccessDocs ? "Закрыть PDF" : "Открыть PDF"
             }</button>
             <button type="button" class="btn btn-secondary btn-sm adm-edit">Изменить</button>
             <button type="button" class="btn btn-secondary btn-sm adm-switch">Войти</button>
             <button type="button" class="btn btn-secondary btn-sm adm-del" style="color:var(--accent);">Удалить</button>
           </div>
         `;
+
+        const approveBtn = card.querySelector(".adm-toggle-approve");
+        if (approveBtn) {
+          approveBtn.addEventListener("click", async () => {
+            const accounts = loadAccounts();
+            const target = accounts.find((x) => x.id === acc.id);
+            if (!target) return;
+            target.approved = !isAccountApproved(target);
+            saveAccounts(accounts);
+            await cloudUpsertAccount(target, getAccountProgress(target.id));
+            renderAdminAccounts();
+            refreshAllAfterAccountChange();
+          });
+        }
 
         card.querySelector(".adm-toggle-pdf").addEventListener("click", () => {
           const accounts = loadAccounts();
@@ -3029,14 +3868,13 @@ document.addEventListener("DOMContentLoaded", () => {
           refreshAllAfterAccountChange();
         });
 
-        card.querySelector(".adm-edit").addEventListener("click", () => {
-          openAdminAccForm(acc);
-        });
+        card.querySelector(".adm-edit").addEventListener("click", () => openAdminAccForm(acc));
 
         card.querySelector(".adm-switch").addEventListener("click", () => {
+          setAdminSession(false);
           setActiveAccountId(acc.id);
-          renderAdminAccounts();
           refreshAllAfterAccountChange();
+          openAccountModal("profile");
         });
 
         card.querySelector(".adm-del").addEventListener("click", () => {
@@ -3049,9 +3887,7 @@ document.addEventListener("DOMContentLoaded", () => {
             delete map[acc.id];
             localStorage.setItem(ACC_PROGRESS_KEY, JSON.stringify(map));
           } catch {}
-          if (activeAcc && activeAcc.id === acc.id) {
-            setActiveAccountId(null);
-          }
+          if (activeAcc && activeAcc.id === acc.id) setActiveAccountId(null);
           if (editingAccountId === acc.id) {
             adminAccForm.hidden = true;
             editingAccountId = null;
@@ -3061,119 +3897,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         adminAccountsList.appendChild(card);
-      });
-    }
-
-    adminTabAccountsBtn.addEventListener("click", () => switchAdminTab("accounts"));
-    adminTabReviewsBtn.addEventListener("click", () => switchAdminTab("reviews"));
-
-    adminGlobalDocsBypass.addEventListener("change", () => {
-      try {
-        if (adminGlobalDocsBypass.checked) localStorage.setItem(DOCS_BYPASS_KEY, "1");
-        else localStorage.removeItem(DOCS_BYPASS_KEY);
-      } catch {}
-      if (currentProfession) renderDocsState();
-    });
-
-    adminOpenCreateAccBtn.addEventListener("click", () => openAdminAccForm(null));
-    adminAccCancelBtn.addEventListener("click", () => {
-      adminAccForm.hidden = true;
-      editingAccountId = null;
-    });
-
-    adminAccForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const fullName = adminAccName.value.trim();
-      const tabNum = adminAccTab.value.trim();
-      const profId = adminAccProf.value;
-      const pass = adminAccPass.value;
-      const canAccessDocs = adminAccDocsAccess.checked;
-
-      if (fullName.length < 2) {
-        adminAccFormError.textContent = "Введите ФИО работника.";
-        adminAccFormError.hidden = false;
-        return;
-      }
-      if (!tabNum) {
-        adminAccFormError.textContent = "Укажите табельный номер - он должен быть уникальным для каждого работника.";
-        adminAccFormError.hidden = false;
-        return;
-      }
-      if (!editingAccountId && pass.length < 4) {
-        adminAccFormError.textContent = "Для нового аккаунта задайте пароль от 4 символов.";
-        adminAccFormError.hidden = false;
-        return;
-      }
-      if (editingAccountId && pass && pass.length < 4) {
-        adminAccFormError.textContent = "Новый пароль должен быть не короче 4 символов.";
-        adminAccFormError.hidden = false;
-        return;
-      }
-
-      const synced = await syncAccountsFromCloud();
-      if (!synced) {
-        adminAccFormError.textContent = "Не удалось проверить базу данных. Проверьте интернет и попробуйте снова.";
-        adminAccFormError.hidden = false;
-        return;
-      }
-
-      const accounts = loadAccounts();
-      const tabTaken = accounts.find(
-        (x) => x.id !== editingAccountId && x.tabNum && x.tabNum.trim().toLowerCase() === tabNum.toLowerCase()
-      );
-      if (tabTaken) {
-        adminAccFormError.textContent = `Аккаунт с табельным № «${tabNum}» уже существует (${tabTaken.fullName}). Измените табельный номер.`;
-        adminAccFormError.hidden = false;
-        return;
-      }
-
-      let savedAcc = null;
-      let cloudRes = { ok: true };
-      if (editingAccountId) {
-        const target = accounts.find((x) => x.id === editingAccountId);
-        if (target) {
-          target.fullName = fullName;
-          target.tabNum = tabNum;
-          target.profId = profId;
-          target.canAccessDocs = canAccessDocs;
-          if (pass) target.passHash = await hashWorkerPass(pass);
-          savedAcc = target;
-          cloudRes = await cloudUpsertAccount(savedAcc, getAccountProgress(savedAcc.id));
-        }
-      } else {
-        savedAcc = {
-          id: "acc_" + Date.now() + "_" + Math.floor(100 + Math.random() * 900),
-          fullName,
-          tabNum,
-          profId,
-          canAccessDocs,
-          passHash: await hashWorkerPass(pass),
-          createdAt: new Date().toISOString()
-        };
-        cloudRes = await cloudInsertAccount(savedAcc, { checks: {}, passedQuizzes: {} });
-        if (cloudRes.ok) accounts.push(savedAcc);
-      }
-
-      if (!cloudRes.ok) {
-        adminAccFormError.textContent = `Ошибка базы данных: ${cloudRes.error}`;
-        adminAccFormError.hidden = false;
-        return;
-      }
-      saveAccounts(accounts);
-      adminAccForm.hidden = true;
-      editingAccountId = null;
-      renderAdminAccounts();
-      refreshAllAfterAccountChange();
-    });
-
-    if (accAdminEntryBtn) {
-      accAdminEntryBtn.addEventListener("click", () => {
-        if (accountDialogEl && accountDialogEl.open) accountDialogEl.close();
-        statusBox.hidden = true;
-        devLoginError.hidden = true;
-        devLoginBox.hidden = false;
-        dialog.showModal();
-        devLoginInput.focus();
       });
     }
 
@@ -3248,223 +3971,178 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
     }
 
-    openBtns.forEach((b) => {
-      if (b) {
-        b.addEventListener("click", () => {
-          statusBox.hidden = true;
-          devLoginError.hidden = true;
-          dialog.showModal();
-        });
-      }
-    });
-    closeBtn.addEventListener("click", () => dialog.close());
-    dialog.addEventListener("click", (e) => {
-      if (e.target === dialog) dialog.close();
-    });
+    if (adminTabAccountsBtn) adminTabAccountsBtn.addEventListener("click", () => switchAdminTab("accounts"));
+    if (adminTabReviewsBtn) adminTabReviewsBtn.addEventListener("click", () => switchAdminTab("reviews"));
 
-    starBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectedRating = Number(btn.dataset.val);
-        starBtns.forEach((s) => s.classList.toggle("selected", Number(s.dataset.val) === selectedRating));
-        formWrap.hidden = false;
-        statusBox.hidden = true;
+    if (adminGlobalDocsBypass) {
+      adminGlobalDocsBypass.addEventListener("change", () => {
+        try {
+          if (adminGlobalDocsBypass.checked) localStorage.setItem(DOCS_BYPASS_KEY, "1");
+          else localStorage.removeItem(DOCS_BYPASS_KEY);
+        } catch {}
+        if (currentProfession) renderDocsState();
       });
-    });
-
-    sendBtn.addEventListener("click", async () => {
-      if (!selectedRating) return;
-      const comment = commentInput.value.trim() || "Без комментария";
-      const author = authorInput.value.trim() || "Анонимный участник";
-      const entry = { rating: selectedRating, comment, author, date: new Date().toLocaleString("ru-RU") };
-
-      sendBtn.disabled = true;
-      sendBtn.textContent = "Сохранение...";
-
-      try {
-        const list = getLocalReviews();
-        list.unshift(entry);
-        localStorage.setItem(FEEDBACK_KEY, JSON.stringify(list));
-      } catch {}
-
-      try {
-        await sbFetch("safety_reviews", {
-          method: "POST",
-          body: JSON.stringify(entry)
-        });
-      } catch {}
-
-      statusBox.textContent = `Спасибо! Ваша оценка (${selectedRating} ★) сохранена.`;
-      statusBox.hidden = false;
-      sendBtn.disabled = false;
-      sendBtn.textContent = "Отправить отзыв";
-      commentInput.value = "";
-    });
-
-    toggleDevBtn.addEventListener("click", () => {
-      devLoginBox.hidden = !devLoginBox.hidden;
-    });
-
-    devLoginBtn.addEventListener("click", async () => {
-      const login = devLoginInput.value.trim();
-      const passHash = await sha256(devPassInput.value);
-      if (login === AUTH_USER && passHash === ADMIN_PASS_HASH) {
-        devLoginError.hidden = true;
-        userPane.hidden = true;
-        adminPane.hidden = false;
-        switchAdminTab("accounts");
-        loadAllReviews();
-      } else {
-        devLoginError.hidden = false;
-      }
-    });
-
-    devLogoutBtn.addEventListener("click", () => {
-      adminPane.hidden = true;
-      userPane.hidden = false;
-      devPassInput.value = "";
-    });
-
-    refreshReviewsBtn.addEventListener("click", loadAllReviews);
-
-    exportReviewsCsvBtn.addEventListener("click", () => {
-      if (!cachedReviews.length) return;
-      const rows = [["Дата", "Оценка", "Автор", "Комментарий"], ...cachedReviews.map((r) => [r.date, r.rating, r.author, r.comment])];
-      const csv = "\uFEFF" + rows.map((row) => row.map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(";")).join("\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = "reviews_severstal.csv";
-      a.click();
-    });
-  })();
-
-  // Личный кабинет работника (регистрация со специальностью, вход, смена профессии)
-  (function initAccountSystem() {
-    const dialog = document.getElementById("accountDialog");
-    const dialogTitle = document.getElementById("accountDialogTitle");
-    const closeBtn = document.getElementById("closeAccountBtn");
-    const authPane = document.getElementById("accountAuthPane");
-    const profilePane = document.getElementById("accountProfilePane");
-
-    const tabCreateBtn = document.getElementById("accTabCreateBtn");
-    const tabLoginBtn = document.getElementById("accTabLoginBtn");
-    const createForm = document.getElementById("accCreateForm");
-    const loginForm = document.getElementById("accLoginForm");
-
-    const regName = document.getElementById("accRegName");
-    const regTabNum = document.getElementById("accRegTabNum");
-    const regProf = document.getElementById("accRegProf");
-    const regPass = document.getElementById("accRegPass");
-    const regError = document.getElementById("accRegError");
-
-    const loginId = document.getElementById("accLoginId");
-    const loginPass = document.getElementById("accLoginPass");
-    const loginError = document.getElementById("accLoginError");
-
-    const profFullName = document.getElementById("accProfFullName");
-    const profTabMeta = document.getElementById("accProfTabMeta");
-    const profStatusBadge = document.getElementById("accProfStatusBadge");
-    const profSpecName = document.getElementById("accProfSpecName");
-    const profSummaryStats = document.getElementById("accProfSummaryStats");
-    const accProgressFill = document.getElementById("accProgressFill");
-    const accPhotoImg = document.getElementById("accPhotoImg");
-    const accPhotoInput = document.getElementById("accPhotoInput");
-    const accPhotoUploadBtn = document.getElementById("accPhotoUploadBtn");
-    const accPhotoResetBtn = document.getElementById("accPhotoResetBtn");
-    const changeProfSelect = document.getElementById("accChangeProfSelect");
-    const saveProfBtn = document.getElementById("accSaveProfBtn");
-    const saveProfMsg = document.getElementById("accSaveProfMsg");
-    const goMyProfBtn = document.getElementById("accGoMyProfBtn");
-    const logoutBtn = document.getElementById("accLogoutBtn");
-    const deleteBtn = document.getElementById("accDeleteBtn");
-
-    const PHOTO_STORAGE_KEY = "severstal_ot_photos_v1";
-    function loadPhotoMap() {
-      try {
-        return JSON.parse(localStorage.getItem(PHOTO_STORAGE_KEY) || "{}");
-      } catch {
-        return {};
-      }
-    }
-    function savePhotoForAccount(acc, dataUrl) {
-      const map = loadPhotoMap();
-      const key = acc.tabNum || acc.id;
-      if (dataUrl) map[key] = dataUrl;
-      else delete map[key];
-      try {
-        localStorage.setItem(PHOTO_STORAGE_KEY, JSON.stringify(map));
-      } catch {}
-    }
-    function getPhotoForAccount(acc) {
-      const map = loadPhotoMap();
-      return map[acc.tabNum || acc.id] || "";
     }
 
-    if (accPhotoUploadBtn && accPhotoInput) {
-      accPhotoUploadBtn.addEventListener("click", () => accPhotoInput.click());
-      accPhotoInput.addEventListener("change", () => {
-        const file = accPhotoInput.files && accPhotoInput.files[0];
-        const acc = getActiveAccount();
-        if (!file || !acc) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const size = 240;
-            const canvas = document.createElement("canvas");
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext("2d");
-            const minSide = Math.min(img.width, img.height);
-            const sx = (img.width - minSide) / 2;
-            const sy = (img.height - minSide) / 2;
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-            const compressed = canvas.toDataURL("image/jpeg", 0.82);
-            savePhotoForAccount(acc, compressed);
-            renderProfileView(acc);
+    if (adminOpenCreateAccBtn) adminOpenCreateAccBtn.addEventListener("click", () => openAdminAccForm(null));
+    if (adminAccCancelBtn) {
+      adminAccCancelBtn.addEventListener("click", () => {
+        adminAccForm.hidden = true;
+        editingAccountId = null;
+      });
+    }
+
+    if (adminAccForm) {
+      adminAccForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fullName = adminAccName.value.trim();
+        const tabNum = adminAccTab.value.trim();
+        const role = adminAccRole ? adminAccRole.value : "worker";
+        const profId = role === "ot" ? data.professions[0].id : adminAccProf.value;
+        const pass = adminAccPass.value;
+        const approved = role === "worker" ? true : Boolean(adminAccApproved && adminAccApproved.checked);
+        const canAccessDocs = adminAccDocsAccess.checked;
+
+        if (fullName.length < 2) {
+          adminAccFormError.textContent = "Введите ФИО.";
+          adminAccFormError.hidden = false;
+          return;
+        }
+        if (!tabNum) {
+          adminAccFormError.textContent = "Укажите табельный номер - он должен быть уникальным.";
+          adminAccFormError.hidden = false;
+          return;
+        }
+        if (!editingAccountId && pass.length < 4) {
+          adminAccFormError.textContent = "Для нового аккаунта задайте пароль от 4 символов.";
+          adminAccFormError.hidden = false;
+          return;
+        }
+        if (editingAccountId && pass && pass.length < 4) {
+          adminAccFormError.textContent = "Новый пароль должен быть не короче 4 символов.";
+          adminAccFormError.hidden = false;
+          return;
+        }
+
+        const synced = await syncAccountsFromCloud();
+        if (!synced) {
+          adminAccFormError.textContent = "Не удалось проверить базу данных. Проверьте интернет и попробуйте снова.";
+          adminAccFormError.hidden = false;
+          return;
+        }
+
+        const accounts = loadAccounts();
+        const tabTaken = accounts.find(
+          (x) => x.id !== editingAccountId && x.tabNum && x.tabNum.trim().toLowerCase() === tabNum.toLowerCase()
+        );
+        if (tabTaken) {
+          adminAccFormError.textContent = `Аккаунт с табельным № «${tabNum}» уже существует (${tabTaken.fullName}). Измените табельный номер.`;
+          adminAccFormError.hidden = false;
+          return;
+        }
+
+        let savedAcc = null;
+        let cloudRes = { ok: true };
+        if (editingAccountId) {
+          const target = accounts.find((x) => x.id === editingAccountId);
+          if (target) {
+            target.fullName = fullName;
+            target.tabNum = tabNum;
+            target.role = role;
+            target.approved = approved;
+            target.profId = profId;
+            target.canAccessDocs = canAccessDocs;
+            if (pass) target.passHash = await hashWorkerPass(pass);
+            savedAcc = target;
+            cloudRes = await cloudUpsertAccount(savedAcc, getAccountProgress(savedAcc.id));
+          }
+        } else {
+          savedAcc = {
+            id: "acc_" + Date.now() + "_" + Math.floor(100 + Math.random() * 900),
+            fullName,
+            tabNum,
+            role,
+            approved,
+            profId,
+            canAccessDocs,
+            passHash: await hashWorkerPass(pass),
+            createdAt: new Date().toISOString()
           };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-        accPhotoInput.value = "";
-      });
-    }
-    if (accPhotoResetBtn) {
-      accPhotoResetBtn.addEventListener("click", () => {
-        const acc = getActiveAccount();
-        if (!acc) return;
-        savePhotoForAccount(acc, "");
-        renderProfileView(acc);
+          cloudRes = await cloudInsertAccount(savedAcc, { checks: {}, checkDate: getTodayISO(), passedQuizzes: {}, examDates: {} });
+          if (cloudRes.ok) accounts.push(savedAcc);
+        }
+
+        if (!cloudRes.ok) {
+          adminAccFormError.textContent = `Ошибка базы данных: ${cloudRes.error}`;
+          adminAccFormError.hidden = false;
+          return;
+        }
+        saveAccounts(accounts);
+        adminAccForm.hidden = true;
+        editingAccountId = null;
+        renderAdminAccounts();
+        refreshAllAfterAccountChange();
       });
     }
 
-    function fillProfessionSelects() {
-      const optionsHtml = data.professions
-        .map((p) => `<option value="${p.id}">${p.title} (${p.department})</option>`)
-        .join("");
-      regProf.innerHTML = optionsHtml;
-      changeProfSelect.innerHTML = optionsHtml;
+    if (refreshReviewsBtn) refreshReviewsBtn.addEventListener("click", loadAllReviews);
+    if (exportReviewsCsvBtn) {
+      exportReviewsCsvBtn.addEventListener("click", () => {
+        if (!cachedReviews.length) return;
+        const rows = [["Дата", "Оценка", "Автор", "Комментарий"], ...cachedReviews.map((r) => [r.date, r.rating, r.author, r.comment])];
+        const csv = "\uFEFF" + rows.map((row) => row.map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(";")).join("\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+        a.download = "reviews_severstal.csv";
+        a.click();
+      });
     }
-    fillProfessionSelects();
-
-    function switchAuthTab(mode) {
-      const isCreate = mode === "create";
-      tabCreateBtn.classList.toggle("active", isCreate);
-      tabCreateBtn.setAttribute("aria-selected", String(isCreate));
-      tabLoginBtn.classList.toggle("active", !isCreate);
-      tabLoginBtn.setAttribute("aria-selected", String(!isCreate));
-      createForm.hidden = !isCreate;
-      loginForm.hidden = isCreate;
-      regError.hidden = true;
-      loginError.hidden = true;
+    if (adminOpenTeamBtn) {
+      adminOpenTeamBtn.addEventListener("click", () => {
+        dialog.close();
+        openMasterModal("team");
+      });
+    }
+    if (devLogoutBtn) {
+      devLogoutBtn.addEventListener("click", () => {
+        setAdminSession(false);
+        refreshAllAfterAccountChange();
+        openAccountModal("login");
+      });
     }
 
     function renderProfileView(acc) {
+      const role = getAccountRole(acc);
+      const approved = isAccountApproved(acc);
       const status = computeAccountStatus(acc);
       const { name: cleanTitle, rank: profRank } = splitProfTitleRank(status.prof.title);
+
       profFullName.textContent = acc.fullName;
+      if (profRoleBadge) {
+        profRoleBadge.textContent = ROLE_LABELS[role];
+        profRoleBadge.className = `acc-role-badge role-${role}`;
+      }
       profTabMeta.textContent = acc.tabNum ? `Табельный № ${acc.tabNum}` : "Табельный № не указан";
-      profStatusBadge.textContent = `${status.pct}%`;
-      if (accProgressFill) accProgressFill.style.width = `${status.pct}%`;
+
+      if (pendingBanner) {
+        if (role !== "worker" && !approved) {
+          pendingBanner.hidden = false;
+          pendingBanner.innerHTML = `
+            <strong>Ожидает подтверждения администратора</strong>
+            <span>Аккаунт с ролью «${ROLE_LABELS[role]}» создан. Просмотр списка работников и их статусов откроется сразу после одобрения администратором.</span>
+          `;
+        } else {
+          pendingBanner.hidden = true;
+        }
+      }
+
+      if (role === "ot") {
+        profStatusBadge.textContent = approved ? "ОТиПБ ✓" : "Ожидает";
+        if (accProgressFill) accProgressFill.style.width = approved ? "100%" : "0%";
+      } else {
+        profStatusBadge.textContent = `${status.pct}%`;
+        if (accProgressFill) accProgressFill.style.width = `${status.pct}%`;
+      }
 
       const customPhoto = getPhotoForAccount(acc);
       if (accPhotoImg) {
@@ -3474,61 +4152,146 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (accPhotoResetBtn) accPhotoResetBtn.hidden = !customPhoto;
 
-      profSpecName.innerHTML = `
-        <span class="acc-spec-chip">${esc(cleanTitle)}${profRank ? ` • ${esc(profRank)}` : ""}</span>
-        <span class="acc-dept-sub">${esc(status.prof.department)}</span>
-      `;
-      profSummaryStats.innerHTML = `
-        <div class="acc-status-grid">
-          <div class="acc-status-tile ${status.trainerPassed ? "is-ok" : ""}">
-            <span>Тренажёр СИЗ</span>
-            <strong>${status.trainerPassed ? "Пройден ✓" : "Не пройден"}</strong>
-          </div>
-          <div class="acc-status-tile ${status.testPassed ? "is-ok" : ""}">
-            <span>Тест (18)</span>
-            <strong>${status.testPassed ? "Сдан ✓" : "Не сдан"}</strong>
-          </div>
-          <div class="acc-status-tile ${status.doneChecks === status.totalChecks ? "is-ok" : ""}">
-            <span>Чек-лист</span>
-            <strong class="mono">${status.doneChecks} / ${status.totalChecks}</strong>
-          </div>
-        </div>
-        <div class="acc-meta-pills">
-          <span class="acc-meta-pill">Протоколов: <strong>${status.myProtocols}</strong></span>
-          <span class="acc-meta-pill">ИОТ PDF: <strong>${acc.canAccessDocs ? "Открыты" : "По паролю"}</strong></span>
-        </div>
-      `;
-      const permitCard = document.getElementById("accPermitCard");
-      if (permitCard) {
-        const nextBriefDate = getNextBriefingDateLabel(acc);
-        const readyToWork = status.testPassed && status.doneChecks === status.totalChecks;
-        permitCard.innerHTML = `
-          <div class="acc-permit-title">Электронный вкладыш по ОТ (Демо)</div>
-          <div>Статус допуска: <span class="${readyToWork ? "acc-permit-ok" : "acc-permit-wait"}">${
-            readyToWork ? "Готов к допуску (тест и чек-лист выполнены)" : "Требуется завершить чек-лист и тест"
-          }</span></div>
-          <div>Базовая инструкция: <strong>${status.prof.iotNumber}</strong></div>
-          <div>Следующий повторный инструктаж (ГОСТ 12.0.004, раз в 3 мес.): <strong>${nextBriefDate}</strong></div>
+      if (role === "ot") {
+        profSpecName.innerHTML = `
+          <span class="acc-spec-chip">ОТиПБ • Все 6 специальностей</span>
+          <span class="acc-dept-sub">Контроль допусков и сроков экзаменов</span>
+        `;
+      } else {
+        profSpecName.innerHTML = `
+          <span class="acc-spec-chip">${esc(cleanTitle)}${profRank ? ` • ${esc(profRank)}` : ""}</span>
+          <span class="acc-dept-sub">${esc(status.prof.department)}</span>
         `;
       }
+
+      if (role === "master" || role === "ot") {
+        const allWorkers = loadAccounts().filter((w) => getAccountRole(w) === "worker");
+        const scopedWorkers = role === "master" ? allWorkers.filter((w) => w.profId === acc.profId) : allWorkers;
+        const readyWorkers = scopedWorkers.filter((w) => {
+          const st = computeAccountStatus(w);
+          return st.testPassed && st.doneChecks === st.totalChecks;
+        }).length;
+
+        profSummaryStats.innerHTML = approved
+          ? `
+            <div class="acc-status-grid">
+              <div class="acc-status-tile">
+                <span>В зоне контроля</span>
+                <strong>${scopedWorkers.length} чел.</strong>
+              </div>
+              <div class="acc-status-tile is-ok">
+                <span>Допущены сегодня</span>
+                <strong>${readyWorkers} чел.</strong>
+              </div>
+              <div class="acc-status-tile">
+                <span>Требуют внимания</span>
+                <strong>${scopedWorkers.length - readyWorkers} чел.</strong>
+              </div>
+            </div>
+            <div class="acc-meta-pills">
+              <span class="acc-meta-pill">Статус прав: <strong>Подтверждён ✓</strong></span>
+              <span class="acc-meta-pill">ИОТ PDF: <strong>${acc.canAccessDocs ? "Открыты" : "По паролю"}</strong></span>
+            </div>
+          `
+          : `
+            <div class="acc-meta-pills">
+              <span class="acc-meta-pill">Статус прав: <strong>Ожидает администратора</strong></span>
+            </div>
+          `;
+
+        const permitCard = document.getElementById("accPermitCard");
+        if (permitCard) {
+          permitCard.innerHTML = `
+            <div class="acc-permit-title">Права доступа руководителя</div>
+            <div>Уровень: <strong>${role === "ot" ? "Все подразделения предприятия (ОТиПБ)" : `Специальность «${esc(cleanTitle)}»`}</strong></div>
+            <div>Статус аккаунта: <span class="${approved ? "acc-permit-ok" : "acc-permit-wait"}">${
+              approved ? "Активен — открыт раздел «Мастеру → Работники»" : "Заблокирован до одобрения администратором"
+            }</span></div>
+          `;
+        }
+      } else {
+        const ex = status.examInfo;
+        const examLabel = ex.passed
+          ? `Сдан (${ex.daysLeft} дн.)`
+          : ex.expired
+            ? "Просрочен"
+            : "Не сдан";
+
+        profSummaryStats.innerHTML = `
+          <div class="acc-status-grid">
+            <div class="acc-status-tile ${status.trainerPassed ? "is-ok" : ""}">
+              <span>Тренажёр СИЗ</span>
+              <strong>${status.trainerPassed ? "Пройден ✓" : "Не пройден"}</strong>
+            </div>
+            <div class="acc-status-tile ${status.testPassed ? "is-ok" : ""}">
+              <span>Экзамен (30 дн.)</span>
+              <strong>${examLabel}</strong>
+            </div>
+            <div class="acc-status-tile ${status.doneChecks === status.totalChecks ? "is-ok" : ""}">
+              <span>Чек-лист сегодня</span>
+              <strong class="mono">${status.doneChecks} / ${status.totalChecks}</strong>
+            </div>
+          </div>
+          <div class="acc-meta-pills">
+            <span class="acc-meta-pill">Протоколов: <strong>${status.myProtocols}</strong></span>
+            <span class="acc-meta-pill">ИОТ PDF: <strong>${acc.canAccessDocs ? "Открыты" : "По паролю"}</strong></span>
+          </div>
+        `;
+        const permitCard = document.getElementById("accPermitCard");
+        if (permitCard) {
+          const nextBriefDate = getNextBriefingDateLabel(acc);
+          const readyToWork = status.testPassed && status.doneChecks === status.totalChecks;
+          const examDateLine = ex.passed
+            ? `Экзамен сдан: <strong>${ex.passedAt ? formatShortDateRU(ex.passedAt) : "зачтён"}</strong> • Следующая пересдача: <strong>${ex.nextAt ? formatShortDateRU(ex.nextAt) : "через 30 дн."}</strong>`
+            : ex.expired
+              ? `Прошлый экзамен (<strong>${formatShortDateRU(ex.passedAt)}</strong>) просрочен — требуется сдать «Режим экзамена».`
+              : `В зачёт идёт только <strong>Режим экзамена</strong> (срок действия 30 дней).`;
+          permitCard.innerHTML = `
+            <div class="acc-permit-title">Электронный вкладыш по ОТ (Демо)</div>
+            <div>Статус допуска: <span class="${readyToWork ? "acc-permit-ok" : "acc-permit-wait"}">${
+              readyToWork ? "Готов к допуску (экзамен и чек-лист выполнены)" : "Требуется завершить чек-лист дня и экзамен"
+            }</span></div>
+            <div>${examDateLine}</div>
+            <div>Чек-лист смены: <strong>сбрасывается ежедневно</strong> (${getTodayISO()})</div>
+            <div>Базовая инструкция: <strong>${status.prof.iotNumber}</strong> • Инструктаж (3 мес.): <strong>${nextBriefDate}</strong></div>
+          `;
+        }
+      }
+
+      if (changeProfWrap) changeProfWrap.hidden = role === "ot";
+      if (goMyProfBtn) goMyProfBtn.hidden = role === "ot";
+      if (teamMonitorBtn) {
+        teamMonitorBtn.hidden = !(approved && (role === "master" || role === "ot"));
+        teamMonitorBtn.textContent = role === "ot" ? "Контроль ОТиПБ" : "Мои работники";
+      }
+
       changeProfSelect.value = status.prof.id;
       saveProfMsg.hidden = true;
     }
 
     function openAccountModal(preferredMode = "create") {
       const acc = getActiveAccount();
-      if (acc) {
-        dialogTitle.textContent = "Профиль работника";
+      const adminActive = isAdminSession() && !acc;
+      if (adminActive) {
+        dialogTitle.textContent = "Профиль администратора";
+        authPane.hidden = true;
+        profilePane.hidden = true;
+        if (adminPane) adminPane.hidden = false;
+        switchAdminTab("accounts");
+      } else if (acc) {
+        dialogTitle.textContent = getAccountRole(acc) === "worker" ? "Профиль работника" : `Профиль (${ROLE_LABELS[getAccountRole(acc)]})`;
         authPane.hidden = true;
         profilePane.hidden = false;
+        if (adminPane) adminPane.hidden = true;
         renderProfileView(acc);
       } else {
-        dialogTitle.textContent = "Личный кабинет работника";
+        dialogTitle.textContent = "Личный кабинет";
         authPane.hidden = false;
         profilePane.hidden = true;
-        switchAuthTab(preferredMode);
+        if (adminPane) adminPane.hidden = true;
+        switchAuthTab(preferredMode === "login" ? "login" : "create");
       }
-      dialog.showModal();
+      if (!dialog.open) dialog.showModal();
     }
 
     tabCreateBtn.addEventListener("click", () => switchAuthTab("create"));
@@ -3543,27 +4306,64 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     dashOpenMyProfBtn.addEventListener("click", () => {
+      if (isAdminSession() && !getActiveAccount()) {
+        openAccountModal("admin");
+        return;
+      }
       const acc = getActiveAccount();
       if (!acc) return;
+      if (getAccountRole(acc) === "ot") {
+        openMasterModal("team");
+        return;
+      }
       const myProf = data.professions.find((p) => p.id === acc.profId);
       if (myProf) openProfession(myProf, "video", true);
     });
 
     dashNextStep.addEventListener("click", () => {
+      const targetSec = dashNextStep.dataset.sec || "";
+      if (targetSec === "__open_admin__") {
+        openAccountModal("admin");
+        return;
+      }
+      if (targetSec === "__open_profile__") {
+        openAccountModal("profile");
+        return;
+      }
+      if (targetSec === "__open_team__") {
+        openMasterModal("team");
+        return;
+      }
       const acc = getActiveAccount();
       if (!acc) return;
       const myProf = data.professions.find((p) => p.id === acc.profId);
-      if (myProf) openProfession(myProf, dashNextStep.dataset.sec || "video", true);
+      if (myProf) openProfession(myProf, targetSec || "video", true);
     });
 
     document.querySelectorAll(".dash-metric[data-sec]").forEach((tile) => {
       tile.addEventListener("click", () => {
+        if (isAdminSession() && !getActiveAccount()) {
+          openAccountModal("admin");
+          return;
+        }
         const acc = getActiveAccount();
         if (!acc) return;
+        const role = getAccountRole(acc);
+        if (role === "master" || role === "ot") {
+          openMasterModal("team");
+          return;
+        }
         const myProf = data.professions.find((p) => p.id === acc.profId);
         if (myProf) openProfession(myProf, tile.dataset.sec || "video", true);
       });
     });
+
+    if (teamMonitorBtn) {
+      teamMonitorBtn.addEventListener("click", () => {
+        dialog.close();
+        openMasterModal("team");
+      });
+    }
 
     goMyProfBtn.addEventListener("click", () => {
       const acc = getActiveAccount();
@@ -3586,18 +4386,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
     createForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const role = regRole ? regRole.value : "worker";
       const fullName = regName.value.trim();
       const tabNum = regTabNum.value.trim();
-      const profId = regProf.value;
+      const profId = role === "ot" ? data.professions[0].id : regProf.value;
       const pass = regPass.value;
 
       if (fullName.length < 2) {
-        regError.textContent = "Укажите ФИО работника (минимум 2 символа).";
+        regError.textContent = "Укажите ФИО (минимум 2 символа).";
         regError.hidden = false;
         return;
       }
       if (!tabNum) {
         regError.textContent = "Укажите табельный номер - он нужен для входа и должен быть уникальным.";
+        regError.hidden = false;
+        return;
+      }
+      if (tabNum.toLowerCase() === AUTH_USER) {
+        regError.textContent = "Этот идентификатор зарезервирован для администратора.";
         regError.hidden = false;
         return;
       }
@@ -3625,21 +4431,25 @@ document.addEventListener("DOMContentLoaded", () => {
           (a) => a.tabNum && a.tabNum.trim().toLowerCase() === tabNum.toLowerCase()
         );
         if (duplicate) {
-          regError.textContent = `Аккаунт с табельным № «${tabNum}» уже зарегистрирован! Повторная регистрация запрещена - перейдите во вкладку «Войти в аккаунт».`;
+          regError.textContent = `Аккаунт с табельным № «${tabNum}» уже зарегистрирован! Перейдите во вкладку «Войти в аккаунт».`;
           regError.hidden = false;
           return;
         }
 
+        const approved = role === "worker";
         const newAcc = {
           id: "acc_" + Date.now() + "_" + Math.floor(100 + Math.random() * 900),
           fullName,
           tabNum,
           profId,
+          role,
+          approved,
           canAccessDocs: false,
           passHash: await hashWorkerPass(pass),
           createdAt: new Date().toISOString()
         };
-        const cloudRes = await cloudInsertAccount(newAcc, { checks: {}, passedQuizzes: {} });
+        const initProg = { checks: {}, checkDate: getTodayISO(), passedQuizzes: {}, examDates: {} };
+        const cloudRes = await cloudInsertAccount(newAcc, initProg);
         if (!cloudRes.ok) {
           const msg = String(cloudRes.error || "");
           regError.textContent = msg.includes("duplicate") || msg.includes("unique")
@@ -3650,12 +4460,18 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         accounts.push(newAcc);
         saveAccounts(accounts);
+        setAdminSession(false);
         setActiveAccountId(newAcc.id);
 
         createForm.reset();
+        syncRegRoleFields();
         regError.hidden = true;
         refreshAllAfterAccountChange();
-        dialog.close();
+        if (role !== "worker") {
+          openAccountModal("profile");
+        } else {
+          dialog.close();
+        }
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
@@ -3671,7 +4487,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const pass = loginPass.value;
 
       if (!query) {
-        loginError.textContent = "Введите ваш табельный номер.";
+        loginError.textContent = "Введите табельный номер или логин.";
         loginError.hidden = false;
         return;
       }
@@ -3688,6 +4504,24 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       try {
+        // Прямой вход в профиль администратора (ot1ze)
+        if (query === AUTH_USER) {
+          const adminHash = await sha256(pass);
+          if (adminHash !== ADMIN_PASS_HASH) {
+            loginError.textContent = "Неверный пароль администратора.";
+            loginError.hidden = false;
+            return;
+          }
+          setActiveAccountId(null);
+          setAdminSession(true);
+          loginForm.reset();
+          loginError.hidden = true;
+          await syncAccountsFromCloud();
+          refreshAllAfterAccountChange();
+          openAccountModal("admin");
+          return;
+        }
+
         const synced = await syncAccountsFromCloud();
         const accounts = loadAccounts();
         if (!synced && !accounts.length) {
@@ -3709,11 +4543,16 @@ document.addEventListener("DOMContentLoaded", () => {
           loginError.hidden = false;
           return;
         }
+        setAdminSession(false);
         setActiveAccountId(found.id);
         loginForm.reset();
         loginError.hidden = true;
         refreshAllAfterAccountChange();
-        dialog.close();
+        if (getAccountRole(found) !== "worker" && !isAccountApproved(found)) {
+          openAccountModal("profile");
+        } else {
+          dialog.close();
+        }
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
@@ -3738,6 +4577,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     logoutBtn.addEventListener("click", () => {
       setActiveAccountId(null);
+      setAdminSession(false);
       refreshAllAfterAccountChange();
       dialog.close();
     });
