@@ -5075,6 +5075,13 @@ body.drawer-open .main-content {
   position: relative;
   background: rgba(255, 255, 255, 0.94);
   box-shadow: 0 6px 24px rgba(15, 23, 42, 0.1);
+  margin-bottom: 16px;
+}
+
+@media (max-width: 600px) {
+  .prof-header-card {
+    margin-bottom: 12px;
+  }
 }
 
 .briefing-selector h3 {
@@ -8562,4 +8569,60 @@ html.dark-theme:not(.workshop-mode) #adminReviewsList .journal-table th {
 html.dark-theme:not(.workshop-mode) #adminReviewsList .journal-table td {
   color: #e2e8f0;
   border-color: rgba(148, 163, 184, 0.16);
+}
+
+/* Редактирование и удаление отзывов в админ-панели */
+.admin-rev-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.admin-rev-edit-form {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-rev-edit-form h4 {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--primary);
+}
+
+.admin-rev-edit-form input,
+.admin-rev-edit-form select,
+.admin-rev-edit-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  font-family: inherit;
+  font-size: 0.85rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+html.dark-theme:not(.workshop-mode) .admin-rev-edit-form {
+  background: #172136;
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-rev-edit-form h4 {
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-rev-edit-form input,
+html.dark-theme:not(.workshop-mode) .admin-rev-edit-form select,
+html.dark-theme:not(.workshop-mode) .admin-rev-edit-form textarea {
+  background: #0f172a;
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.32);
 }

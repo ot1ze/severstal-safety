@@ -696,17 +696,17 @@ document.addEventListener("DOMContentLoaded", () => {
   const ONBOARDING_STEPS = [
     {
       targetSelector: ".header-actions",
-      pointerText: "↑ Шапка: SOS, поиск, настройки и мастеру",
-      title: "Верхнее меню: экстренная помощь, настройки и кабинет мастера",
-      desc: "Здесь под рукой: SOS (экстренные телефоны и форма «Сообщить об опасности»), быстрый поиск (Ctrl+K), Настройки ⚙ (тёмная тема и отключение фона), кнопка «Мастеру» (методичка, пятиминутка и журнал) и ваш Профиль.",
+      pointerText: "↑ Шапка: SOS, поиск, настройки и профиль",
+      title: "Верхнее меню: экстренная помощь, настройки и профиль",
+      desc: "Здесь под рукой: SOS (экстренные телефоны и форма «Сообщить об опасности»), быстрый поиск (Ctrl+K), Настройки ⚙ (тёмная тема, режим «В цеху» и фон) и Профиль (Работник, Мастер, ОТиПБ или Админ). «Методичка и журнал» находятся внизу в подвале сайта.",
       hint: "Подсвечено верхнее меню ↑"
     },
     {
       targetSelector: "#heroDashboard",
-      pointerText: "↓ Ваш статус и вкладыш по ОТ",
-      title: "Личный статус, вкладыш по ОТ и срок инструктажа",
-      desc: "Здесь видно готовность по вашей специальности (чек-лист, тренажёр СИЗ, тест) и дату следующего повторного инструктажа. Кнопка «Открыть мою профессию» сразу откроет ваши инструкции.",
-      hint: "Подсвечен блок вашего статуса ↓"
+      pointerText: "↓ Ваш статус, допуск и контроль",
+      title: "Личный статус, роли и цикл 30 дней",
+      desc: "У Работника здесь отображается готовность (Тренажёр СИЗ, Экзамен на 30 дней, ежедневный Чек-лист смены) и выбранная профессия. У Мастера и ОТиПБ — сводка по работникам и переход в контроль допусков.",
+      hint: "Подсвечен блок статуса ↓"
     },
     {
       targetSelector: "#riskFilterBar",
@@ -719,7 +719,7 @@ document.addEventListener("DOMContentLoaded", () => {
       targetSelector: "#professionsGrid",
       pointerText: "↓ Выберите профессию",
       title: "6 профессий с реальными ИОТ",
-      desc: "Внутри профессии: видео, СИЗ с иллюстрациями и тренажёром, знаки цеха и бирочная система, чек-лист «Перед сменой», тест (18 заданий + «Стоп-право»), плакат (A3/A4/A5) с QR и официальные PDF.",
+      desc: "Выбранная профессия Работника и Мастера выделена рамкой и идёт первой в списке. Внутри: видео, СИЗ с иллюстрациями и тренажёром, риски, 6 ЧС, ежедневный чек-лист, тест («Обучение», «Экзамен» и «Стоп-право»), плакат и официальные PDF.",
       hint: "Подсвечен каталог профессий ↓"
     }
   ];
@@ -894,25 +894,28 @@ document.addEventListener("DOMContentLoaded", () => {
   // Интерактивный гид внутри вкладки специальности (что где находится и что внутри разделов)
   const PROF_ONBOARDING_STEPS = [
     {
-      getTarget: () => document.getElementById("briefingButtons"),
-      pointerText: "↓ Виды инструктажа",
+      getTarget: () => {
+        const btns = document.getElementById("briefingButtons");
+        return btns && !btns.closest(".stage-panel")?.hidden ? btns : document.querySelector(".content-stage");
+      },
+      pointerText: "↓ 5 видов инструктажа (в «Видео»)",
       title: "1. Выберите нужный вид инструктажа",
-      desc: "Здесь 5 программ по ГОСТ: Вводный, Первичный, Повторный, Внеплановый и Целевой. На «Вводном» уже доступен готовый видеоролик.",
-      hint: "Подсвечены кнопки инструктажа ↓"
+      desc: "Во вкладке «Видео-инструктаж» собраны 5 программ по ГОСТ (Вводный с роликом, Первичный, Повторный, Внеплановый, Целевой) и кнопки «Когда и кто проводит» и «Главный акцент».",
+      hint: "Подсвечена панель инструктажей ↓"
     },
     {
       getTarget: () =>
         window.innerWidth <= 820 ? document.getElementById("mobileBottomNav") || document.querySelector(".mobile-drawer-bar") : document.getElementById("sidebarNav"),
       pointerText: "↓ Меню всех разделов",
       title: "2. Меню разделов профессии",
-      desc: "Внутри меню собрано всё: видео, обязательные СИЗ + Тренажёр СИЗ, риски (и знаки/бирочная система), ошибки, 6 ЧС, чек-лист «Перед сменой», тест + «Стоп-право», плакат (A3/A4/A5) и официальные PDF. На телефоне снизу есть быстрая панель в 1 тап!",
+      desc: "В группе «Изучить»: видео, обязательные СИЗ, риски (и знаки/бирочная система), ошибки и 6 сценариев ЧС. В «Проверить себя»: Тренажёр СИЗ, ежедневный Чек-лист смены и Тест (включая «Экзамен» на 30 дней и «Стоп-право»). На телефоне снизу есть быстрая панель в 1 тап!",
       hint: "Подсвечено меню разделов ↓"
     },
     {
       getTarget: () => document.querySelector(".content-stage"),
       pointerText: "↓ Рабочая область",
-      title: "3. Материалы, тренажёр, чек-лист и тест",
-      desc: "Увеличивайте иллюстрации СИЗ нажатием, тренируйтесь в подборе комплекта, отмечайте чек-лист смены и сдавайте тест со «Стоп-правом».",
+      title: "3. Материалы, тренажёр, чек-лист и экзамен",
+      desc: "Нажимайте на картинки СИЗ для увеличения, отмечайте ежедневный чек-лист перед сменой, а для зачёта в профиль на 30 дней сдайте «Режим экзамена».",
       hint: "Подсвечена рабочая область ↓"
     },
     {
@@ -3920,6 +3923,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    function saveLocalReviews(list) {
+      try {
+        localStorage.setItem(FEEDBACK_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
     async function loadAllReviews() {
       let list = getLocalReviews();
       try {
@@ -3956,24 +3965,58 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       adminReviewsList.innerHTML = `
-        <table class="journal-table">
+        <div id="adminRevEditWrap" class="admin-rev-edit-form" hidden>
+          <h4>Редактировать отзыв</h4>
+          <div class="protocol-form-row">
+            <label class="fb-label">
+              <span>Оценка</span>
+              <select id="admRevEditRating">
+                <option value="5">5 ★</option>
+                <option value="4">4 ★</option>
+                <option value="3">3 ★</option>
+                <option value="2">2 ★</option>
+                <option value="1">1 ★</option>
+              </select>
+            </label>
+            <label class="fb-label">
+              <span>Автор</span>
+              <input type="text" id="admRevEditAuthor" placeholder="Автор">
+            </label>
+          </div>
+          <label class="fb-label">
+            <span>Комментарий</span>
+            <textarea id="admRevEditComment" rows="2"></textarea>
+          </label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="admRevSaveBtn" class="btn btn-primary-sm">Сохранить</button>
+            <button type="button" id="admRevCancelBtn" class="btn btn-secondary btn-sm">Отмена</button>
+          </div>
+        </div>
+        <table class="journal-table" style="margin-top:8px;">
           <thead>
             <tr>
               <th>Дата</th>
               <th>Оценка</th>
               <th>Автор</th>
               <th>Комментарий</th>
+              <th>Действия</th>
             </tr>
           </thead>
           <tbody>
             ${list
               .map(
-                (r) => `
+                (r, idx) => `
               <tr>
                 <td>${esc(r.date || "")}</td>
                 <td><strong>${esc(String(r.rating))} &#9733;</strong></td>
                 <td>${esc(r.author || "Аноним")}</td>
                 <td>${esc(r.comment || "")}</td>
+                <td>
+                  <div class="admin-rev-actions">
+                    <button type="button" class="btn btn-secondary btn-sm adm-rev-edit" data-idx="${idx}">Изменить</button>
+                    <button type="button" class="btn btn-secondary btn-sm adm-rev-del" data-idx="${idx}" style="color:var(--accent);">Удалить</button>
+                  </div>
+                </td>
               </tr>
             `
               )
@@ -3981,6 +4024,95 @@ document.addEventListener("DOMContentLoaded", () => {
           </tbody>
         </table>
       `;
+
+      const editWrap = document.getElementById("adminRevEditWrap");
+      const editRating = document.getElementById("admRevEditRating");
+      const editAuthor = document.getElementById("admRevEditAuthor");
+      const editComment = document.getElementById("admRevEditComment");
+      const saveBtn = document.getElementById("admRevSaveBtn");
+      const cancelBtn = document.getElementById("admRevCancelBtn");
+      let editingIdx = -1;
+
+      adminReviewsList.querySelectorAll(".adm-rev-edit").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          editingIdx = Number(btn.dataset.idx);
+          const item = list[editingIdx];
+          if (!item || !editWrap) return;
+          editRating.value = String(item.rating || 5);
+          editAuthor.value = item.author || "";
+          editComment.value = item.comment || "";
+          editWrap.hidden = false;
+          editComment.focus();
+        });
+      });
+
+      if (cancelBtn && editWrap) {
+        cancelBtn.addEventListener("click", () => {
+          editWrap.hidden = true;
+          editingIdx = -1;
+        });
+      }
+
+      if (saveBtn) {
+        saveBtn.addEventListener("click", async () => {
+          if (editingIdx < 0 || !list[editingIdx]) return;
+          const target = list[editingIdx];
+          const newRating = Number(editRating.value) || 5;
+          const newAuthor = editAuthor.value.trim() || "Анонимный участник";
+          const newComment = editComment.value.trim() || "Без комментария";
+
+          saveBtn.disabled = true;
+          saveBtn.textContent = "Сохранение...";
+
+          const localList = getLocalReviews();
+          const localMatch = localList.find((x) => (target.id && x.id === target.id) || (x.date === target.date && x.comment === target.comment));
+          if (localMatch) {
+            localMatch.rating = newRating;
+            localMatch.author = newAuthor;
+            localMatch.comment = newComment;
+            saveLocalReviews(localList);
+          }
+
+          if (target.id) {
+            try {
+              await sbFetch(`safety_reviews?id=eq.${encodeURIComponent(target.id)}`, {
+                method: "PATCH",
+                body: JSON.stringify({ rating: newRating, author: newAuthor, comment: newComment })
+              });
+            } catch {}
+          }
+
+          target.rating = newRating;
+          target.author = newAuthor;
+          target.comment = newComment;
+          cachedReviews = list;
+          renderAdminReviews(list);
+        });
+      }
+
+      adminReviewsList.querySelectorAll(".adm-rev-del").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const idx = Number(btn.dataset.idx);
+          const target = list[idx];
+          if (!target) return;
+          if (!confirm(`Удалить отзыв от «${target.author || "Аноним"}»?`)) return;
+
+          const localFiltered = getLocalReviews().filter(
+            (x) => !((target.id && x.id === target.id) || (x.date === target.date && x.comment === target.comment))
+          );
+          saveLocalReviews(localFiltered);
+
+          if (target.id) {
+            try {
+              await sbFetch(`safety_reviews?id=eq.${encodeURIComponent(target.id)}`, { method: "DELETE" });
+            } catch {}
+          }
+
+          const updated = list.filter((_, i) => i !== idx);
+          cachedReviews = updated;
+          renderAdminReviews(updated);
+        });
+      });
     }
 
     if (adminTabAccountsBtn) adminTabAccountsBtn.addEventListener("click", () => switchAdminTab("accounts"));
