@@ -1129,7 +1129,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Выделяет разряд из названия профессии в отдельный аккуратный бейдж
   function splitProfTitleRank(rawTitle) {
-    const match = String(rawTitle || "").match(/\(([^)]*\bр\.)\)/i);
+    const match = String(rawTitle || "").match(/\(([^)]*\sр\.)\)/i);
     if (!match) return { name: rawTitle, rank: "" };
     const clean = rawTitle.replace(match[0], "").replace(/\s{2,}/g, " ").trim();
     const rankNum = match[1].replace(/\s*р\.?/i, "").trim();
