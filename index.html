@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=121">
+  <link rel="stylesheet" href="css/style.css?v=122">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -181,7 +181,12 @@
             <div id="heroDueList" class="hero-due-list"></div>
             <div class="hero-due-footer">
               <button type="button" id="heroDueOpenAllBtn" class="btn btn-hero-ghost-sm">Все работники</button>
-              <div id="heroDuePagerSlot"></div>
+              <div class="hero-footer-right">
+                <button type="button" id="heroDueRefreshBtn" class="hero-pager-btn hero-refresh-ico" title="Обновить из облака" aria-label="Обновить список">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                </button>
+                <div id="heroDuePagerSlot"></div>
+              </div>
             </div>
           </div>
 
@@ -191,12 +196,17 @@
                 <div class="dash-title-line">Сигналы об опасностях («Охота на риски»)</div>
                 <div class="hero-hazards-sub" id="heroHazardsSub">Оперативные сообщения работников с фото и статусами</div>
               </div>
-              <div class="hero-hazards-actions">
-                <button type="button" id="heroHazardRefreshBtn" class="btn btn-hero-ghost-sm" title="Обновить из облака">Обновить</button>
-                <button type="button" id="heroHazardAddBtn" class="btn btn-hero-accent-sm">+ Сигнал</button>
-              </div>
             </div>
             <div id="heroHazardsList" class="hero-hazards-list"></div>
+            <div class="hero-due-footer">
+              <button type="button" id="heroHazardOpenAllBtn" class="btn btn-hero-ghost-sm">Все сигналы</button>
+              <div class="hero-footer-right">
+                <button type="button" id="heroHazardRefreshBtn" class="hero-pager-btn hero-refresh-ico" title="Обновить из облака" aria-label="Обновить сигналы">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                </button>
+                <div id="heroHazardPagerSlot"></div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1287,7 +1297,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=121"></script>
-  <script src="js/app.js?v=121"></script>
+  <script src="js/data.js?v=122"></script>
+  <script src="js/app.js?v=122"></script>
 </body>
 </html>

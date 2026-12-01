@@ -5436,8 +5436,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const clearHazardsBtn = document.getElementById("clearHazardsBtn");
   const heroHazardsList = document.getElementById("heroHazardsList");
   const heroHazardsSub = document.getElementById("heroHazardsSub");
-  const heroHazardAddBtn = document.getElementById("heroHazardAddBtn");
+  const heroHazardOpenAllBtn = document.getElementById("heroHazardOpenAllBtn");
   const heroHazardRefreshBtn = document.getElementById("heroHazardRefreshBtn");
+  const heroDueRefreshBtn = document.getElementById("heroDueRefreshBtn");
   const heroDueOpenAllBtn = document.getElementById("heroDueOpenAllBtn");
   const hazardPhotoCountLbl = document.getElementById("hazardPhotoCountLbl");
 
@@ -5743,9 +5744,11 @@ document.addEventListener("DOMContentLoaded", () => {
       subEl.textContent = `Активных сигналов: ${openCount} • Всего: ${list.length}`;
     }
 
+    const pagerSlot = document.getElementById("heroHazardPagerSlot");
+    if (pagerSlot) pagerSlot.innerHTML = "";
     listEl.innerHTML = "";
     if (!list.length) {
-      listEl.innerHTML = `<div class="hero-hazards-empty">Нарушений и опасных зон пока не зафиксировано. Кнопка «+ Сигнал» добавит сообщение с фото.</div>`;
+      listEl.innerHTML = `<div class="hero-hazards-empty">Нарушений и опасных зон пока не зафиксировано. Добавить сигнал можно через SOS или кнопку «Все сигналы».</div>`;
       return;
     }
     if (heroHazardIdx >= list.length) heroHazardIdx = 0;
@@ -5754,7 +5757,10 @@ document.addEventListener("DOMContentLoaded", () => {
       heroHazardIdx = next;
       renderHeroHazardsFeed();
     });
-    if (pager) listEl.appendChild(pager);
+    if (pager) {
+      if (pagerSlot) pagerSlot.appendChild(pager);
+      else listEl.appendChild(pager);
+    }
   }
 
   function renderHazardReports() {
@@ -5784,19 +5790,28 @@ document.addEventListener("DOMContentLoaded", () => {
     hazardDialog.showModal();
   }
 
-  if (heroHazardAddBtn) {
-    heroHazardAddBtn.addEventListener("click", openHazardModal);
+  async function refreshHeroManagerFeeds(btn) {
+    if (btn) {
+      btn.disabled = true;
+      btn.classList.add("is-spinning");
+    }
+    await syncAccountsFromCloud();
+    renderHeroDueWorkers();
+    renderHeroHazardsFeed();
+    if (btn) {
+      btn.disabled = false;
+      btn.classList.remove("is-spinning");
+    }
+  }
+
+  if (heroHazardOpenAllBtn) {
+    heroHazardOpenAllBtn.addEventListener("click", openHazardModal);
   }
   if (heroHazardRefreshBtn) {
-    heroHazardRefreshBtn.addEventListener("click", async () => {
-      heroHazardRefreshBtn.disabled = true;
-      heroHazardRefreshBtn.textContent = "...";
-      await syncAccountsFromCloud();
-      renderHeroDueWorkers();
-      renderHeroHazardsFeed();
-      heroHazardRefreshBtn.disabled = false;
-      heroHazardRefreshBtn.textContent = "Обновить";
-    });
+    heroHazardRefreshBtn.addEventListener("click", () => refreshHeroManagerFeeds(heroHazardRefreshBtn));
+  }
+  if (heroDueRefreshBtn) {
+    heroDueRefreshBtn.addEventListener("click", () => refreshHeroManagerFeeds(heroDueRefreshBtn));
   }
 
   if (hazardForm) {

@@ -9108,6 +9108,32 @@ html.dark-theme:not(.workshop-mode) .glossary-tab-search {
   }
 }
 
+/* Круглая иконка обновления рядом со стрелками ‹ 1 / N › */
+.hero-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.hero-refresh-ico {
+  border-radius: 50%;
+}
+
+.hero-refresh-ico svg {
+  width: 14px;
+  height: 14px;
+}
+
+.hero-refresh-ico.is-spinning svg {
+  animation: spinRefresh 0.7s linear infinite;
+}
+
+@keyframes spinRefresh {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 /* Квадратная кнопка прикрепления фото (64x64) и лента до 10 фото */
 .hazard-photo-add-tile {
   width: 64px;
