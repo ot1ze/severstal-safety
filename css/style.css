@@ -8474,3 +8474,92 @@ html.dark-theme:not(.workshop-mode) .team-worker-card {
     gap: 8px;
   }
 }
+
+/* =========================================================
+   v111: Тёмная тема для админ-панели + значки Админа и ОТиПБ в Дашборде
+   ========================================================= */
+.dash-emblem-admin {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.35), rgba(37, 99, 235, 0.55));
+  border-color: rgba(147, 197, 253, 0.55);
+  color: #ffffff;
+}
+
+.dash-emblem-ot {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.4), rgba(59, 130, 246, 0.55));
+  border-color: rgba(196, 181, 253, 0.55);
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-top-bar {
+  background: #172136;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #f1f5f9;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-global-pdf-box {
+  background: #172136;
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-section-bar {
+  color: #f1f5f9;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-acc-form {
+  background: #172136;
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-acc-form h4 {
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-acc-form input,
+html.dark-theme:not(.workshop-mode) .admin-acc-form select {
+  background: #0f172a;
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.32);
+}
+
+html.dark-theme:not(.workshop-mode) .admin-acc-card {
+  background: #172136;
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #f1f5f9;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-acc-card strong {
+  color: #f8fafc;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-acc-card.active-session {
+  border-color: #3b82f6;
+  background: #1e293b;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-kpi-card {
+  background: #172136;
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+html.dark-theme:not(.workshop-mode) .admin-kpi-val {
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-kpi-lbl {
+  color: #94a3b8;
+}
+
+html.dark-theme:not(.workshop-mode) #adminReviewsList .journal-table th {
+  background: #172136;
+  color: #e2e8f0;
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+html.dark-theme:not(.workshop-mode) #adminReviewsList .journal-table td {
+  color: #e2e8f0;
+  border-color: rgba(148, 163, 184, 0.16);
+}

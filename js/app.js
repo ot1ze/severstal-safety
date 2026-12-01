@@ -1068,8 +1068,8 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       dashProfTitle.textContent = "Панель администратора";
       if (dashProfEmblem) {
-        dashProfEmblem.className = "dash-prof-emblem prof-theme-electrician";
-        dashProfEmblem.innerHTML = DASH_STEP_ICONS.trainer;
+        dashProfEmblem.className = "dash-prof-emblem dash-emblem-admin";
+        dashProfEmblem.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="2.5"/></svg>`;
       }
       dashWorkerMeta.textContent = "ot1ze • Управление ролями, заявками и KPI";
       dashIotLine.textContent = pendingCount ? `Заявок на роль: ${pendingCount}` : "Новых заявок нет";
@@ -1111,8 +1111,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
       dashProfTitle.textContent = role === "ot" ? "Контроль ОТиПБ (все цехи)" : `Мастер: ${cleanProfName}`;
       if (dashProfEmblem) {
-        dashProfEmblem.className = `dash-prof-emblem prof-theme-${profObj.id}`;
-        dashProfEmblem.innerHTML = getProfVisual(profObj.id).svg;
+        if (role === "ot") {
+          dashProfEmblem.className = "dash-prof-emblem dash-emblem-ot";
+          dashProfEmblem.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>`;
+        } else {
+          dashProfEmblem.className = `dash-prof-emblem prof-theme-${profObj.id}`;
+          dashProfEmblem.innerHTML = getProfVisual(profObj.id).svg;
+        }
       }
       dashWorkerMeta.textContent = `${acc.fullName} • ${ROLE_LABELS[role]}${approved ? "" : " (ожидает одобрения)"}`;
       dashIotLine.textContent = approved ? (role === "ot" ? "Все 6 специальностей" : profObj.iotNumber) : "Доступ закрыт до подтверждения";
@@ -1121,7 +1126,11 @@ document.addEventListener("DOMContentLoaded", () => {
       dashTrainerStatus.textContent = approved ? `${scopedWorkers.length} чел.` : "Закрыто";
       dashTestStatus.textContent = approved ? `${readyCount} доп.` : "Закрыто";
       dashChecksCount.textContent = approved ? `${scopedWorkers.length - readyCount} не доп.` : "—";
-      dashJournalMini.textContent = approved ? "Контроль в разделе «Мастеру»" : "Заявка у администратора";
+      dashJournalMini.textContent = approved
+        ? role === "ot"
+          ? "Доступ ко всем 6 профессиям"
+          : "Контроль работников по специальности"
+        : "Заявка у администратора";
 
       if (!approved) {
         dashNextStepLong.textContent = "Аккаунт ждёт одобрения администратора — открыть профиль →";
@@ -1217,10 +1226,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Кнопка «Смотреть вводный ролик»: переносит на страницу специальности (если вошёл), иначе открывает ролик
+  // Кнопка «Смотреть вводный ролик»: переносит на страницу специальности (для Работника/Мастера), иначе открывает ролик
   heroQuickVideoBtn.addEventListener("click", () => {
     const acc = getActiveAccount();
-    if (acc && acc.profId) {
+    const role = acc ? getAccountRole(acc) : "guest";
+    if (acc && acc.profId && (role === "worker" || role === "master")) {
       const myProf = data.professions.find((p) => p.id === acc.profId);
       if (myProf) {
         openProfession(myProf, "video", true);
@@ -1326,15 +1336,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const acc = getActiveAccount();
+    const adminActive = isAdminSession() && !acc;
+    const role = acc ? getAccountRole(acc) : "guest";
+    const hasPriorityProf = Boolean(acc && !adminActive && (role === "worker" || role === "master"));
 
-    list.forEach((prof) => {
-      const isMine = Boolean(acc && acc.profId === prof.id);
-      const isPassed = Boolean(acc && progress.passedQuizzes[prof.id]);
-      const chkDone = acc ? prof.checklist.filter((_, idx) => Boolean(progress.checks[`${prof.id}_${idx}`])).length : 0;
-      const statusBadges = acc && isPassed ? '<span class="prof-card-done">&#10003; Сдано</span>' : "";
-      const rightMeta = isMine
-        ? `Чек: ${chkDone}/${prof.checklist.length}`
-        : "Инструкция ИОТ";
+    const orderedList = hasPriorityProf
+      ? [...list].sort((a, b) => (a.id === acc.profId ? -1 : b.id === acc.profId ? 1 : 0))
+      : list;
+
+    orderedList.forEach((prof) => {
+      const isMine = hasPriorityProf && acc.profId === prof.id;
+      const isPassed = Boolean(hasPriorityProf && progress.passedQuizzes[prof.id]);
+      const statusBadges = hasPriorityProf && isPassed ? '<span class="prof-card-done">&#10003; Сдано</span>' : "";
       const visual = getProfVisual(prof.id);
 
       const { name: cleanTitle, rank: profRank } = splitProfTitleRank(prof.title);
@@ -1344,7 +1357,6 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="prof-card-cover prof-theme-${prof.id}" aria-hidden="true">
           <div class="prof-emblem-box">${visual.svg}</div>
           <div class="prof-cover-meta">
-            ${isMine ? '<span class="prof-card-my-badge">Моя специальность</span>' : ""}
             <span class="prof-cover-tag">${visual.tag}</span>
             <span class="prof-cover-sub">${visual.sub}</span>
           </div>
@@ -4146,8 +4158,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const customPhoto = getPhotoForAccount(acc);
       if (accPhotoImg) {
-        accPhotoImg.src = customPhoto || `media/professions_square/${status.prof.id}.webp`;
-        accPhotoImg.alt = customPhoto ? acc.fullName : cleanTitle;
+        if (customPhoto) {
+          accPhotoImg.src = customPhoto;
+          accPhotoImg.alt = acc.fullName;
+        } else if (role === "ot") {
+          const otSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#6d28d9"/></linearGradient></defs><rect width="120" height="120" rx="20" fill="url(#g)"/><path d="M60 22l28 11v23c0 19-12 35-28 42-16-7-28-23-28-42V33l28-11z" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/><polyline points="48 60 56 68 74 50" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+          accPhotoImg.src = "data:image/svg+xml;utf8," + encodeURIComponent(otSvg);
+          accPhotoImg.alt = "Специалист ОТиПБ";
+        } else if (role === "master") {
+          const masterSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#002f6c"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><rect width="120" height="120" rx="20" fill="url(#g)"/><path d="M38 66h44v8a4 4 0 0 1-4 4H42a4 4 0 0 1-4-4v-8z" fill="none" stroke="#ffffff" stroke-width="4.5"/><path d="M42 66a18 18 0 0 1 36 0" fill="none" stroke="#ffffff" stroke-width="4.5"/><line x1="60" y1="36" x2="60" y2="48" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/><text x="60" y="99" text-anchor="middle" fill="#e2e8f0" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700">МАСТЕР</text></svg>`;
+          accPhotoImg.src = "data:image/svg+xml;utf8," + encodeURIComponent(masterSvg);
+          accPhotoImg.alt = "Мастер участка";
+        } else {
+          accPhotoImg.src = `media/professions_square/${status.prof.id}.webp`;
+          accPhotoImg.alt = cleanTitle;
+        }
         accPhotoImg.classList.toggle("is-custom-photo", Boolean(customPhoto));
       }
       if (accPhotoResetBtn) accPhotoResetBtn.hidden = !customPhoto;
@@ -4205,7 +4230,11 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="acc-permit-title">Права доступа руководителя</div>
             <div>Уровень: <strong>${role === "ot" ? "Все подразделения предприятия (ОТиПБ)" : `Специальность «${esc(cleanTitle)}»`}</strong></div>
             <div>Статус аккаунта: <span class="${approved ? "acc-permit-ok" : "acc-permit-wait"}">${
-              approved ? "Активен — открыт раздел «Мастеру → Работники»" : "Заблокирован до одобрения администратором"
+              approved
+                ? role === "ot"
+                  ? "Активен — открыт раздел «Контроль ОТиПБ»"
+                  : "Активен — открыт раздел «Мои работники»"
+                : "Заблокирован до одобрения администратором"
             }</span></div>
           `;
         }
