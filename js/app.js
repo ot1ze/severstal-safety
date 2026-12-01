@@ -1156,13 +1156,7 @@ document.addEventListener("DOMContentLoaded", () => {
       dashTrainerStatus.textContent = `${workerCount} чел.`;
       dashTestStatus.textContent = pendingCount ? `${pendingCount} ждёт` : "0 ждёт";
       dashChecksCount.textContent = `${allAccs.length} акк.`;
-      dashNextStepLong.textContent = pendingCount
-        ? `Есть новые заявки (${pendingCount}) — подтвердите в Профиле →`
-        : "Управление аккаунтами и контроль работников →";
-      dashNextStepShort.textContent = pendingCount ? `Заявки (${pendingCount}) →` : "Профиль админа →";
-      dashNextStepIco.innerHTML = DASH_STEP_ICONS.done;
-      dashNextStep.dataset.sec = "__open_admin__";
-      dashNextStep.classList.remove("is-done");
+      dashNextStep.hidden = true;
       if (typeof renderHeroDueWorkers === "function") renderHeroDueWorkers();
       if (typeof renderHeroHazardsFeed === "function") renderHeroHazardsFeed();
       return;
@@ -1214,23 +1208,21 @@ document.addEventListener("DOMContentLoaded", () => {
       dashChecksCount.textContent = approved ? `${scopedWorkers.length - readyCount} не доп.` : "—";
 
       if (!approved) {
+        dashNextStep.hidden = false;
         dashNextStepLong.textContent = "Аккаунт ждёт одобрения администратора — открыть профиль →";
         dashNextStepShort.textContent = "Ожидает одобрения →";
         dashNextStepIco.innerHTML = DASH_STEP_ICONS.checklist;
         dashNextStep.dataset.sec = "__open_profile__";
         dashNextStep.classList.remove("is-done");
       } else {
-        dashNextStepLong.textContent = "Открыть список и статусы работников →";
-        dashNextStepShort.textContent = "Мои работники →";
-        dashNextStepIco.innerHTML = DASH_STEP_ICONS.done;
-        dashNextStep.dataset.sec = "__open_team__";
-        dashNextStep.classList.add("is-done");
+        dashNextStep.hidden = true;
       }
       if (typeof renderHeroDueWorkers === "function") renderHeroDueWorkers();
       if (typeof renderHeroHazardsFeed === "function") renderHeroHazardsFeed();
       return;
     }
 
+    dashNextStep.hidden = false;
     if (dashTitleLine) dashTitleLine.textContent = "Статус обучения";
     if (dashIotFlag) dashIotFlag.hidden = false;
     if (dashJournalMini) dashJournalMini.hidden = false;
@@ -5614,6 +5606,28 @@ document.addEventListener("DOMContentLoaded", () => {
     return card;
   }
 
+  let heroDueIdx = 0;
+  let heroHazardIdx = 0;
+
+  function buildHeroPager(total, currentIdx, onChange) {
+    if (total <= 1) return null;
+    const bar = document.createElement("div");
+    bar.className = "hero-pager";
+    bar.innerHTML = `
+      <button type="button" class="hero-pager-btn" data-dir="-1" aria-label="Предыдущий">&lsaquo;</button>
+      <span class="hero-pager-count mono">${currentIdx + 1} / ${total}</span>
+      <button type="button" class="hero-pager-btn" data-dir="1" aria-label="Следующий">&rsaquo;</button>
+    `;
+    bar.querySelectorAll(".hero-pager-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dir = Number(btn.dataset.dir);
+        const next = (currentIdx + dir + total) % total;
+        onChange(next);
+      });
+    });
+    return bar;
+  }
+
   function renderHeroDueWorkers() {
     const listEl = document.getElementById("heroDueList");
     const subEl = document.getElementById("heroDueSub");
@@ -5666,26 +5680,33 @@ document.addEventListener("DOMContentLoaded", () => {
         : `Все ${scoped.length} работников допущены на сегодня ✓`;
     }
 
+    listEl.innerHTML = "";
     if (!dueItems.length) {
       listEl.innerHTML = `<div class="hero-hazards-empty">Все работники прошли обучение и отметили чек-лист на сегодня.</div>`;
       return;
     }
 
-    listEl.innerHTML = dueItems
-      .map(({ worker, st, reasons, priority }) => {
-        const profName = splitProfTitleRank(st.prof.title).name;
-        const badgeCls = priority <= 1 ? "is-bad" : "is-warn";
-        return `
-          <div class="hero-due-row">
-            <div class="hero-due-main">
-              <strong>${esc(worker.fullName)}</strong>
-              <span class="hero-due-meta mono">Таб. №${esc(worker.tabNum || "—")} • ${esc(profName)}</span>
-            </div>
-            <span class="hero-due-pill ${badgeCls}">${esc(reasons.join(" · "))}</span>
-          </div>
-        `;
-      })
-      .join("");
+    if (heroDueIdx >= dueItems.length) heroDueIdx = 0;
+    const { worker, st, reasons, priority } = dueItems[heroDueIdx];
+    const profName = splitProfTitleRank(st.prof.title).name;
+    const badgeCls = priority <= 1 ? "is-bad" : "is-warn";
+
+    const row = document.createElement("div");
+    row.className = "hero-due-row";
+    row.innerHTML = `
+      <div class="hero-due-main">
+        <strong>${esc(worker.fullName)}</strong>
+        <span class="hero-due-meta mono">Таб. №${esc(worker.tabNum || "—")} • ${esc(profName)}</span>
+      </div>
+      <span class="hero-due-pill ${badgeCls}">${esc(reasons.join(" · "))}</span>
+    `;
+    listEl.appendChild(row);
+
+    const pager = buildHeroPager(dueItems.length, heroDueIdx, (next) => {
+      heroDueIdx = next;
+      renderHeroDueWorkers();
+    });
+    if (pager) listEl.appendChild(pager);
   }
 
   if (heroDueOpenAllBtn) {
@@ -5723,9 +5744,13 @@ document.addEventListener("DOMContentLoaded", () => {
       listEl.innerHTML = `<div class="hero-hazards-empty">Нарушений и опасных зон пока не зафиксировано. Кнопка «+ Сигнал» добавит сообщение с фото.</div>`;
       return;
     }
-    list.forEach((item) => {
-      listEl.appendChild(buildHazardCardEl(item, true));
+    if (heroHazardIdx >= list.length) heroHazardIdx = 0;
+    listEl.appendChild(buildHazardCardEl(list[heroHazardIdx], true));
+    const pager = buildHeroPager(list.length, heroHazardIdx, (next) => {
+      heroHazardIdx = next;
+      renderHeroHazardsFeed();
     });
+    if (pager) listEl.appendChild(pager);
   }
 
   function renderHazardReports() {

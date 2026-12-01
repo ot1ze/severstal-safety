@@ -9023,10 +9023,48 @@ html.dark-theme:not(.workshop-mode) .glossary-tab-search {
 .split-hero.is-manager-mode .hero-dashboard {
   display: flex;
   flex-direction: column;
+  align-self: start;
 }
 
 .split-hero.is-manager-mode .dash-footer-actions {
-  margin-top: auto;
+  margin-top: 10px;
+}
+
+/* Компактный переключатель 1 / N для работника и сигнала на главной */
+.hero-pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.hero-pager-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.hero-pager-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.hero-pager-count {
+  font-size: 0.76rem;
+  color: rgba(226, 232, 240, 0.9);
+  min-width: 36px;
+  text-align: center;
 }
 
 /* Квадратная кнопка прикрепления фото (64x64) и лента до 10 фото */
