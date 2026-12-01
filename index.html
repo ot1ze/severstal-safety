@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=115">
+  <link rel="stylesheet" href="css/style.css?v=116">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -263,7 +263,7 @@
         <div class="section-head" style="margin-bottom: 10px;">
           <h2>Основные производственные профессии</h2>
           <div class="search-wrap">
-            <input type="search" id="profSearchInput" name="prof-search" class="prof-search-input" autocomplete="off" data-lpignore="true" placeholder="Поиск профессии, цеха или ИОТ..." aria-label="Поиск профессии, цеха или ИОТ">
+            <input type="search" id="profSearchInput" name="prof-search" class="prof-search-input" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" placeholder="Поиск профессии, цеха или ИОТ..." aria-label="Поиск профессии, цеха или ИОТ">
           </div>
         </div>
         <div id="riskFilterBar" class="risk-filter-bar" role="group" aria-label="Фильтр по смертельным рискам TOP-10"></div>
@@ -714,7 +714,7 @@
                 <p class="muted" style="margin: 2px 0 0;">Краткая расшифровка аббревиатур и производственных понятий ПАО «Северсталь».</p>
               </div>
             </div>
-            <input type="search" id="glossaryTabSearch" name="glossary-search" class="glossary-tab-search" autocomplete="off" data-lpignore="true" placeholder="Поиск термина (СИЗ, LOTO, ПЛА)...">
+            <input type="search" id="glossaryTabSearch" name="glossary-search" class="glossary-tab-search" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" placeholder="Поиск термина (СИЗ, LOTO, ПЛА)...">
             <div id="glossaryTabList" class="glossary-list"></div>
           </div>
         </div>
@@ -1268,7 +1268,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=115"></script>
-  <script src="js/app.js?v=115"></script>
+  <script src="js/data.js?v=116"></script>
+  <script src="js/app.js?v=116"></script>
 </body>
 </html>
