@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=99">
+  <link rel="stylesheet" href="css/style.css?v=100">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -439,7 +439,7 @@
             </div>
 
             <div id="videoPlayerWrap" class="video-wrap" hidden>
-              <video id="briefingVideo" class="briefing-video" controls playsinline preload="metadata">
+              <video id="briefingVideo" class="briefing-video" controls playsinline preload="metadata" poster="media/scenes/steelmaker.webp">
                 <source src="" type="video/mp4">
                 Ваш браузер не поддерживает воспроизведение видео.
               </video>
@@ -639,17 +639,17 @@
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span>СИЗ</span>
         </button>
-        <button type="button" class="mbn-btn" data-section="risks">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          <span>Риски</span>
+        <button type="button" class="mbn-btn" data-section="trainer">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          <span>Тренажёр</span>
         </button>
         <button type="button" class="mbn-btn" data-section="checklist">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           <span>Чек-лист</span>
         </button>
-        <button type="button" class="mbn-btn" data-section="emergency">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          <span>ЧС</span>
+        <button type="button" class="mbn-btn" data-section="quiz">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><circle cx="12" cy="12" r="9"/></svg>
+          <span>Тест</span>
         </button>
         <button type="button" id="mbnMenuBtn" class="mbn-btn">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -675,7 +675,7 @@
       <button type="button" id="closeQuickVideoBtn" class="btn-close" aria-label="Закрыть">&times;</button>
     </div>
     <div class="dialog-body">
-      <video id="quickVideoPlayer" class="briefing-video" controls playsinline preload="metadata" style="border-radius: 8px;">
+      <video id="quickVideoPlayer" class="briefing-video" controls playsinline preload="metadata" poster="media/scenes/steelmaker.webp" style="border-radius: 8px;">
         <source src="media/videos/vvodny.mp4?v=61" type="video/mp4">
       </video>
     </div>
@@ -1032,8 +1032,8 @@
         <div class="acc-form" style="margin-top: 12px;">
           <label class="fb-label">
             <span>Сменить специальность:</span>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <select id="accChangeProfSelect" style="flex: 1; min-width: 200px;"></select>
+            <div class="acc-change-row" style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <select id="accChangeProfSelect" style="flex: 1; min-width: 0;"></select>
               <button type="button" id="accSaveProfBtn" class="btn btn-primary-sm">Обновить</button>
             </div>
           </label>
@@ -1151,7 +1151,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=99"></script>
-  <script src="js/app.js?v=99"></script>
+  <script src="js/data.js?v=100"></script>
+  <script src="js/app.js?v=100"></script>
 </body>
 </html>

@@ -1084,8 +1084,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const card = document.createElement("div");
       card.className = `prof-card${isMine ? " prof-card-mine" : ""}`;
-      card.setAttribute("role", "button");
-      card.setAttribute("tabindex", "0");
       card.innerHTML = `
         <div class="prof-card-cover prof-theme-${prof.id}" aria-hidden="true">
           <div class="prof-emblem-box">${visual.svg}</div>
@@ -1106,7 +1104,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <span class="prof-card-iot">${prof.iotNumber}</span>
           <span>${rightMeta}</span>
         </div>
-        <span class="prof-card-cta">Открыть инструктаж &rarr;</span>
+        <button type="button" class="prof-card-cta">Открыть инструктаж &rarr;</button>
       `;
       const helpBtn = card.querySelector(".prof-card-help");
       helpBtn.addEventListener("click", (e) => {
@@ -1115,13 +1113,6 @@ document.addEventListener("DOMContentLoaded", () => {
         helpBtn.setAttribute("aria-expanded", String(expanded));
       });
       card.addEventListener("click", () => openProfession(prof, "video", true));
-      card.addEventListener("keydown", (e) => {
-        if (e.target !== card) return;
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openProfession(prof, "video", true);
-        }
-      });
       professionsGrid.appendChild(card);
     });
     updateHomeDashboard();
@@ -1336,6 +1327,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (currentBriefing.id === "vvodny") {
       briefingStatusPill.textContent = "Видеоролик доступен";
       const videoSrc = "media/videos/vvodny.mp4?v=44";
+      const posterSrc = `media/scenes/${currentProfession.id}.webp`;
+      if (briefingVideo.getAttribute("poster") !== posterSrc) {
+        briefingVideo.setAttribute("poster", posterSrc);
+      }
       if (briefingVideo.getAttribute("src") !== videoSrc) {
         briefingVideo.setAttribute("src", videoSrc);
         briefingVideo.load();
