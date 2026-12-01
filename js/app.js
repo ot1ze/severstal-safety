@@ -13,6 +13,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const HAZARDS_KEY = "severstal_hazard_reports_v1";
   const SYSTEM_HAZARDS_ID = "__system_hazards__";
   const EXAM_VALID_DAYS = 30;
+  let heroDueIdx = 0;
+  let heroHazardIdx = 0;
+  let pendingHazardPhotos = [];
   // Пароль администратора ot1ze (141otz141) и пароль к файлам ИОТ (CHSUtest) - SHA-256
   const ADMIN_PASS_HASH = "ec95e177f99cec044567e838340bae7a4c89371963d7c72bb9b3a48b3bf0ac04";
   const DOCS_PASS_HASH = "25e41fe823700e204bedef5118c42054bf7606d2f3a94df0458042bda8755644";
@@ -5439,7 +5442,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const hazardPhotoCountLbl = document.getElementById("hazardPhotoCountLbl");
 
   const MAX_HAZARD_PHOTOS = 10;
-  let pendingHazardPhotos = [];
 
   function renderHazardPhotoPreviews() {
     if (hazardPhotoCountLbl) {
@@ -5605,9 +5607,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     return card;
   }
-
-  let heroDueIdx = 0;
-  let heroHazardIdx = 0;
 
   function buildHeroPager(total, currentIdx, onChange) {
     if (total <= 1) return null;
