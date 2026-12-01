@@ -2,15 +2,15 @@
 // Кэширует интерфейс, данные инструкций, картинки СИЗ и QR-коды.
 // Тяжёлые видео и PDF не кэшируются заранее, чтобы не перегружать память телефона.
 
-const CACHE_NAME = "severstal-ot-v124";
+const CACHE_NAME = "severstal-ot-v125";
 
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./css/style.css?v=124",
-  "./js/data.js?v=124",
-  "./js/app.js?v=124",
+  "./css/style.css?v=125",
+  "./js/data.js?v=125",
+  "./js/app.js?v=125",
   "./media/brand/logo_color.png",
   "./media/brand/logo_white.png",
   "./media/brand/symbol_red.png",
@@ -75,20 +75,7 @@ const CORE_ASSETS = [
   "./media/ppe_trainer/steelmaker_2_3.webp",
   "./media/ppe_trainer/steelmaker_3_1.webp",
   "./media/ppe_trainer/steelmaker_3_2.webp",
-  "./media/ppe_trainer/steelmaker_3_3.webp",
-  "./media/ppe_trainer/distr_cap_nohelmet.webp",
-  "./media/ppe_trainer/distr_dark_jacket.webp",
-  "./media/ppe_trainer/distr_dust_mask.webp",
-  "./media/ppe_trainer/distr_loose_hoodie.webp",
-  "./media/ppe_trainer/distr_metal_tools.webp",
-  "./media/ppe_trainer/distr_music_earbuds.webp",
-  "./media/ppe_trainer/distr_rubber_boots.webp",
-  "./media/ppe_trainer/distr_sneakers.webp",
-  "./media/ppe_trainer/distr_sunglasses.webp",
-  "./media/ppe_trainer/distr_thin_cotton_gloves.webp",
-  "./media/ppe_trainer/distr_waist_belt.webp",
-  "./media/ppe_trainer/corr_loto_lock.webp",
-  "./media/ppe_trainer/corr_winter_cleats.webp"
+  "./media/ppe_trainer/steelmaker_3_3.webp"
 ];
 
 self.addEventListener("install", (event) => {

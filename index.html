@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=124">
+  <link rel="stylesheet" href="css/style.css?v=125">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -563,7 +563,7 @@
           <!-- РАЗДЕЛ 3: Риски TOP-10 и Запреты ИОТ -->
           <div id="secPanelRisks" class="stage-panel" role="tabpanel" hidden>
             <div class="stage-head">
-              <h3>Главные риски (TOP-10) и категорические запреты ИОТ</h3>
+              <h3>Ключевые риски и категорические запреты ИОТ</h3>
               <div class="risk-head-tools">
                 <button type="button" id="openSafetyFromRisksBtn" class="btn btn-secondary btn-sm">Знаки и бирочная система</button>
                 <button type="button" id="openHazardFromRisksBtn" class="btn btn-primary-sm">Сообщить об опасности</button>
@@ -630,7 +630,10 @@
                 <strong id="shiftModeTitle">Режим «Перед сменой» (30-60 сек)</strong>
                 <div id="shiftTimeMeta" class="shift-time-meta">Отметьте первый пункт или нажмите «Начать проверку», чтобы зафиксировать время начала смены.</div>
               </div>
-              <button type="button" id="shiftActionBtn" class="btn btn-primary-sm">Начать проверку</button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="shiftActionBtn" class="btn btn-primary-sm">Начать проверку</button>
+                <button type="button" id="resetChecklistBtn" class="btn btn-secondary btn-sm">Сбросить</button>
+              </div>
             </div>
             <ul id="checklistItems" class="checklist"></ul>
           </div>
@@ -1297,7 +1300,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=124"></script>
-  <script src="js/app.js?v=124"></script>
+  <script src="js/data.js?v=125"></script>
+  <script src="js/app.js?v=125"></script>
 </body>
 </html>

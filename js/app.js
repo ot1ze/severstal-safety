@@ -1559,6 +1559,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderPpeTab();
     renderPpeTrainer();
     renderEmergencyCases();
+    renderQuiz(currentProfession.quiz);
     renderDocsState();
     updateSidebarBadges();
     renderProfOnboardingState(false);
@@ -1787,7 +1788,6 @@ document.addEventListener("DOMContentLoaded", () => {
       .join("");
 
     renderChecklist();
-    renderQuiz(currentProfession.quiz);
   }
 
   const ppeTrainerBox = document.getElementById("ppeTrainerBox");
@@ -1808,7 +1808,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let stepIdx = 0;
     let solvedCount = 0;
     const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=75`;
-    const hasPhotos = true;
+    const hasPhotos = currentProfession.id === "steelmaker";
 
     // Новая попытка: снимаем прошлый зачёт, чтобы статус в профиле честно обнулился
     function resetTrainerAttempt() {
@@ -2050,8 +2050,8 @@ document.addEventListener("DOMContentLoaded", () => {
       "roller_1", "roller_2", "roller_3", "roller_4",
       "mechanic_1", "mechanic_2", "mechanic_3", "mechanic_4",
       "blast_furnace_1", "blast_furnace_2", "blast_furnace_3", "blast_furnace_4",
-      "electrician_1", "electrician_2",
-      "belaz_1", "belaz_2"
+      "electrician_1", "electrician_2", "electrician_3", "electrician_4",
+      "belaz_1", "belaz_2", "belaz_3", "belaz_4"
     ]);
 
     ppeTabCards.innerHTML = currentProfession.ppe
@@ -2101,20 +2101,39 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target === imageZoomDialog) imageZoomDialog.close();
   });
 
-  // Аварии / ЧС (6 подробных кейсов)
+  // Аварии / ЧС (6 подробных кейсов — аккордеон + кликабельные телефоны)
+  function linkifyEmergencyPhones(text) {
+    return String(text || "").replace(/\b(\d{2}-\d{2}-\d{2})\b/g, '<a class="emerg-tel-link" href="tel:$1">$1</a>');
+  }
+
   function renderEmergencyCases() {
     const cases = currentProfession.emergencies || [];
     emergencyCasesList.innerHTML = cases
       .map(
-        (c) => `
-      <div class="emerg-case-card">
-        <div class="emerg-case-title">${c.title}</div>
-        <div class="emerg-case-cause"><strong>Причина:</strong> ${c.cause}</div>
-        <ol>${c.steps.map((s) => `<li>${s}</li>`).join("")}</ol>
+        (c, idx) => `
+      <div class="emerg-case-card${idx === 0 ? " is-open" : ""}">
+        <button type="button" class="emerg-case-toggle" aria-expanded="${idx === 0 ? "true" : "false"}">
+          <span class="emerg-case-title">${c.title}</span>
+          <span class="emerg-case-chevron" aria-hidden="true">&#9660;</span>
+        </button>
+        <div class="emerg-case-body">
+          <div class="emerg-case-cause"><strong>Причина:</strong> ${linkifyEmergencyPhones(c.cause)}</div>
+          <ol>${c.steps.map((s) => `<li>${linkifyEmergencyPhones(s)}</li>`).join("")}</ol>
+        </div>
       </div>
     `
       )
       .join("");
+
+    emergencyCasesList.querySelectorAll(".emerg-case-toggle").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const card = btn.closest(".emerg-case-card");
+        if (!card) return;
+        const nextOpen = !card.classList.contains("is-open");
+        card.classList.toggle("is-open", nextOpen);
+        btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+      });
+    });
   }
 
   // Режим «Перед сменой» + чек-лист (выделение критичных пунктов и таймер смены)
@@ -2243,6 +2262,20 @@ document.addEventListener("DOMContentLoaded", () => {
     renderShiftBar(checkedCount, total);
   }
 
+  const resetChecklistBtn = document.getElementById("resetChecklistBtn");
+  if (resetChecklistBtn) {
+    resetChecklistBtn.addEventListener("click", () => {
+      if (!currentProfession) return;
+      currentProfession.checklist.forEach((_, idx) => {
+        delete progress.checks[`${currentProfession.id}_${idx}`];
+      });
+      if (progress.shiftSessions) delete progress.shiftSessions[currentProfession.id];
+      saveProgress();
+      renderChecklist();
+      updateHomeDashboard();
+    });
+  }
+
   function updateChecklistCounter() {
     const total = currentProfession.checklist.length;
     let checkedCount = 0;
@@ -2295,24 +2328,24 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         <div class="poster-head-right">
           <img src="media/professions_square/${currentProfession.id}.webp" alt="" class="poster-prof-img">
-          <span class="poster-risk-badge">TOP-10 РИСКОВ</span>
+          <span class="poster-risk-badge">КЛЮЧЕВЫЕ РИСКИ</span>
         </div>
       </div>
       <div class="poster-grid">
         <div class="poster-box poster-box-risk">
-          <h5>&#9888; Главные опасности</h5>
+          <h5><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Главные опасности</h5>
           <ul>${risks.map((r) => `<li>${r}</li>`).join("")}</ul>
         </div>
         <div class="poster-box poster-box-ppe">
-          <h5>&#129466; Обязательные СИЗ</h5>
+          <h5><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Обязательные СИЗ</h5>
           <ul>${ppe.map((p) => `<li>${p}</li>`).join("")}</ul>
         </div>
         <div class="poster-box poster-box-forbidden">
-          <h5>&#128683; Запрещено (ИОТ)</h5>
+          <h5><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>Запрещено (ИОТ)</h5>
           <ul>${forbidden.map((f) => `<li>${f}</li>`).join("")}</ul>
         </div>
         <div class="poster-box poster-box-emergency">
-          <h5>&#128680; Действия при ЧС</h5>
+          <h5><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Действия при ЧС</h5>
           <ol>${emergency.map((e) => `<li>${e}</li>`).join("")}</ol>
         </div>
       </div>
@@ -5332,14 +5365,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (safetyTabLoto) {
+      const curId = currentProfession ? currentProfession.id : "";
+      const sortedLoto = [...st.lotoProfExamples].sort((a, b) => (a.profId === curId ? -1 : b.profId === curId ? 1 : 0));
       safetyTabLoto.innerHTML = `
-        <div class="loto-hero-card">
-          <img src="media/ppe_trainer/corr_loto_lock.webp?v=124" alt="Блокировка LOTO: замок, бирка и сигнальная лента" class="loto-hero-img" width="68" height="68" loading="lazy">
-          <div>
-            <strong style="font-size:0.9rem;">Принцип LOTO (Lockout / Tagout)</strong>
-            <div class="muted" style="font-size:0.82rem; margin-top:2px;">Личный замок и бирка на отключающем устройстве гарантируют, что оборудование не запустят во время осмотра или ремонта.</div>
-          </div>
-        </div>
         <h4 class="safety-subhead">5 обязательных шагов бирочной системы и блокировки</h4>
         <div class="loto-steps-list">
           ${st.lotoSteps
@@ -5358,11 +5386,11 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         <h4 class="safety-subhead">Применение в наших 6 профессиях</h4>
         <div class="loto-prof-grid">
-          ${st.lotoProfExamples
+          ${sortedLoto
             .map(
               (ex) => `
-            <div class="loto-prof-item">
-              <strong class="loto-prof-title">${ex.title}</strong>
+            <div class="loto-prof-item${ex.profId === curId ? " is-current" : ""}">
+              <strong class="loto-prof-title">${ex.title}${ex.profId === curId ? '<span class="loto-current-badge">Ваш участок</span>' : ""}</strong>
               <div class="muted" style="font-size:0.82rem; margin-top:2px;">${ex.detail}</div>
             </div>
           `

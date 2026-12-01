@@ -9011,6 +9011,7 @@ html.dark-theme:not(.workshop-mode) .glossary-tab-search {
   display: grid;
   grid-template-columns: 1fr;
   gap: 8px;
+  margin-top: 0;
 }
 
 .split-hero.is-manager-mode .dash-footer-actions .btn,
@@ -9289,4 +9290,84 @@ html.dark-theme:not(.workshop-mode) .loto-hero-card {
     max-height: 92vh;
     max-height: 92dvh;
   }
+}
+
+/* =========================================================
+   v125: Аккордеон ЧС, tel-ссылки, подсветка LOTO и сброс чек-листа
+   ========================================================= */
+.emerg-case-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.emerg-case-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.emerg-case-chevron {
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  opacity: 0.7;
+  transition: transform 0.2s ease;
+}
+
+.emerg-case-card.is-open .emerg-case-chevron {
+  transform: rotate(180deg);
+}
+
+.emerg-case-body {
+  padding: 0 14px 12px;
+}
+
+.emerg-case-card:not(.is-open) .emerg-case-body {
+  display: none;
+}
+
+.emerg-tel-link {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(227, 6, 19, 0.12);
+  color: #e30613;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+html.dark-theme:not(.workshop-mode) .emerg-tel-link {
+  background: rgba(248, 113, 113, 0.18);
+  color: #fca5a5;
+}
+
+.loto-prof-item.is-current {
+  border-color: var(--primary);
+  background: rgba(10, 70, 148, 0.08);
+  box-shadow: 0 0 0 1px rgba(10, 70, 148, 0.25);
+}
+
+html.dark-theme:not(.workshop-mode) .loto-prof-item.is-current {
+  border-color: #60a5fa;
+  background: rgba(37, 99, 235, 0.2);
+}
+
+.loto-current-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--primary);
+  color: #fff;
+  vertical-align: middle;
 }
