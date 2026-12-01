@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=120">
+  <link rel="stylesheet" href="css/style.css?v=121">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -173,18 +173,21 @@
         <div class="hero-manager-left" id="heroManagerLeft" hidden>
           <div class="hero-due-panel" id="heroDuePanel">
             <div class="hero-hazards-head">
-              <div>
+              <div class="hero-head-text">
                 <div class="dash-title-line">Требуется обучение (просрочено или ≤ 7 дн.)</div>
                 <div class="hero-hazards-sub" id="heroDueSub">Работники без допуска или со скорой пересдачей</div>
               </div>
-              <button type="button" id="heroDueOpenAllBtn" class="btn btn-hero-ghost-sm">Все работники</button>
             </div>
             <div id="heroDueList" class="hero-due-list"></div>
+            <div class="hero-due-footer">
+              <button type="button" id="heroDueOpenAllBtn" class="btn btn-hero-ghost-sm">Все работники</button>
+              <div id="heroDuePagerSlot"></div>
+            </div>
           </div>
 
           <div class="hero-hazards-panel" id="heroHazardsPanel">
             <div class="hero-hazards-head">
-              <div>
+              <div class="hero-head-text">
                 <div class="dash-title-line">Сигналы об опасностях («Охота на риски»)</div>
                 <div class="hero-hazards-sub" id="heroHazardsSub">Оперативные сообщения работников с фото и статусами</div>
               </div>
@@ -1284,7 +1287,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=120"></script>
-  <script src="js/app.js?v=120"></script>
+  <script src="js/data.js?v=121"></script>
+  <script src="js/app.js?v=121"></script>
 </body>
 </html>

@@ -9067,6 +9067,47 @@ html.dark-theme:not(.workshop-mode) .glossary-tab-search {
   text-align: center;
 }
 
+/* Шапка и футер карточек руководителя: кнопки всегда сверху справа, низ — «Все работники» + стрелки */
+.hero-hazards-head {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.hero-head-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.hero-hazards-actions {
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+
+.hero-due-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.hero-due-list,
+.split-hero.is-manager-mode .hero-hazards-list {
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
+}
+
+@media (max-width: 520px) {
+  .hero-hazards-head {
+    flex-wrap: wrap;
+  }
+  .hero-hazards-actions {
+    margin-left: auto;
+  }
+}
+
 /* Квадратная кнопка прикрепления фото (64x64) и лента до 10 фото */
 .hazard-photo-add-tile {
   width: 64px;

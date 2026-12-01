@@ -5679,6 +5679,8 @@ document.addEventListener("DOMContentLoaded", () => {
         : `Все ${scoped.length} работников допущены на сегодня ✓`;
     }
 
+    const pagerSlot = document.getElementById("heroDuePagerSlot");
+    if (pagerSlot) pagerSlot.innerHTML = "";
     listEl.innerHTML = "";
     if (!dueItems.length) {
       listEl.innerHTML = `<div class="hero-hazards-empty">Все работники прошли обучение и отметили чек-лист на сегодня.</div>`;
@@ -5705,7 +5707,10 @@ document.addEventListener("DOMContentLoaded", () => {
       heroDueIdx = next;
       renderHeroDueWorkers();
     });
-    if (pager) listEl.appendChild(pager);
+    if (pager) {
+      if (pagerSlot) pagerSlot.appendChild(pager);
+      else listEl.appendChild(pager);
+    }
   }
 
   if (heroDueOpenAllBtn) {
