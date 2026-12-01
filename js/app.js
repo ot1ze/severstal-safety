@@ -739,30 +739,37 @@ document.addEventListener("DOMContentLoaded", () => {
     {
       targetSelector: ".header-actions",
       pointerText: "↑ Шапка: SOS, поиск, настройки и профиль",
-      title: "Верхнее меню: экстренная помощь, настройки и профиль",
-      desc: "Здесь под рукой: SOS (экстренные телефоны и форма «Сообщить об опасности»), быстрый поиск (Ctrl+K), Настройки ⚙ (тёмная тема, режим «В цеху» и фон) и Профиль (Работник, Мастер, ОТиПБ или Админ).",
+      title: "1. Верхнее меню: SOS, поиск, настройки и профиль",
+      desc: "Здесь под рукой: SOS (экстренные телефоны + форма «Сообщить об опасности» с прикреплением до 10 фото), быстрый поиск (Ctrl+K), Настройки ⚙ (тёмная тема, режим «В цеху», фон) и Личный кабинет (Работник, Мастер, ОТиПБ или Админ).",
       hint: "Подсвечено верхнее меню ↑"
     },
     {
       targetSelector: "#heroDashboard",
-      pointerText: "↓ Ваш статус, допуск и контроль",
-      title: "Личный статус, роли и цикл 30 дней",
-      desc: "У Работника здесь отображается готовность (Тренажёр СИЗ, Экзамен на 30 дней, ежедневный Чек-лист смены) и выбранная профессия. У Мастера и ОТиПБ — сводка по работникам и переход в контроль допусков.",
-      hint: "Подсвечен блок статуса ↓"
+      pointerText: "↓ Статус, контроль и сигналы",
+      title: "2. Персональная панель по вашей роли",
+      desc: "У Работника — готовность (Тренажёр СИЗ, Экзамен на 30 дней, ежедневный Чек-лист). У Мастера, ОТиПБ и Админа — список работников, которым нужно обучение (или ≤ 7 дней), лента сигналов об опасностях с фото, Методичка и Электронный журнал.",
+      hint: "Подсвечена главная панель ↓"
     },
     {
       targetSelector: "#riskFilterBar",
       pointerText: "↓ Фильтры рисков",
-      title: "Быстрый отбор по смертельным рискам TOP-10",
-      desc: "Нажимайте на нужный риск (расплав, газ CO, электроток, высота) или вводите название цеха/ИОТ в поиск справа.",
+      title: "3. Быстрый отбор по смертельным рискам TOP-10",
+      desc: "Нажимайте на нужный риск (расплав, газ CO, электроток, высота) или вводите название цеха/ИОТ в строку поиска справа.",
       hint: "Подсвечена панель фильтров ↓"
     },
     {
       targetSelector: "#professionsGrid",
-      pointerText: "↓ Выберите профессию",
-      title: "6 профессий с реальными ИОТ",
-      desc: "Выбранная профессия Работника и Мастера выделена рамкой и идёт первой в списке. Внутри: видео, СИЗ с иллюстрациями и тренажёром, риски, 6 ЧС, ежедневный чек-лист, тест («Обучение», «Экзамен» и «Стоп-право»), плакат и официальные PDF.",
+      pointerText: "↓ 6 профессий и кнопка «?»",
+      title: "4. Каталог из 6 профессий с реальными ИОТ",
+      desc: "Выбранная профессия Работника и Мастера выделена синей рамкой и идёт первой в списке (у ОТиПБ и Админа приоритета нет). Кнопка «?» раскрывает цех, номер ИОТ и краткое описание.",
       hint: "Подсвечен каталог профессий ↓"
+    },
+    {
+      targetSelector: ".feedback-banner",
+      pointerText: "↓ Оценка проекта",
+      title: "5. Оценка и обратная связь",
+      desc: "После работы с порталом вы можете поставить оценку от 1 до 5★ и оставить предложение по улучшению материалов.",
+      hint: "Подсвечен блок оценки ↓"
     }
   ];
 
@@ -936,34 +943,41 @@ document.addEventListener("DOMContentLoaded", () => {
   // Интерактивный гид внутри вкладки специальности (что где находится и что внутри разделов)
   const PROF_ONBOARDING_STEPS = [
     {
+      getTarget: () => document.querySelector(".prof-header-card"),
+      pointerText: "↓ Шапка профессии",
+      title: "1. Профессия, разряд и справка по ИОТ",
+      desc: "Здесь отображается выбранная специальность, разряд и кнопка «? О профессии и ИОТ». На широких экранах ПК эта строка остаётся закреплённой сверху при прокрутке.",
+      hint: "Подсвечена шапка профессии ↓"
+    },
+    {
       getTarget: () => {
         const btns = document.getElementById("briefingButtons");
         return btns && !btns.closest(".stage-panel")?.hidden ? btns : document.querySelector(".content-stage");
       },
       pointerText: "↓ 5 видов инструктажа (в «Видео»)",
-      title: "1. Выберите нужный вид инструктажа",
-      desc: "Во вкладке «Видео-инструктаж» собраны 5 программ по ГОСТ (Вводный с роликом, Первичный, Повторный, Внеплановый, Целевой) и кнопки «Когда и кто проводит» и «Главный акцент».",
+      title: "2. Виды инструктажа по ГОСТ 12.0.004",
+      desc: "Во вкладке «Видео-инструктаж» собраны 5 программ (Вводный с видеороликом, Первичный, Повторный, Внеплановый, Целевой) и кнопки «Когда и кто проводит» и «Главный акцент».",
       hint: "Подсвечена панель инструктажей ↓"
     },
     {
       getTarget: () =>
         window.innerWidth <= 820 ? document.getElementById("mobileBottomNav") || document.querySelector(".mobile-drawer-bar") : document.getElementById("sidebarNav"),
       pointerText: "↓ Меню всех разделов",
-      title: "2. Меню разделов профессии",
-      desc: "В группе «Изучить»: видео, обязательные СИЗ, риски (и знаки/бирочная система), ошибки и 6 сценариев ЧС. В «Проверить себя»: Тренажёр СИЗ, ежедневный Чек-лист смены и Тест (включая «Экзамен» на 30 дней и «Стоп-право»). На телефоне снизу есть быстрая панель в 1 тап!",
+      title: "3. Меню разделов: Изучить, Проверить и Материалы",
+      desc: "«Изучить»: Видео, СИЗ, Риски (и кнопка «Сообщить об опасности» с фото), Популярные ошибки, Аварии и ЧС (6). «Проверить себя»: Тренажёр СИЗ, ежедневный Чек-лист и Тест (18 + «Стоп-право»). «Материалы»: Плакат, Официальные ИОТ, Знаки и бирки LOTO, Глоссарий терминов.",
       hint: "Подсвечено меню разделов ↓"
     },
     {
       getTarget: () => document.querySelector(".content-stage"),
       pointerText: "↓ Рабочая область",
-      title: "3. Материалы, тренажёр, чек-лист и экзамен",
-      desc: "Нажимайте на картинки СИЗ для увеличения, отмечайте ежедневный чек-лист перед сменой, а для зачёта в профиль на 30 дней сдайте «Режим экзамена».",
+      title: "4. Тренировка, ежедневный чек-лист и экзамен на 30 дней",
+      desc: "Картинки СИЗ увеличиваются по клику. Чек-лист смены сбрасывается каждый день. В зачёт профиля и допуска идёт только «Режим экзамена» (действует 30 дней), а «Режим обучения» служит для тренировки.",
       hint: "Подсвечена рабочая область ↓"
     },
     {
       getTarget: () => document.getElementById("copyDeepLinkBtn") || document.getElementById("backToHomeBtn"),
       pointerText: "↑ Ссылка на раздел и возврат",
-      title: "4. Прямая ссылка на раздел и возврат",
+      title: "5. Прямая ссылка и возврат к списку",
       desc: "Нажмите «Ссылка», чтобы отправить коллеге прямой адрес этого раздела, или «← Все профессии», чтобы вернуться на главную.",
       hint: "Подсвечены кнопки навигации ↑"
     }
@@ -1095,7 +1109,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const dashIotFlag = document.getElementById("dashIotFlag");
     const splitHero = document.getElementById("splitHero");
     const heroMainIntro = document.getElementById("heroMainIntro");
-    const heroHazardsPanel = document.getElementById("heroHazardsPanel");
+    const heroManagerLeft = document.getElementById("heroManagerLeft");
     const dashManagerTools = document.getElementById("dashManagerTools");
 
     const isRoleManager = Boolean(
@@ -1104,7 +1118,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (splitHero) splitHero.classList.toggle("is-manager-mode", isRoleManager);
     if (heroMainIntro) heroMainIntro.hidden = isRoleManager;
-    if (heroHazardsPanel) heroHazardsPanel.hidden = !isRoleManager;
+    if (heroManagerLeft) heroManagerLeft.hidden = !isRoleManager;
     if (dashManagerTools) dashManagerTools.hidden = !isRoleManager;
 
     if (!acc && !adminActive) {
@@ -1149,6 +1163,7 @@ document.addEventListener("DOMContentLoaded", () => {
       dashNextStepIco.innerHTML = DASH_STEP_ICONS.done;
       dashNextStep.dataset.sec = "__open_admin__";
       dashNextStep.classList.remove("is-done");
+      if (typeof renderHeroDueWorkers === "function") renderHeroDueWorkers();
       if (typeof renderHeroHazardsFeed === "function") renderHeroHazardsFeed();
       return;
     }
@@ -1211,6 +1226,7 @@ document.addEventListener("DOMContentLoaded", () => {
         dashNextStep.dataset.sec = "__open_team__";
         dashNextStep.classList.add("is-done");
       }
+      if (typeof renderHeroDueWorkers === "function") renderHeroDueWorkers();
       if (typeof renderHeroHazardsFeed === "function") renderHeroHazardsFeed();
       return;
     }
@@ -5427,43 +5443,86 @@ document.addEventListener("DOMContentLoaded", () => {
   const heroHazardsSub = document.getElementById("heroHazardsSub");
   const heroHazardAddBtn = document.getElementById("heroHazardAddBtn");
   const heroHazardRefreshBtn = document.getElementById("heroHazardRefreshBtn");
+  const heroDueOpenAllBtn = document.getElementById("heroDueOpenAllBtn");
+  const hazardPhotoCountLbl = document.getElementById("hazardPhotoCountLbl");
 
-  let pendingHazardPhoto = "";
+  const MAX_HAZARD_PHOTOS = 10;
+  let pendingHazardPhotos = [];
 
-  function clearHazardPhoto() {
-    pendingHazardPhoto = "";
-    if (hazardPhotoInput) hazardPhotoInput.value = "";
-    if (hazardPhotoPreview) hazardPhotoPreview.src = "";
-    if (hazardPhotoPreviewWrap) hazardPhotoPreviewWrap.hidden = true;
+  function renderHazardPhotoPreviews() {
+    if (hazardPhotoCountLbl) {
+      hazardPhotoCountLbl.textContent = `${pendingHazardPhotos.length}/${MAX_HAZARD_PHOTOS}`;
+    }
+    if (hazardPhotoBtn) {
+      hazardPhotoBtn.disabled = pendingHazardPhotos.length >= MAX_HAZARD_PHOTOS;
+    }
+    if (!hazardPhotoPreviewWrap) return;
+    if (!pendingHazardPhotos.length) {
+      hazardPhotoPreviewWrap.innerHTML = "";
+      hazardPhotoPreviewWrap.hidden = true;
+      return;
+    }
+    hazardPhotoPreviewWrap.hidden = false;
+    hazardPhotoPreviewWrap.innerHTML = "";
+    pendingHazardPhotos.forEach((src, idx) => {
+      const box = document.createElement("div");
+      box.className = "hazard-photo-preview-wrap";
+      box.innerHTML = `
+        <img class="hazard-photo-preview" src="${src}" alt="Фото ${idx + 1}">
+        <button type="button" class="hazard-photo-clear" title="Убрать фото">&times;</button>
+      `;
+      box.querySelector(".hazard-photo-clear").addEventListener("click", () => {
+        pendingHazardPhotos.splice(idx, 1);
+        renderHazardPhotoPreviews();
+      });
+      hazardPhotoPreviewWrap.appendChild(box);
+    });
   }
 
-  if (hazardPhotoBtn && hazardPhotoInput) {
-    hazardPhotoBtn.addEventListener("click", () => hazardPhotoInput.click());
-    hazardPhotoInput.addEventListener("change", () => {
-      const file = hazardPhotoInput.files && hazardPhotoInput.files[0];
-      if (!file) return;
+  function clearHazardPhoto() {
+    pendingHazardPhotos = [];
+    if (hazardPhotoInput) hazardPhotoInput.value = "";
+    renderHazardPhotoPreviews();
+  }
+
+  function compressHazardFile(file) {
+    return new Promise((resolve) => {
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const maxSide = 640;
+          const maxSide = 520;
           const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
           const canvas = document.createElement("canvas");
           canvas.width = Math.max(1, Math.round(img.width * scale));
           canvas.height = Math.max(1, Math.round(img.height * scale));
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          pendingHazardPhoto = canvas.toDataURL("image/jpeg", 0.7);
-          if (hazardPhotoPreview) hazardPhotoPreview.src = pendingHazardPhoto;
-          if (hazardPhotoPreviewWrap) hazardPhotoPreviewWrap.hidden = false;
+          resolve(canvas.toDataURL("image/jpeg", 0.65));
         };
+        img.onerror = () => resolve("");
         img.src = reader.result;
       };
+      reader.onerror = () => resolve("");
       reader.readAsDataURL(file);
     });
   }
-  if (hazardPhotoClearBtn) {
-    hazardPhotoClearBtn.addEventListener("click", clearHazardPhoto);
+
+  if (hazardPhotoBtn && hazardPhotoInput) {
+    hazardPhotoBtn.addEventListener("click", () => {
+      if (pendingHazardPhotos.length < MAX_HAZARD_PHOTOS) hazardPhotoInput.click();
+    });
+    hazardPhotoInput.addEventListener("change", async () => {
+      const files = Array.from(hazardPhotoInput.files || []);
+      const freeSlots = MAX_HAZARD_PHOTOS - pendingHazardPhotos.length;
+      const toProcess = files.slice(0, Math.max(0, freeSlots));
+      for (const file of toProcess) {
+        const dataUrl = await compressHazardFile(file);
+        if (dataUrl) pendingHazardPhotos.push(dataUrl);
+      }
+      hazardPhotoInput.value = "";
+      renderHazardPhotoPreviews();
+    });
   }
 
   if (hazardAreaSelect) {
@@ -5479,7 +5538,14 @@ document.addEventListener("DOMContentLoaded", () => {
     imageZoomDialog.showModal();
   }
 
+  function getHazardItemPhotos(item) {
+    if (Array.isArray(item.photos) && item.photos.length) return item.photos;
+    if (item.photo) return [item.photo];
+    return [];
+  }
+
   function buildHazardCardEl(item, compactHero = false) {
+    const photos = getHazardItemPhotos(item);
     const card = document.createElement("div");
     card.className = "hazard-card" + (item.urgent ? " urgent" : "") + (item.resolved ? " resolved" : "") + (compactHero ? " is-hero-card" : "");
     card.innerHTML = `
@@ -5488,34 +5554,39 @@ document.addEventListener("DOMContentLoaded", () => {
         <span class="hazard-status-pill">${item.resolved ? "Устранено" : item.urgent ? "Критично • Стоп-право" : "Новый сигнал"}</span>
       </div>
       <div class="hazard-type-line">${esc(item.type)}</div>
-      <div class="hazard-body-row">
-        <div class="hazard-desc-col">
-          <div class="hazard-desc-txt">${esc(item.desc)}</div>
-          <div class="hazard-meta-row">
-            <span class="muted" style="font-size:0.74rem;">${esc(item.date)} • ${esc(item.author)}</span>
-            <div class="hazard-card-btns">
-              ${
-                !item.resolved
-                  ? `<button type="button" class="btn btn-secondary btn-sm hazard-resolve-btn">Устранено</button>`
-                  : ""
-              }
-              <button type="button" class="btn btn-secondary btn-sm hazard-del-btn" title="Удалить сигнал">&times;</button>
-            </div>
-          </div>
+      <div class="hazard-desc-txt">${esc(item.desc)}</div>
+      ${
+        photos.length
+          ? `<div class="hazard-card-thumbs">
+              ${photos
+                .map(
+                  (src, idx) => `
+                <button type="button" class="hazard-photo-thumb-btn" data-pidx="${idx}" title="Открыть фото ${idx + 1}">
+                  <img src="${src}" alt="Фото ${idx + 1}" class="hazard-photo-thumb">
+                </button>`
+                )
+                .join("")}
+            </div>`
+          : ""
+      }
+      <div class="hazard-meta-row">
+        <span class="muted" style="font-size:0.74rem;">${esc(item.date)} • ${esc(item.author)}</span>
+        <div class="hazard-card-btns">
+          ${
+            !item.resolved
+              ? `<button type="button" class="btn btn-secondary btn-sm hazard-resolve-btn">Устранено</button>`
+              : ""
+          }
+          <button type="button" class="btn btn-secondary btn-sm hazard-del-btn" title="Удалить сигнал">&times;</button>
         </div>
-        ${
-          item.photo
-            ? `<button type="button" class="hazard-photo-thumb-btn" title="Открыть фото">
-                <img src="${item.photo}" alt="Фото нарушения" class="hazard-photo-thumb">
-              </button>`
-            : ""
-        }
       </div>
     `;
-    const thumbBtn = card.querySelector(".hazard-photo-thumb-btn");
-    if (thumbBtn && item.photo) {
-      thumbBtn.addEventListener("click", () => openHazardZoom(item.photo, `${item.area} — ${item.type}`));
-    }
+    card.querySelectorAll(".hazard-photo-thumb-btn").forEach((btn) => {
+      const idx = Number(btn.dataset.pidx);
+      if (photos[idx]) {
+        btn.addEventListener("click", () => openHazardZoom(photos[idx], `${item.area} — фото ${idx + 1}/${photos.length}`));
+      }
+    });
     const resBtn = card.querySelector(".hazard-resolve-btn");
     if (resBtn) {
       resBtn.addEventListener("click", () => {
@@ -5541,6 +5612,84 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
     return card;
+  }
+
+  function renderHeroDueWorkers() {
+    const listEl = document.getElementById("heroDueList");
+    const subEl = document.getElementById("heroDueSub");
+    if (!listEl) return;
+
+    const acc = getActiveAccount();
+    const adminActive = isAdminSession() && !acc;
+    const role = adminActive ? "admin" : acc ? getAccountRole(acc) : "guest";
+    const approved = adminActive ? true : acc ? isAccountApproved(acc) : false;
+
+    if (!approved && (role === "master" || role === "ot")) {
+      if (subEl) subEl.textContent = "Список откроется после подтверждения роли";
+      listEl.innerHTML = `<div class="hero-hazards-empty">Ожидает одобрения администратора.</div>`;
+      return;
+    }
+
+    const allWorkers = loadAccounts().filter((w) => getAccountRole(w) === "worker");
+    const scoped = role === "master" && acc ? allWorkers.filter((w) => w.profId === acc.profId) : allWorkers;
+
+    const dueItems = [];
+    scoped.forEach((w) => {
+      const st = computeAccountStatus(w);
+      const ex = st.examInfo;
+      const reasons = [];
+      let priority = 3;
+
+      if (ex.expired) {
+        reasons.push("Экзамен просрочен");
+        priority = 0;
+      } else if (!ex.passed) {
+        reasons.push("Экзамен не сдан");
+        priority = 1;
+      } else if (ex.daysLeft <= 7) {
+        reasons.push(`Пересдача через ${ex.daysLeft} дн.`);
+        priority = 2;
+      }
+
+      if (!st.trainerPassed) reasons.push("Тренажёр СИЗ");
+      if (st.doneChecks < st.totalChecks) reasons.push(`Чек-лист ${st.doneChecks}/${st.totalChecks}`);
+
+      if (reasons.length) {
+        dueItems.push({ worker: w, st, reasons, priority });
+      }
+    });
+
+    dueItems.sort((a, b) => a.priority - b.priority);
+    if (subEl) {
+      subEl.textContent = dueItems.length
+        ? `Нужно обучение / проверка: ${dueItems.length} из ${scoped.length}`
+        : `Все ${scoped.length} работников допущены на сегодня ✓`;
+    }
+
+    if (!dueItems.length) {
+      listEl.innerHTML = `<div class="hero-hazards-empty">Все работники прошли обучение и отметили чек-лист на сегодня.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = dueItems
+      .map(({ worker, st, reasons, priority }) => {
+        const profName = splitProfTitleRank(st.prof.title).name;
+        const badgeCls = priority <= 1 ? "is-bad" : "is-warn";
+        return `
+          <div class="hero-due-row">
+            <div class="hero-due-main">
+              <strong>${esc(worker.fullName)}</strong>
+              <span class="hero-due-meta mono">Таб. №${esc(worker.tabNum || "—")} • ${esc(profName)}</span>
+            </div>
+            <span class="hero-due-pill ${badgeCls}">${esc(reasons.join(" · "))}</span>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  if (heroDueOpenAllBtn) {
+    heroDueOpenAllBtn.addEventListener("click", openTeamMonitorModal);
   }
 
   function renderHeroHazardsFeed() {
@@ -5614,6 +5763,7 @@ document.addEventListener("DOMContentLoaded", () => {
       heroHazardRefreshBtn.disabled = true;
       heroHazardRefreshBtn.textContent = "...";
       await syncAccountsFromCloud();
+      renderHeroDueWorkers();
       renderHeroHazardsFeed();
       heroHazardRefreshBtn.disabled = false;
       heroHazardRefreshBtn.textContent = "Обновить";
@@ -5634,7 +5784,7 @@ document.addEventListener("DOMContentLoaded", () => {
         profId: matchedProf ? matchedProf.id : "",
         type: hazardTypeSelect.value,
         desc,
-        photo: pendingHazardPhoto || "",
+        photos: [...pendingHazardPhotos],
         urgent: Boolean(hazardUrgentCheck && hazardUrgentCheck.checked),
         resolved: false,
         author: acc ? formatShortWorkerName(acc.fullName) : "Работник (гость)",

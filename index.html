@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=117">
+  <link rel="stylesheet" href="css/style.css?v=118">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -169,19 +169,32 @@
           </div>
         </div>
 
-        <!-- Лента опасностей на главном экране (видна только Мастеру, ОТиПБ и Админу вместо левой части hero) -->
-        <div class="hero-hazards-panel" id="heroHazardsPanel" hidden>
-          <div class="hero-hazards-head">
-            <div>
-              <div class="dash-title-line">Сигналы об опасностях («Охота на риски»)</div>
-              <div class="hero-hazards-sub" id="heroHazardsSub">Оперативные сообщения работников с фото и статусами</div>
+        <!-- Левая колонка для Мастера, ОТиПБ и Админа: работники к обучению (<=7 дн.) + сигналы об опасностях -->
+        <div class="hero-manager-left" id="heroManagerLeft" hidden>
+          <div class="hero-due-panel" id="heroDuePanel">
+            <div class="hero-hazards-head">
+              <div>
+                <div class="dash-title-line">Требуется обучение (просрочено или ≤ 7 дн.)</div>
+                <div class="hero-hazards-sub" id="heroDueSub">Работники без допуска или со скорой пересдачей</div>
+              </div>
+              <button type="button" id="heroDueOpenAllBtn" class="btn btn-hero-ghost-sm">Все работники</button>
             </div>
-            <div class="hero-hazards-actions">
-              <button type="button" id="heroHazardRefreshBtn" class="btn btn-hero-ghost-sm" title="Обновить из облака">Обновить</button>
-              <button type="button" id="heroHazardAddBtn" class="btn btn-hero-accent-sm">+ Сигнал</button>
-            </div>
+            <div id="heroDueList" class="hero-due-list"></div>
           </div>
-          <div id="heroHazardsList" class="hero-hazards-list"></div>
+
+          <div class="hero-hazards-panel" id="heroHazardsPanel">
+            <div class="hero-hazards-head">
+              <div>
+                <div class="dash-title-line">Сигналы об опасностях («Охота на риски»)</div>
+                <div class="hero-hazards-sub" id="heroHazardsSub">Оперативные сообщения работников с фото и статусами</div>
+              </div>
+              <div class="hero-hazards-actions">
+                <button type="button" id="heroHazardRefreshBtn" class="btn btn-hero-ghost-sm" title="Обновить из облака">Обновить</button>
+                <button type="button" id="heroHazardAddBtn" class="btn btn-hero-accent-sm">+ Сигнал</button>
+              </div>
+            </div>
+            <div id="heroHazardsList" class="hero-hazards-list"></div>
+          </div>
         </div>
 
         <!-- Правая часть Hero для гостя (без статуса обучения): приглашение создать профиль -->
@@ -1209,12 +1222,15 @@
           <textarea id="hazardDescInput" rows="2" required placeholder="Например: на проходе у конвертера №2 пролито масло, скользкий пол"></textarea>
         </label>
         <div class="hazard-photo-row">
-          <input type="file" id="hazardPhotoInput" accept="image/*" capture="environment" hidden>
-          <button type="button" id="hazardPhotoBtn" class="btn btn-secondary btn-sm">📷 Прикрепить фото</button>
-          <div id="hazardPhotoPreviewWrap" class="hazard-photo-preview-wrap" hidden>
-            <img id="hazardPhotoPreview" class="hazard-photo-preview" src="" alt="Фото нарушения">
-            <button type="button" id="hazardPhotoClearBtn" class="hazard-photo-clear" title="Убрать фото">&times;</button>
-          </div>
+          <input type="file" id="hazardPhotoInput" accept="image/*" capture="environment" multiple hidden>
+          <button type="button" id="hazardPhotoBtn" class="hazard-photo-add-tile" title="Прикрепить до 10 фото" aria-label="Прикрепить фото (до 10 штук)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            <span class="hazard-photo-count" id="hazardPhotoCountLbl">0/10</span>
+          </button>
+          <div id="hazardPhotoPreviewWrap" class="hazard-photo-grid" hidden></div>
         </div>
         <div class="hazard-form-actions">
           <label class="hazard-urgent-check">
@@ -1268,7 +1284,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=117"></script>
-  <script src="js/app.js?v=117"></script>
+  <script src="js/data.js?v=118"></script>
+  <script src="js/app.js?v=118"></script>
 </body>
 </html>
