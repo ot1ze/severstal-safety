@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=105">
+  <link rel="stylesheet" href="css/style.css?v=106">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -338,12 +338,16 @@
                 </div>
               </div>
             </div>
-            <div id="profHeaderDetails" class="prof-header-details" hidden>
-              <div class="prof-details-badges">
-                <span id="profIotBadge" class="iot-pill mono">ИОТ</span>
-                <span id="profHeaderDeptBadge" class="prof-dept-pill"></span>
+            <div id="profHeaderDetailsWrap" class="prof-accordion-wrap prof-accordion-top">
+              <div class="prof-accordion-inner">
+                <div id="profHeaderDetails" class="prof-header-details">
+                  <div class="prof-details-badges">
+                    <span id="profIotBadge" class="iot-pill mono">ИОТ</span>
+                    <span id="profHeaderDeptBadge" class="prof-dept-pill"></span>
+                  </div>
+                  <p id="profDesc" class="muted" style="margin: 8px 0 0;"></p>
+                </div>
               </div>
-              <p id="profDesc" class="muted" style="margin: 8px 0 0;"></p>
             </div>
           </div>
           <button type="button" id="profHeaderSceneBtn" class="prof-header-scene-btn" hidden title="Нажмите, чтобы увеличить схему рабочего места">
@@ -371,12 +375,20 @@
         </button>
       </div>
 
-      <!-- Мета-бар и акцент инструктажа -->
-      <div id="briefingMetaBar" class="briefing-meta-bar" hidden>
-        <div><span class="meta-label">Когда проводится:</span> <strong id="metaPeriod"></strong></div>
-        <div><span class="meta-label">Кто проводит:</span> <strong id="metaInstructor"></strong></div>
+      <!-- Мета-бар и акцент инструктажа (с плавным аккордеоном) -->
+      <div id="briefingMetaWrap" class="prof-accordion-wrap">
+        <div class="prof-accordion-inner">
+          <div id="briefingMetaBar" class="briefing-meta-bar">
+            <div><span class="meta-label">Когда проводится:</span> <strong id="metaPeriod"></strong></div>
+            <div><span class="meta-label">Кто проводит:</span> <strong id="metaInstructor"></strong></div>
+          </div>
+        </div>
       </div>
-      <div id="briefingFocusBox" class="briefing-focus-box" hidden></div>
+      <div id="briefingFocusWrap" class="prof-accordion-wrap">
+        <div class="prof-accordion-inner">
+          <div id="briefingFocusBox" class="briefing-focus-box"></div>
+        </div>
+      </div>
 
       <!-- Кнопка открытия выдвижного меню (на телефоне) -->
       <div class="mobile-drawer-bar">
@@ -1175,7 +1187,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=105"></script>
-  <script src="js/app.js?v=105"></script>
+  <script src="js/data.js?v=106"></script>
+  <script src="js/app.js?v=106"></script>
 </body>
 </html>

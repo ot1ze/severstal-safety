@@ -1102,11 +1102,15 @@ document.addEventListener("DOMContentLoaded", () => {
           <button type="button" class="prof-card-help" aria-expanded="false" aria-label="Показать цех, ИОТ и описание" title="Цех, ИОТ и описание">?</button>
         </div>
         <div class="prof-card-details">
-          <div class="prof-card-details-badges">
-            <span class="prof-card-dept">${prof.department}</span>
-            <span class="prof-card-iot mono">${prof.iotNumber}</span>
+          <div class="prof-card-details-inner">
+            <div class="prof-card-details-box">
+              <div class="prof-card-details-badges">
+                <span class="prof-card-dept">${prof.department}</span>
+                <span class="prof-card-iot mono">${prof.iotNumber}</span>
+              </div>
+              <span class="prof-card-desc">${prof.description}</span>
+            </div>
           </div>
-          <span class="prof-card-desc">${prof.description}</span>
         </div>
         <div class="prof-card-footer-row">
           <button type="button" class="prof-card-cta">Открыть инструктаж &rarr;</button>
@@ -1139,23 +1143,24 @@ document.addEventListener("DOMContentLoaded", () => {
   const profRankBadge = document.getElementById("profRankBadge");
   const profHeaderDeptBadge = document.getElementById("profHeaderDeptBadge");
   const profDetailsToggleBtn = document.getElementById("profDetailsToggleBtn");
-  const profHeaderDetails = document.getElementById("profHeaderDetails");
+  const profHeaderDetailsWrap = document.getElementById("profHeaderDetailsWrap");
   const toggleBriefingMetaBtn = document.getElementById("toggleBriefingMetaBtn");
   const toggleBriefingFocusBtn = document.getElementById("toggleBriefingFocusBtn");
-  const briefingMetaBar = document.getElementById("briefingMetaBar");
+  const briefingMetaWrap = document.getElementById("briefingMetaWrap");
+  const briefingFocusWrap = document.getElementById("briefingFocusWrap");
 
-  function setupToggleButton(btn, target) {
-    if (!btn || !target) return;
+  function setupToggleButton(btn, wrap) {
+    if (!btn || !wrap) return;
     btn.addEventListener("click", () => {
-      const willOpen = target.hidden;
-      target.hidden = !willOpen;
+      const willOpen = !wrap.classList.contains("open");
+      wrap.classList.toggle("open", willOpen);
       btn.setAttribute("aria-expanded", String(willOpen));
       btn.classList.toggle("is-open", willOpen);
     });
   }
-  setupToggleButton(profDetailsToggleBtn, profHeaderDetails);
-  setupToggleButton(toggleBriefingMetaBtn, briefingMetaBar);
-  setupToggleButton(toggleBriefingFocusBtn, briefingFocusBox);
+  setupToggleButton(profDetailsToggleBtn, profHeaderDetailsWrap);
+  setupToggleButton(toggleBriefingMetaBtn, briefingMetaWrap);
+  setupToggleButton(toggleBriefingFocusBtn, briefingFocusWrap);
 
   // 2. Открытие профессии (с поддержкой кнопки «Назад» через History API)
   function openProfession(prof, section = "video", pushHistory = true) {
@@ -1180,11 +1185,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Сворачиваем второстепенные справочные блоки по умолчанию
     [
-      [profDetailsToggleBtn, profHeaderDetails],
-      [toggleBriefingMetaBtn, briefingMetaBar],
-      [toggleBriefingFocusBtn, briefingFocusBox],
-    ].forEach(([btn, box]) => {
-      if (box) box.hidden = true;
+      [profDetailsToggleBtn, profHeaderDetailsWrap],
+      [toggleBriefingMetaBtn, briefingMetaWrap],
+      [toggleBriefingFocusBtn, briefingFocusWrap],
+    ].forEach(([btn, wrap]) => {
+      if (wrap) wrap.classList.remove("open");
       if (btn) {
         btn.setAttribute("aria-expanded", "false");
         btn.classList.remove("is-open");
