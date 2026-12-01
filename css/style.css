@@ -256,6 +256,7 @@ body {
 .professions-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  align-items: start;
   gap: 16px;
 }
 
@@ -3059,7 +3060,7 @@ body {
 /* Парящая прямоугольная 3D-сцена рабочего места без фона в шапке профессии */
 .prof-header-layout {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 18px;
 }
@@ -6756,9 +6757,9 @@ button.prof-card-cta {
 
 .prof-card-head-text {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
   min-width: 0;
 }
 
