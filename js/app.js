@@ -5544,15 +5544,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderHeroHazardsFeed() {
-    if (!heroHazardsList) return;
+    const listEl = document.getElementById("heroHazardsList");
+    const subEl = document.getElementById("heroHazardsSub");
+    if (!listEl) return;
     const acc = getActiveAccount();
     const adminActive = isAdminSession() && !acc;
     const role = adminActive ? "admin" : acc ? getAccountRole(acc) : "guest";
     const approved = adminActive ? true : acc ? isAccountApproved(acc) : false;
 
     if (!approved && (role === "master" || role === "ot")) {
-      if (heroHazardsSub) heroHazardsSub.textContent = "Лента сигналов откроется после подтверждения роли";
-      heroHazardsList.innerHTML = `<div class="hero-hazards-empty">Ожидает одобрения администратора — после подтверждения здесь появятся сигналы с участков и фото нарушений.</div>`;
+      if (subEl) subEl.textContent = "Лента сигналов откроется после подтверждения роли";
+      listEl.innerHTML = `<div class="hero-hazards-empty">Ожидает одобрения администратора — после подтверждения здесь появятся сигналы с участков и фото нарушений.</div>`;
       return;
     }
 
@@ -5560,20 +5562,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (role === "master" && acc) {
       const profObj = data.professions.find((p) => p.id === acc.profId);
       const dept = profObj ? profObj.department : "";
-      if (heroHazardsSub) heroHazardsSub.textContent = `Участок: ${dept || "ваша специальность"} (и общие сигналы)`;
+      if (subEl) subEl.textContent = `Участок: ${dept || "ваша специальность"} (и общие сигналы)`;
       list = list.filter((it) => !it.profId || it.profId === acc.profId || (dept && String(it.area || "").includes(dept)) || String(it.area || "").includes("Общезаводская"));
-    } else if (heroHazardsSub) {
+    } else if (subEl) {
       const openCount = list.filter((x) => !x.resolved).length;
-      heroHazardsSub.textContent = `Активных сигналов: ${openCount} • Всего: ${list.length}`;
+      subEl.textContent = `Активных сигналов: ${openCount} • Всего: ${list.length}`;
     }
 
-    heroHazardsList.innerHTML = "";
+    listEl.innerHTML = "";
     if (!list.length) {
-      heroHazardsList.innerHTML = `<div class="hero-hazards-empty">Нарушений и опасных зон пока не зафиксировано. Кнопка «+ Сигнал» добавит сообщение с фото.</div>`;
+      listEl.innerHTML = `<div class="hero-hazards-empty">Нарушений и опасных зон пока не зафиксировано. Кнопка «+ Сигнал» добавит сообщение с фото.</div>`;
       return;
     }
     list.forEach((item) => {
-      heroHazardsList.appendChild(buildHazardCardEl(item, true));
+      listEl.appendChild(buildHazardCardEl(item, true));
     });
   }
 
