@@ -7936,3 +7936,98 @@ html.dark-theme:not(.workshop-mode) .quiz-error-explain {
     width: 100%;
   }
 }
+
+/* =========================================================
+   v108: Фикс поиска по центру, крестик SOS, единая высота карточек
+         и воздух у кнопки, шире профиль + крупнее аватарка, 3-я карточка Стоп-права
+   ========================================================= */
+/* 1. Поиск всегда строго по центру во время анимации открытия */
+dialog#globalSearchDialog {
+  left: 0;
+  right: 0;
+  top: 9vh;
+  transform: none;
+  margin: 0 auto;
+}
+
+/* 2. Контрастный крестик в красной шапке SOS (верный селектор .dialog-header-sos) */
+#sosDialog .btn-close,
+.dialog-header-sos .btn-close {
+  background: rgba(255, 255, 255, 0.28) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+#sosDialog .btn-close:hover,
+.dialog-header-sos .btn-close:hover {
+  background: #ffffff !important;
+  color: #dc2626 !important;
+}
+
+/* 3–4. Единый размер закрытых карточек профессий и чёткий отступ перед кнопкой */
+@media (min-width: 601px) {
+  .prof-card {
+    min-height: 256px;
+  }
+}
+
+.prof-card-footer-row {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-footer-row {
+  border-top-color: rgba(148, 163, 184, 0.16);
+}
+
+/* 5. Более широкий профиль работника и крупнее аватарка / фото */
+dialog#accountDialog.dialog-wide {
+  width: min(680px, calc(100vw - 24px));
+}
+
+.acc-avatar-box {
+  width: 112px;
+}
+
+.acc-avatar-img {
+  width: 108px;
+  height: 108px;
+  border-radius: 16px;
+}
+
+@media (max-width: 600px) {
+  dialog#accountDialog.dialog-wide {
+    width: calc(100vw - 16px);
+  }
+  .acc-avatar-box {
+    width: 102px;
+  }
+  .acc-avatar-img {
+    width: 98px;
+    height: 98px;
+  }
+}
+
+/* 6. Сетка 3 карточек режимов теста (Обучение / Экзамен / Стоп-право) */
+.quiz-mode-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.quiz-mode-badge-stop {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-mode-badge-stop {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+}
+
+@media (max-width: 780px) {
+  .quiz-mode-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}

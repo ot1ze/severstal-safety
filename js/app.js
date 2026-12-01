@@ -2160,6 +2160,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!questions || !questions.length) return;
 
     if (!forcedMode && !isRetryWrong) {
+      const stopCases = (data.safetyStandards && data.safetyStandards.stopRightCases) || [];
       const picker = document.createElement("div");
       picker.className = "quiz-mode-picker";
       picker.innerHTML = `
@@ -2167,7 +2168,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <strong>Выберите режим проверки знаний</strong>
           <span>${questions.length} заданий — порядок вопросов и вариантов ответа каждый раз перемешивается.</span>
         </div>
-        <div class="quiz-mode-grid">
+        <div class="quiz-mode-grid quiz-mode-grid-3">
           <button type="button" class="quiz-mode-card quiz-mode-learn" data-mode="learn">
             <span class="quiz-mode-badge">Обучение</span>
             <strong>Режим обучения</strong>
@@ -2180,11 +2181,33 @@ document.addEventListener("DOMContentLoaded", () => {
             <p>Без подсказок во время прохождения. Баллы и разбор ошибок — в самом конце.</p>
             <span class="quiz-mode-cta">Сдать экзамен &rarr;</span>
           </button>
+          ${
+            stopCases.length
+              ? `<button type="button" class="quiz-mode-card quiz-mode-stop" data-mode="stop">
+                  <span class="quiz-mode-badge quiz-mode-badge-stop">Стоп-право · ${stopCases.length}</span>
+                  <strong>Стоп-право (${stopCases.length} кейса)</strong>
+                  <p>Право на отказ от опасной работы: разбор 4 реальных ситуаций ПАО «Северсталь».</p>
+                  <span class="quiz-mode-cta">Разобрать кейсы &rarr;</span>
+                </button>`
+              : ""
+          }
         </div>
       `;
       picker.querySelectorAll(".quiz-mode-card").forEach((btn) => {
         btn.addEventListener("click", () => {
-          startQuizSession(questions, btn.dataset.mode, false);
+          if (btn.dataset.mode === "stop") {
+            const stopQ = stopCases.map((sc) => ({
+              question: `${sc.profTag ? `[${sc.profTag}] ` : ""}${sc.question}`,
+              options: sc.options,
+              correctIndex: sc.correctIndex,
+              explanation: sc.explanation,
+              isCase: true,
+              isStopRight: true
+            }));
+            startQuizSession(stopQ, "stop", false);
+          } else {
+            startQuizSession(questions, btn.dataset.mode, false);
+          }
         });
       });
       quizContainer.appendChild(picker);
@@ -2196,9 +2219,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function startQuizSession(rawQuestions, mode = "learn", isRetryWrong = false) {
     quizContainer.innerHTML = "";
-    lastQuizResult = null;
+    const isStopMode = mode === "stop";
+    if (!isStopMode) lastQuizResult = null;
     const isExam = mode === "exam";
-    const modeTitle = isExam ? "Режим экзамена" : "Режим обучения";
+    const modeTitle = isStopMode ? "Блиц: Стоп-право" : isExam ? "Режим экзамена" : "Режим обучения";
 
     // Перемешиваем вопросы и варианты ответов для каждого вопроса
     const prepared = shuffleArray(rawQuestions).map((q) => {
@@ -2278,19 +2302,28 @@ document.addEventListener("DOMContentLoaded", () => {
             allBtns[item.correctIndex].classList.add("correct");
           }
 
-          const refInfo = guessQuizSection(item.question);
-          explainBox.innerHTML = `
-            <div><strong>${isCorrect ? "Верно!" : "Ошибка."}</strong> ${
-              item.explanation
-                ? esc(item.explanation)
-                : `Правильный ответ: ${esc(item.options[item.correctIndex])}`
-            }</div>
-            ${item.iotRef ? `<div class="quiz-case-ref">Источник: ${esc(item.iotRef)}</div>` : ""}
-            ${!isCorrect ? `<button type="button" class="quiz-ref-btn" data-sec="${refInfo.sec}">&rarr; ${esc(refInfo.label)}</button>` : ""}
-          `;
-          const refBtn = explainBox.querySelector(".quiz-ref-btn");
-          if (refBtn) {
-            refBtn.addEventListener("click", () => switchSection(refBtn.dataset.sec, true));
+          if (item.raw && item.raw.isStopRight) {
+            explainBox.innerHTML = `
+              <div><strong>${isCorrect ? "Верно!" : "Ошибка."} Разбор по «Стоп-праву»:</strong> ${esc(item.explanation || "")}</div>
+              <button type="button" class="quiz-ref-btn stop-report-hazard-btn">Сообщить об опасности &rarr;</button>
+            `;
+            const repBtn = explainBox.querySelector(".stop-report-hazard-btn");
+            if (repBtn) repBtn.addEventListener("click", openHazardModal);
+          } else {
+            const refInfo = guessQuizSection(item.question);
+            explainBox.innerHTML = `
+              <div><strong>${isCorrect ? "Верно!" : "Ошибка."}</strong> ${
+                item.explanation
+                  ? esc(item.explanation)
+                  : `Правильный ответ: ${esc(item.options[item.correctIndex])}`
+              }</div>
+              ${item.iotRef ? `<div class="quiz-case-ref">Источник: ${esc(item.iotRef)}</div>` : ""}
+              ${!isCorrect ? `<button type="button" class="quiz-ref-btn" data-sec="${refInfo.sec}">&rarr; ${esc(refInfo.label)}</button>` : ""}
+            `;
+            const refBtn = explainBox.querySelector(".quiz-ref-btn");
+            if (refBtn) {
+              refBtn.addEventListener("click", () => switchSection(refBtn.dataset.sec, true));
+            }
           }
           explainBox.hidden = false;
           nextBtn.disabled = false;
@@ -2323,21 +2356,25 @@ document.addEventListener("DOMContentLoaded", () => {
       const passThreshold = isRetryWrong ? total : Math.ceil(total * 0.8);
       const passed = score >= passThreshold;
 
-      lastQuizResult = {
-        mode,
-        modeTitle,
-        score,
-        total,
-        pct,
-        passed,
-        isRetryWrong
-      };
+      if (!isStopMode) {
+        lastQuizResult = {
+          mode,
+          modeTitle,
+          score,
+          total,
+          pct,
+          passed,
+          isRetryWrong
+        };
+      }
 
-      const modeLabel = isRetryWrong
-        ? "Работа над ошибками: "
-        : isExam
-          ? "Итог экзамена: "
-          : "Итог обучения: ";
+      const modeLabel = isStopMode
+        ? "Блиц «Стоп-право»: "
+        : isRetryWrong
+          ? "Работа над ошибками: "
+          : isExam
+            ? "Итог экзамена: "
+            : "Итог обучения: ";
       const resultHint = passed
         ? isRetryWrong
           ? "Все ошибки исправлены — тест зачтён!"
@@ -2406,7 +2443,7 @@ document.addEventListener("DOMContentLoaded", () => {
         fullBtn.addEventListener("click", () => renderQuiz(currentProfession.quiz, false, null));
       }
 
-      if (passed) {
+      if (passed && !isStopMode) {
         progress.passedQuizzes[currentProfession.id] = true;
         saveProgress();
         updateSidebarBadges();
@@ -3914,8 +3951,18 @@ document.addEventListener("DOMContentLoaded", () => {
           action: () => {
             if (currentProfession) switchSection("quiz", true);
             else openProfession(data.professions[0], "quiz", true);
-            const blk = document.getElementById("stopRightQuizBlock");
-            if (blk) blk.open = true;
+            const stopCases = (data.safetyStandards && data.safetyStandards.stopRightCases) || [];
+            if (stopCases.length) {
+              const stopQ = stopCases.map((sc) => ({
+                question: `${sc.profTag ? `[${sc.profTag}] ` : ""}${sc.question}`,
+                options: sc.options,
+                correctIndex: sc.correctIndex,
+                explanation: sc.explanation,
+                isCase: true,
+                isStopRight: true
+              }));
+              startQuizSession(stopQ, "stop", false);
+            }
           }
         });
       });

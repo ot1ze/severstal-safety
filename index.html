@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=107">
+  <link rel="stylesheet" href="css/style.css?v=108">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -396,6 +396,10 @@
               <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
               <span>Популярные ошибки</span>
             </button>
+            <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="emergency">
+              <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
+              <span>Аварии и ЧС (6)</span>
+            </button>
 
             <div class="sidebar-group-label">Проверить себя</div>
             <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="trainer">
@@ -415,10 +419,6 @@
             </button>
 
             <div class="sidebar-group-label">Материалы</div>
-            <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="emergency">
-              <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
-              <span>Аварии и ЧС (6)</span>
-            </button>
             <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="poster">
               <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></span>
               <span>Плакат</span>
@@ -616,7 +616,7 @@
               <button type="button" class="btn btn-primary-sm guest-open-acc-btn">Войти / Создать</button>
             </div>
             <div id="quizContainer"></div>
-            <details id="stopRightQuizBlock" class="transcript-details" style="margin-top: 14px;">
+            <details id="stopRightQuizBlock" class="transcript-details" hidden style="margin-top: 14px;">
               <summary>Стоп-право: право на отказ от опасной работы (4 кейса)</summary>
               <div id="stopRightQuizBody" style="margin-top: 10px;"></div>
             </details>
@@ -988,7 +988,7 @@
   </dialog>
 
   <!-- Модальное окно Личного кабинета работника -->
-  <dialog id="accountDialog" class="dialog dialog-zoom">
+  <dialog id="accountDialog" class="dialog dialog-wide">
     <div class="dialog-header">
       <h3 id="accountDialogTitle">Личный кабинет работника</h3>
       <button type="button" id="closeAccountBtn" class="btn-close" aria-label="Закрыть">&times;</button>
@@ -1202,7 +1202,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=107"></script>
-  <script src="js/app.js?v=107"></script>
+  <script src="js/data.js?v=108"></script>
+  <script src="js/app.js?v=108"></script>
 </body>
 </html>
