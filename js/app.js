@@ -3103,10 +3103,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const allWorkers = loadAccounts().filter((w) => getAccountRole(w) === "worker");
-    const isMaster = role === "master";
+    const isMaster = role === "master" && Boolean(acc);
     if (isMaster) teamFilterSpec = acc.profId;
     const scopedWorkers = isMaster ? allWorkers.filter((w) => w.profId === acc.profId) : allWorkers;
-    const profObj = data.professions.find((p) => p.id === acc.profId) || data.professions[0];
+    const profObj = (acc && data.professions.find((p) => p.id === acc.profId)) || data.professions[0];
 
     const readyCount = scopedWorkers.filter((w) => {
       const st = computeAccountStatus(w);
