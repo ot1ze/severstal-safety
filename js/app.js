@@ -267,7 +267,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const heroLoginAccBtn = document.getElementById("heroLoginAccBtn");
 
   const dashProfTitle = document.getElementById("dashProfTitle");
-  const dashProfThumb = document.getElementById("dashProfThumb");
+  const dashProfEmblem = document.getElementById("dashProfEmblem");
   const dashWorkerMeta = document.getElementById("dashWorkerMeta");
   const dashReadyBadge = document.getElementById("dashReadyBadge");
   const dashProgressFill = document.getElementById("dashProgressFill");
@@ -908,10 +908,12 @@ document.addEventListener("DOMContentLoaded", () => {
     heroDashboard.hidden = false;
 
     const status = computeAccountStatus(acc);
-    dashProfTitle.textContent = status.prof.title;
-    dashProfThumb.src = `media/professions_square/${status.prof.id}.webp`;
-    dashProfThumb.alt = status.prof.title;
-    dashProfThumb.hidden = false;
+    const { name: cleanProfName, rank: cleanProfRank } = splitProfTitleRank(status.prof.title);
+    dashProfTitle.textContent = cleanProfRank ? `${cleanProfName} (${cleanProfRank})` : cleanProfName;
+    if (dashProfEmblem) {
+      dashProfEmblem.className = `dash-prof-emblem prof-theme-${status.prof.id}`;
+      dashProfEmblem.innerHTML = getProfVisual(status.prof.id).svg;
+    }
     dashWorkerMeta.textContent = acc.tabNum ? `${acc.fullName} • Таб.\u00A0№${acc.tabNum}` : acc.fullName;
     dashIotLine.textContent = status.prof.iotNumber;
     dashReadyBadge.textContent = `${status.pct}%`;
@@ -970,8 +972,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Быстрый просмотр вводного ролика прямо с главной
+  // Кнопка «Смотреть вводный ролик»: переносит на страницу специальности (если вошёл), иначе открывает ролик
   heroQuickVideoBtn.addEventListener("click", () => {
+    const acc = getActiveAccount();
+    if (acc && acc.profId) {
+      const myProf = data.professions.find((p) => p.id === acc.profId);
+      if (myProf) {
+        openProfession(myProf, "video", true);
+        return;
+      }
+    }
     quickVideoDialog.showModal();
   });
   closeQuickVideoBtn.addEventListener("click", () => {
@@ -1084,7 +1094,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const { name: cleanTitle, rank: profRank } = splitProfTitleRank(prof.title);
       const card = document.createElement("div");
-      card.className = `prof-card${isMine ? " prof-card-mine" : ""}`;
+      card.className = `prof-card prof-card-anim${isMine ? " prof-card-mine" : ""}`;
       card.innerHTML = `
         <div class="prof-card-cover prof-theme-${prof.id}" aria-hidden="true">
           <div class="prof-emblem-box">${visual.svg}</div>
@@ -1376,7 +1386,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // 5. Заполнение контента выбранного инструктажа
+  const briefingContentWrap = document.getElementById("briefingContentWrap");
   function renderBriefingContent() {
+    if (briefingContentWrap) {
+      briefingContentWrap.classList.remove("briefing-anim");
+      void briefingContentWrap.offsetWidth;
+      briefingContentWrap.classList.add("briefing-anim");
+    }
     metaPeriod.textContent = currentBriefing.period;
     metaInstructor.textContent = currentBriefing.instructor;
 
@@ -2125,117 +2141,284 @@ document.addEventListener("DOMContentLoaded", () => {
     };
   }
 
-  // Тест (18 заданий: 15 вопросов + 3 кейса) + работа над ошибками
-  function renderQuiz(questions, isRetryWrong = false) {
+  // Хранение результата последней попытки теста (включая режим обучения / экзамена) для протокола
+  let lastQuizResult = null;
+
+  function shuffleArray(list) {
+    const arr = [...(list || [])];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  // Тест (18 заданий: 15 вопросов + 3 кейса): выбор режима (Обучение / Экзамен) + пошаговое прохождение
+  function renderQuiz(questions, isRetryWrong = false, forcedMode = null) {
     quizContainer.innerHTML = "";
-    let answered = 0;
-    let score = 0;
-    const wrongQuestions = [];
+    lastQuizResult = null;
+    if (!questions || !questions.length) return;
 
-    const scoreBox = document.createElement("div");
-    scoreBox.className = "quiz-score";
-    scoreBox.hidden = true;
+    if (!forcedMode && !isRetryWrong) {
+      const picker = document.createElement("div");
+      picker.className = "quiz-mode-picker";
+      picker.innerHTML = `
+        <div class="quiz-mode-intro">
+          <strong>Выберите режим проверки знаний</strong>
+          <span>${questions.length} заданий — порядок вопросов и вариантов ответа каждый раз перемешивается.</span>
+        </div>
+        <div class="quiz-mode-grid">
+          <button type="button" class="quiz-mode-card quiz-mode-learn" data-mode="learn">
+            <span class="quiz-mode-badge">Обучение</span>
+            <strong>Режим обучения</strong>
+            <p>После каждого ответа сразу видно правильный вариант и пояснение из ИОТ.</p>
+            <span class="quiz-mode-cta">Начать обучение &rarr;</span>
+          </button>
+          <button type="button" class="quiz-mode-card quiz-mode-exam" data-mode="exam">
+            <span class="quiz-mode-badge quiz-mode-badge-exam">Экзамен</span>
+            <strong>Режим экзамена</strong>
+            <p>Без подсказок во время прохождения. Баллы и разбор ошибок — в самом конце.</p>
+            <span class="quiz-mode-cta">Сдать экзамен &rarr;</span>
+          </button>
+        </div>
+      `;
+      picker.querySelectorAll(".quiz-mode-card").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          startQuizSession(questions, btn.dataset.mode, false);
+        });
+      });
+      quizContainer.appendChild(picker);
+      return;
+    }
 
-    questions.forEach((q, qIdx) => {
-      const box = document.createElement("div");
-      box.className = "quiz-question-box";
-      const caseBadge = q.isCase ? '<div class="quiz-case-badge">Ситуационный кейс</div>' : "";
-      box.innerHTML = `${caseBadge}<p><strong>${qIdx + 1}. ${q.question}</strong></p>`;
+    startQuizSession(questions, forcedMode || "learn", isRetryWrong);
+  }
 
-      const explainBox = document.createElement("div");
-      explainBox.className = "quiz-case-explain";
-      explainBox.hidden = true;
+  function startQuizSession(rawQuestions, mode = "learn", isRetryWrong = false) {
+    quizContainer.innerHTML = "";
+    lastQuizResult = null;
+    const isExam = mode === "exam";
+    const modeTitle = isExam ? "Режим экзамена" : "Режим обучения";
 
+    // Перемешиваем вопросы и варианты ответов для каждого вопроса
+    const prepared = shuffleArray(rawQuestions).map((q) => {
       const shuffled = shuffleQuestionOptions(q.options, q.correctIndex);
+      return {
+        raw: q,
+        question: q.question,
+        isCase: Boolean(q.isCase),
+        explanation: q.explanation,
+        iotRef: q.iotRef,
+        options: shuffled.options,
+        correctIndex: shuffled.correctIndex
+      };
+    });
 
-      shuffled.options.forEach((opt, idx) => {
+    let currentIdx = 0;
+    const userAnswers = []; // { item, chosenIdx, isCorrect }
+
+    function renderStep() {
+      const item = prepared[currentIdx];
+      const total = prepared.length;
+      const pct = Math.round(((currentIdx) / total) * 100);
+
+      quizContainer.innerHTML = `
+        <div class="quiz-step-card">
+          <div class="quiz-step-top">
+            <span class="quiz-step-counter mono">Вопрос ${currentIdx + 1} из ${total}</span>
+            <span class="quiz-step-mode-pill ${isExam ? "is-exam" : "is-learn"}">${modeTitle}</span>
+          </div>
+          <div class="quiz-progress-track" aria-hidden="true">
+            <div class="quiz-progress-fill" style="width: ${pct}%;"></div>
+          </div>
+          ${item.isCase ? '<div class="quiz-case-badge" style="margin-top: 10px;">Ситуационный кейс</div>' : ""}
+          <h4 class="quiz-step-question">${currentIdx + 1}. ${esc(item.question)}</h4>
+          <div class="quiz-step-options" role="radiogroup" aria-label="Варианты ответа"></div>
+          <div class="quiz-case-explain" hidden></div>
+          <div class="quiz-step-actions">
+            <button type="button" class="btn btn-primary-sm quiz-next-btn" disabled>
+              ${currentIdx + 1 === total ? (isExam ? "Завершить экзамен" : "Показать результат") : (isExam ? "Ответить и далее \u2192" : "Следующий вопрос \u2192")}
+            </button>
+          </div>
+        </div>
+      `;
+
+      const optWrap = quizContainer.querySelector(".quiz-step-options");
+      const explainBox = quizContainer.querySelector(".quiz-case-explain");
+      const nextBtn = quizContainer.querySelector(".quiz-next-btn");
+      let selectedIdx = null;
+      let locked = false;
+
+      item.options.forEach((optText, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "quiz-option";
-        btn.textContent = opt;
+        btn.textContent = optText;
         btn.addEventListener("click", () => {
-          const allBtns = box.querySelectorAll(".quiz-option");
+          if (locked) return;
+          const allBtns = optWrap.querySelectorAll(".quiz-option");
+
+          if (isExam) {
+            // В режиме экзамена просто выделяем выбор и даём нажать «Ответить и далее»
+            selectedIdx = idx;
+            allBtns.forEach((b, bIdx) => b.classList.toggle("selected", bIdx === idx));
+            nextBtn.disabled = false;
+            return;
+          }
+
+          // В режиме обучения сразу проверяем ответ и показываем разбор
+          locked = true;
+          selectedIdx = idx;
           allBtns.forEach((b) => (b.disabled = true));
-          answered++;
-          const isCorrect = idx === shuffled.correctIndex;
+          const isCorrect = idx === item.correctIndex;
           if (isCorrect) {
             btn.classList.add("correct");
-            score++;
           } else {
             btn.classList.add("wrong");
-            allBtns[shuffled.correctIndex].classList.add("correct");
-            wrongQuestions.push(q);
+            allBtns[item.correctIndex].classList.add("correct");
           }
 
-          if (q.explanation || !isCorrect) {
-            const refInfo = guessQuizSection(q.question);
-            explainBox.innerHTML = `
-              ${q.explanation ? `<div><strong>Разбор решения:</strong> ${q.explanation}</div>` : `<div><strong>Правильный ответ:</strong> ${shuffled.options[shuffled.correctIndex]}</div>`}
-              ${q.iotRef ? `<div class="quiz-case-ref">Источник: ${q.iotRef}</div>` : ""}
-              ${!isCorrect ? `<button type="button" class="quiz-ref-btn" data-sec="${refInfo.sec}">&rarr; ${refInfo.label}</button>` : ""}
-            `;
-            const refBtn = explainBox.querySelector(".quiz-ref-btn");
-            if (refBtn) {
-              refBtn.addEventListener("click", () => switchSection(refBtn.dataset.sec, true));
-            }
-            explainBox.hidden = false;
+          const refInfo = guessQuizSection(item.question);
+          explainBox.innerHTML = `
+            <div><strong>${isCorrect ? "Верно!" : "Ошибка."}</strong> ${
+              item.explanation
+                ? esc(item.explanation)
+                : `Правильный ответ: ${esc(item.options[item.correctIndex])}`
+            }</div>
+            ${item.iotRef ? `<div class="quiz-case-ref">Источник: ${esc(item.iotRef)}</div>` : ""}
+            ${!isCorrect ? `<button type="button" class="quiz-ref-btn" data-sec="${refInfo.sec}">&rarr; ${esc(refInfo.label)}</button>` : ""}
+          `;
+          const refBtn = explainBox.querySelector(".quiz-ref-btn");
+          if (refBtn) {
+            refBtn.addEventListener("click", () => switchSection(refBtn.dataset.sec, true));
           }
-
-          if (answered === questions.length) {
-            scoreBox.hidden = false;
-            const passThreshold = isRetryWrong ? questions.length : Math.ceil(questions.length * 0.8);
-            const passed = score >= passThreshold;
-            const modeLabel = isRetryWrong ? "Работа над ошибками: " : "Результат: ";
-            const resultHint = passed
-              ? isRetryWrong
-                ? "Все ошибки исправлены — тест зачтён!"
-                : "Отлично! Инструктаж усвоен."
-              : isRetryWrong
-                ? "Для зачёта исправьте все оставшиеся ошибки или пройдите весь тест заново."
-                : `Для зачёта нужно минимум ${passThreshold} правильных ответа.`;
-            scoreBox.innerHTML = `
-              <div>${modeLabel}<strong>${score} из ${questions.length}</strong> (${Math.round((score / questions.length) * 100)}%). ${resultHint}</div>
-              <div class="quiz-score-actions">
-                ${
-                  wrongQuestions.length > 0
-                    ? `<button type="button" class="btn btn-primary-sm quiz-retry-wrong-btn">Пересдать только ошибки (${wrongQuestions.length})</button>`
-                    : ""
-                }
-                ${
-                  isRetryWrong
-                    ? `<button type="button" class="btn btn-secondary btn-sm quiz-full-reset-btn">Пройти весь тест заново</button>`
-                    : ""
-                }
-              </div>
-            `;
-            const retryBtn = scoreBox.querySelector(".quiz-retry-wrong-btn");
-            if (retryBtn) {
-              retryBtn.addEventListener("click", () => renderQuiz([...wrongQuestions], true));
-            }
-            const fullBtn = scoreBox.querySelector(".quiz-full-reset-btn");
-            if (fullBtn && currentProfession) {
-              fullBtn.addEventListener("click", () => renderQuiz(currentProfession.quiz, false));
-            }
-            if (passed) {
-              progress.passedQuizzes[currentProfession.id] = true;
-              saveProgress();
-              updateSidebarBadges();
-              updateHomeDashboard();
-            }
-          }
+          explainBox.hidden = false;
+          nextBtn.disabled = false;
         });
-        box.appendChild(btn);
+        optWrap.appendChild(btn);
       });
 
-      box.appendChild(explainBox);
-      quizContainer.appendChild(box);
-    });
+      nextBtn.addEventListener("click", () => {
+        if (selectedIdx === null) return;
+        userAnswers.push({
+          item,
+          chosenIdx: selectedIdx,
+          isCorrect: selectedIdx === item.correctIndex
+        });
+        currentIdx++;
+        if (currentIdx < total) {
+          renderStep();
+        } else {
+          renderQuizSummary();
+        }
+      });
+    }
 
-    quizContainer.appendChild(scoreBox);
+    function renderQuizSummary() {
+      const total = prepared.length;
+      const score = userAnswers.filter((a) => a.isCorrect).length;
+      const pct = Math.round((score / total) * 100);
+      const wrongItems = userAnswers.filter((a) => !a.isCorrect);
+      const wrongRawQuestions = wrongItems.map((a) => a.item.raw);
+      const passThreshold = isRetryWrong ? total : Math.ceil(total * 0.8);
+      const passed = score >= passThreshold;
+
+      lastQuizResult = {
+        mode,
+        modeTitle,
+        score,
+        total,
+        pct,
+        passed,
+        isRetryWrong
+      };
+
+      const modeLabel = isRetryWrong
+        ? "Работа над ошибками: "
+        : isExam
+          ? "Итог экзамена: "
+          : "Итог обучения: ";
+      const resultHint = passed
+        ? isRetryWrong
+          ? "Все ошибки исправлены — тест зачтён!"
+          : "Отлично! Инструктаж успешно усвоен."
+        : isRetryWrong
+          ? "Для зачёта исправьте все оставшиеся ошибки или пройдите тест заново."
+          : `Для зачёта нужно минимум ${passThreshold} правильных ответа.`;
+
+      quizContainer.innerHTML = `
+        <div class="quiz-summary-wrap">
+          <div class="quiz-score ${passed ? "is-passed" : "is-failed"}">
+            <div class="quiz-score-top">
+              <span class="quiz-step-mode-pill ${isExam ? "is-exam" : "is-learn"}">${modeTitle}</span>
+              <span class="quiz-score-badge">${passed ? "Зачтено \u2713" : "Не зачтено"}</span>
+            </div>
+            <div class="quiz-score-main">${modeLabel}<strong>${score} из ${total}</strong> (${pct}%).</div>
+            <div class="quiz-score-hint">${resultHint}</div>
+            <div class="quiz-score-actions">
+              ${
+                wrongItems.length > 0
+                  ? `<button type="button" class="btn btn-primary-sm quiz-retry-wrong-btn">Пересдать только ошибки (${wrongItems.length})</button>`
+                  : ""
+              }
+              <button type="button" class="btn btn-secondary btn-sm quiz-full-reset-btn">Выбрать режим и пройти заново</button>
+            </div>
+          </div>
+          ${
+            wrongItems.length > 0
+              ? `<div class="quiz-errors-review">
+                  <h4>Разбор ошибок (${wrongItems.length}):</h4>
+                  <div class="quiz-errors-list"></div>
+                </div>`
+              : `<div class="quiz-perfect-note">Ни одной ошибки — отличный результат! Можно сформировать демо-протокол ниже.</div>`
+          }
+        </div>
+      `;
+
+      const errList = quizContainer.querySelector(".quiz-errors-list");
+      if (errList) {
+        wrongItems.forEach(({ item, chosenIdx }, idx) => {
+          const refInfo = guessQuizSection(item.question);
+          const card = document.createElement("div");
+          card.className = "quiz-error-card";
+          card.innerHTML = `
+            <div class="quiz-error-q">${idx + 1}. ${esc(item.question)}</div>
+            <div class="quiz-error-ans is-wrong">Ваш ответ: <span>${esc(item.options[chosenIdx])}</span></div>
+            <div class="quiz-error-ans is-correct">Правильный ответ: <span>${esc(item.options[item.correctIndex])}</span></div>
+            ${item.explanation ? `<div class="quiz-error-explain">${esc(item.explanation)}</div>` : ""}
+            ${item.iotRef ? `<div class="quiz-case-ref">Источник: ${esc(item.iotRef)}</div>` : ""}
+            <button type="button" class="quiz-ref-btn" data-sec="${refInfo.sec}">&rarr; ${esc(refInfo.label)}</button>
+          `;
+          const refBtn = card.querySelector(".quiz-ref-btn");
+          if (refBtn) {
+            refBtn.addEventListener("click", () => switchSection(refBtn.dataset.sec, true));
+          }
+          errList.appendChild(card);
+        });
+      }
+
+      const retryBtn = quizContainer.querySelector(".quiz-retry-wrong-btn");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", () => renderQuiz(wrongRawQuestions, true, mode));
+      }
+      const fullBtn = quizContainer.querySelector(".quiz-full-reset-btn");
+      if (fullBtn && currentProfession) {
+        fullBtn.addEventListener("click", () => renderQuiz(currentProfession.quiz, false, null));
+      }
+
+      if (passed) {
+        progress.passedQuizzes[currentProfession.id] = true;
+        saveProgress();
+        updateSidebarBadges();
+        updateHomeDashboard();
+      }
+    }
+
+    renderStep();
   }
 
   resetQuizBtn.addEventListener("click", () => {
-    if (currentProfession) renderQuiz(currentProfession.quiz);
+    if (currentProfession) renderQuiz(currentProfession.quiz, false, null);
   });
 
   // Глоссарий
@@ -2569,8 +2752,15 @@ document.addEventListener("DOMContentLoaded", () => {
       const now = new Date();
       const dateStr = now.toLocaleDateString("ru-RU") + " " + now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
       const recordId = "SEV-" + now.getFullYear() + "-" + String(Math.floor(1000 + Math.random() * 9000));
-      const resultLabel = quizScoreText ? quizScoreText.split(".")[0] : "Демо-режим (тест не завершён)";
-      const isOk = quizScoreText && !quizScoreText.includes("минимум");
+      const quizModeStr = lastQuizResult
+        ? lastQuizResult.mode === "exam"
+          ? "Режим экзамена (контрольный)"
+          : "Режим обучения (с разбором)"
+        : "Тест не завершён";
+      const resultLabel = lastQuizResult
+        ? `${lastQuizResult.modeTitle}: ${lastQuizResult.score} из ${lastQuizResult.total} (${lastQuizResult.pct}%)`
+        : "Демо-режим (тест не завершён)";
+      const isOk = Boolean(lastQuizResult && lastQuizResult.passed);
 
       preview.innerHTML = `
         <div class="protocol-sheet-head">
@@ -2588,6 +2778,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <tr><td>Вид инструктажа</td><td><strong>${esc(briefing)}</strong></td></tr>
           <tr><td>Основание</td><td>${esc(iot)}</td></tr>
           <tr><td>Чек-лист СИЗ</td><td>Отмечено пунктов: <strong>${esc(chk)}</strong></td></tr>
+          <tr><td>Режим тестирования</td><td><strong>${esc(quizModeStr)}</strong></td></tr>
           <tr><td>Проверка знаний</td><td><span class="${isOk ? "protocol-status-ok" : "protocol-status-pending"}">${esc(resultLabel)}</span></td></tr>
           <tr><td>Инструктирующий</td><td>${esc(master)} (подтверждено в системе)</td></tr>
         </table>
@@ -3137,12 +3328,77 @@ document.addEventListener("DOMContentLoaded", () => {
     const profStatusBadge = document.getElementById("accProfStatusBadge");
     const profSpecName = document.getElementById("accProfSpecName");
     const profSummaryStats = document.getElementById("accProfSummaryStats");
+    const accProgressFill = document.getElementById("accProgressFill");
+    const accPhotoImg = document.getElementById("accPhotoImg");
+    const accPhotoInput = document.getElementById("accPhotoInput");
+    const accPhotoUploadBtn = document.getElementById("accPhotoUploadBtn");
+    const accPhotoResetBtn = document.getElementById("accPhotoResetBtn");
     const changeProfSelect = document.getElementById("accChangeProfSelect");
     const saveProfBtn = document.getElementById("accSaveProfBtn");
     const saveProfMsg = document.getElementById("accSaveProfMsg");
     const goMyProfBtn = document.getElementById("accGoMyProfBtn");
     const logoutBtn = document.getElementById("accLogoutBtn");
     const deleteBtn = document.getElementById("accDeleteBtn");
+
+    const PHOTO_STORAGE_KEY = "severstal_ot_photos_v1";
+    function loadPhotoMap() {
+      try {
+        return JSON.parse(localStorage.getItem(PHOTO_STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+    function savePhotoForAccount(acc, dataUrl) {
+      const map = loadPhotoMap();
+      const key = acc.tabNum || acc.id;
+      if (dataUrl) map[key] = dataUrl;
+      else delete map[key];
+      try {
+        localStorage.setItem(PHOTO_STORAGE_KEY, JSON.stringify(map));
+      } catch {}
+    }
+    function getPhotoForAccount(acc) {
+      const map = loadPhotoMap();
+      return map[acc.tabNum || acc.id] || "";
+    }
+
+    if (accPhotoUploadBtn && accPhotoInput) {
+      accPhotoUploadBtn.addEventListener("click", () => accPhotoInput.click());
+      accPhotoInput.addEventListener("change", () => {
+        const file = accPhotoInput.files && accPhotoInput.files[0];
+        const acc = getActiveAccount();
+        if (!file || !acc) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 240;
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            const compressed = canvas.toDataURL("image/jpeg", 0.82);
+            savePhotoForAccount(acc, compressed);
+            renderProfileView(acc);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+        accPhotoInput.value = "";
+      });
+    }
+    if (accPhotoResetBtn) {
+      accPhotoResetBtn.addEventListener("click", () => {
+        const acc = getActiveAccount();
+        if (!acc) return;
+        savePhotoForAccount(acc, "");
+        renderProfileView(acc);
+      });
+    }
 
     function fillProfessionSelects() {
       const optionsHtml = data.professions
@@ -3167,14 +3423,43 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function renderProfileView(acc) {
       const status = computeAccountStatus(acc);
+      const { name: cleanTitle, rank: profRank } = splitProfTitleRank(status.prof.title);
       profFullName.textContent = acc.fullName;
       profTabMeta.textContent = acc.tabNum ? `Табельный № ${acc.tabNum}` : "Табельный № не указан";
       profStatusBadge.textContent = `${status.pct}%`;
-      profSpecName.textContent = `Специальность: ${status.prof.title} (${status.prof.department})`;
+      if (accProgressFill) accProgressFill.style.width = `${status.pct}%`;
+
+      const customPhoto = getPhotoForAccount(acc);
+      if (accPhotoImg) {
+        accPhotoImg.src = customPhoto || `media/professions_square/${status.prof.id}.webp`;
+        accPhotoImg.alt = customPhoto ? acc.fullName : cleanTitle;
+        accPhotoImg.classList.toggle("is-custom-photo", Boolean(customPhoto));
+      }
+      if (accPhotoResetBtn) accPhotoResetBtn.hidden = !customPhoto;
+
+      profSpecName.innerHTML = `
+        <span class="acc-spec-chip">${esc(cleanTitle)}${profRank ? ` • ${esc(profRank)}` : ""}</span>
+        <span class="acc-dept-sub">${esc(status.prof.department)}</span>
+      `;
       profSummaryStats.innerHTML = `
-        Тест по специальности: <strong>${status.testPassed ? "Сдан" : "Не сдан"}</strong> • Тренажёр СИЗ: <strong>${status.trainerPassed ? "Пройден" : "Не пройден"}</strong><br>
-        Чек-лист смены: <strong>${status.doneChecks} из ${status.totalChecks}</strong> • Протоколов: <strong>${status.myProtocols}</strong><br>
-        Доступ к PDF (ИОТ): <strong>${acc.canAccessDocs ? "Без пароля (выдан администратором)" : "По паролю"}</strong>
+        <div class="acc-status-grid">
+          <div class="acc-status-tile ${status.trainerPassed ? "is-ok" : ""}">
+            <span>Тренажёр СИЗ</span>
+            <strong>${status.trainerPassed ? "Пройден ✓" : "Не пройден"}</strong>
+          </div>
+          <div class="acc-status-tile ${status.testPassed ? "is-ok" : ""}">
+            <span>Тест (18)</span>
+            <strong>${status.testPassed ? "Сдан ✓" : "Не сдан"}</strong>
+          </div>
+          <div class="acc-status-tile ${status.doneChecks === status.totalChecks ? "is-ok" : ""}">
+            <span>Чек-лист</span>
+            <strong class="mono">${status.doneChecks} / ${status.totalChecks}</strong>
+          </div>
+        </div>
+        <div class="acc-meta-pills">
+          <span class="acc-meta-pill">Протоколов: <strong>${status.myProtocols}</strong></span>
+          <span class="acc-meta-pill">ИОТ PDF: <strong>${acc.canAccessDocs ? "Открыты" : "По паролю"}</strong></span>
+        </div>
       `;
       const permitCard = document.getElementById("accPermitCard");
       if (permitCard) {

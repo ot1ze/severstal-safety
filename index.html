@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=106">
+  <link rel="stylesheet" href="css/style.css?v=107">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -191,7 +191,7 @@
         <div class="hero-dashboard" id="heroDashboard" hidden>
           <div class="dash-head">
             <div class="dash-head-left">
-              <img id="dashProfThumb" class="dash-prof-thumb" src="" alt="" hidden>
+              <div id="dashProfEmblem" class="dash-prof-emblem" aria-hidden="true"></div>
               <div>
                 <div class="dash-title-line">Статус обучения</div>
                 <div class="dash-prof-sub" id="dashProfTitle">Специальность не выбрана</div>
@@ -357,39 +357,6 @@
         </div>
       </div>
 
-      <!-- Выбор 5 видов инструктажей -->
-      <div class="briefing-selector">
-        <h3>Выберите вид инструктажа (ГОСТ 12.0.004):</h3>
-        <div id="briefingButtons" class="briefing-buttons"></div>
-      </div>
-
-      <!-- Кнопки быстрого раскрытия деталей инструктажа (скрыты по умолчанию, чтобы не перегружать экран) -->
-      <div class="briefing-extra-toggles">
-        <button type="button" id="toggleBriefingMetaBtn" class="briefing-toggle-pill" aria-expanded="false" aria-controls="briefingMetaBar">
-          <span>Когда и кто проводит</span>
-          <span class="pill-chevron">&#9662;</span>
-        </button>
-        <button type="button" id="toggleBriefingFocusBtn" class="briefing-toggle-pill" aria-expanded="false" aria-controls="briefingFocusBox">
-          <span>Главный акцент инструктажа</span>
-          <span class="pill-chevron">&#9662;</span>
-        </button>
-      </div>
-
-      <!-- Мета-бар и акцент инструктажа (с плавным аккордеоном) -->
-      <div id="briefingMetaWrap" class="prof-accordion-wrap">
-        <div class="prof-accordion-inner">
-          <div id="briefingMetaBar" class="briefing-meta-bar">
-            <div><span class="meta-label">Когда проводится:</span> <strong id="metaPeriod"></strong></div>
-            <div><span class="meta-label">Кто проводит:</span> <strong id="metaInstructor"></strong></div>
-          </div>
-        </div>
-      </div>
-      <div id="briefingFocusWrap" class="prof-accordion-wrap">
-        <div class="prof-accordion-inner">
-          <div id="briefingFocusBox" class="briefing-focus-box"></div>
-        </div>
-      </div>
-
       <!-- Кнопка открытия выдвижного меню (на телефоне) -->
       <div class="mobile-drawer-bar">
         <button type="button" id="openDrawerBtn" class="mobile-drawer-btn" aria-expanded="false">
@@ -464,9 +431,40 @@
         </aside>
 
         <div class="content-stage">
-          <!-- РАЗДЕЛ 1: Видео -->
+          <!-- РАЗДЕЛ 1: Видео и виды инструктажей -->
           <div id="secPanelVideo" class="stage-panel active" role="tabpanel">
-            <div class="stage-head">
+            <div class="briefing-selector briefing-selector-inside">
+              <h3>Вид инструктажа (ГОСТ 12.0.004):</h3>
+              <div id="briefingButtons" class="briefing-buttons"></div>
+            </div>
+
+            <div class="briefing-extra-toggles">
+              <button type="button" id="toggleBriefingMetaBtn" class="briefing-toggle-pill" aria-expanded="false" aria-controls="briefingMetaBar">
+                <span>Когда и кто проводит</span>
+                <span class="pill-chevron">&#9662;</span>
+              </button>
+              <button type="button" id="toggleBriefingFocusBtn" class="briefing-toggle-pill" aria-expanded="false" aria-controls="briefingFocusBox">
+                <span>Главный акцент инструктажа</span>
+                <span class="pill-chevron">&#9662;</span>
+              </button>
+            </div>
+
+            <div id="briefingMetaWrap" class="prof-accordion-wrap">
+              <div class="prof-accordion-inner">
+                <div id="briefingMetaBar" class="briefing-meta-bar">
+                  <div><span class="meta-label">Когда проводится:</span> <strong id="metaPeriod"></strong></div>
+                  <div><span class="meta-label">Кто проводит:</span> <strong id="metaInstructor"></strong></div>
+                </div>
+              </div>
+            </div>
+            <div id="briefingFocusWrap" class="prof-accordion-wrap">
+              <div class="prof-accordion-inner">
+                <div id="briefingFocusBox" class="briefing-focus-box"></div>
+              </div>
+            </div>
+
+            <div id="briefingContentWrap" class="briefing-content-wrap">
+              <div class="stage-head">
               <div>
                 <h3 id="briefingTitle">Вид инструктажа</h3>
                 <p id="briefingSummary" class="muted" style="margin: 2px 0 0;"></p>
@@ -489,6 +487,7 @@
               <summary>Текстовая расшифровка / субтитры видеоролика</summary>
               <div id="videoTranscriptBody" class="transcript-body"></div>
             </details>
+            </div>
           </div>
 
           <!-- РАЗДЕЛ 2: СИЗ -->
@@ -1053,14 +1052,30 @@
       <!-- Состояние 2: Пользователь вошёл -->
       <div id="accountProfilePane" hidden>
         <div class="acc-profile-card">
-          <div class="acc-profile-top">
-            <div>
-              <div id="accProfFullName" class="acc-profile-name">ФИО работника</div>
-              <div id="accProfTabMeta" class="muted mono" style="font-size: 0.8rem;">Таб. №</div>
+          <div class="acc-profile-hero">
+            <div class="acc-avatar-box">
+              <img id="accPhotoImg" class="acc-avatar-img" src="" alt="Фото профиля">
+              <input type="file" id="accPhotoInput" accept="image/*" hidden>
+              <div class="acc-avatar-actions">
+                <button type="button" id="accPhotoUploadBtn" class="acc-avatar-btn" title="Загрузить фото работника">Фото</button>
+                <button type="button" id="accPhotoResetBtn" class="acc-avatar-btn acc-avatar-btn-clear" title="Сбросить фото" hidden>&times;</button>
+              </div>
             </div>
-            <span id="accProfStatusBadge" class="acc-status-pill mono">0%</span>
+            <div class="acc-profile-id">
+              <div class="acc-profile-top">
+                <div>
+                  <div id="accProfFullName" class="acc-profile-name">ФИО работника</div>
+                  <div id="accProfTabMeta" class="muted mono" style="font-size: 0.8rem;">Таб. №</div>
+                </div>
+                <span id="accProfStatusBadge" class="acc-status-pill mono">0%</span>
+              </div>
+              <div id="accProfSpecName" class="acc-profile-spec">Специальность</div>
+            </div>
           </div>
-          <div id="accProfSpecName" class="acc-profile-spec">Специальность</div>
+
+          <div class="acc-progress-bar">
+            <div id="accProgressFill" class="acc-progress-fill" style="width: 0%;"></div>
+          </div>
           <div id="accProfSummaryStats" class="acc-profile-stats"></div>
           <div id="accPermitCard" class="acc-permit-card"></div>
         </div>
@@ -1187,7 +1202,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=106"></script>
-  <script src="js/app.js?v=106"></script>
+  <script src="js/data.js?v=107"></script>
+  <script src="js/app.js?v=107"></script>
 </body>
 </html>
