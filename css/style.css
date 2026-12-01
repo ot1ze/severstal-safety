@@ -9027,10 +9027,11 @@ html.dark-theme:not(.workshop-mode) .glossary-tab-search {
   display: flex;
   flex-direction: column;
   align-self: start;
+  gap: 8px;
 }
 
 .split-hero.is-manager-mode .dash-footer-actions {
-  margin-top: 10px;
+  margin-top: 2px;
 }
 
 /* Компактный переключатель 1 / N для работника и сигнала на главной */
