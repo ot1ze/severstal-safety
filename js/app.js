@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let heroDueIdx = 0;
   let heroHazardIdx = 0;
   let pendingHazardPhotos = [];
-  // Пароль администратора ot1ze (141otz141) и пароль к файлам ИОТ (CHSUtest) - SHA-256
+  // Хэши SHA-256 администратора и доступа к файлам ИОТ
   const ADMIN_PASS_HASH = "ec95e177f99cec044567e838340bae7a4c89371963d7c72bb9b3a48b3bf0ac04";
   const DOCS_PASS_HASH = "25e41fe823700e204bedef5118c42054bf7606d2f3a94df0458042bda8755644";
 
@@ -1808,7 +1808,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let stepIdx = 0;
     let solvedCount = 0;
     const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=75`;
-    const hasPhotos = currentProfession.id === "steelmaker";
+    const hasPhotos = true;
 
     // Новая попытка: снимаем прошлый зачёт, чтобы статус в профиле честно обнулился
     function resetTrainerAttempt() {
@@ -1906,8 +1906,15 @@ document.addEventListener("DOMContentLoaded", () => {
         [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
       }
 
+      const stepHasPhotos =
+        hasPhotos && (currentProfession.id === "steelmaker" || indexedOpts.every((o) => Boolean(o.img)));
+
       indexedOpts.forEach((opt) => {
-        const imgPath = `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=61`;
+        const imgPath = stepHasPhotos
+          ? opt.img
+            ? `${opt.img}?v=124`
+            : `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=124`
+          : "";
         const svgHtml = getPpeSvgStub(opt.label);
         const btn = document.createElement("button");
         btn.type = "button";
@@ -1915,7 +1922,7 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.innerHTML = `
           <div class="ppe-opt-photo">
             ${
-              hasPhotos
+              stepHasPhotos
                 ? `<img src="${imgPath}" alt="${esc(opt.label)}" loading="lazy" width="220" height="160" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'; const zb=this.parentElement.querySelector('.ppe-opt-zoom-btn'); if(zb) zb.style.display='none';">
                    <div class="ppe-svg-stub" style="display:none;">${svgHtml}</div>
                    <span class="ppe-opt-zoom-btn" role="button" tabindex="0" title="Увеличить фото СИЗ" aria-label="Увеличить фото">
@@ -1996,6 +2003,24 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (/пояс|привяз|страхов/i.test(t)) {
       icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>`;
       cat = "Страховка от падения";
+    } else if (/loto|замок|бирк/i.test(t)) {
+      icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1"/></svg>`;
+      cat = "Блокировка LOTO";
+    } else if (/устно/i.test(t)) {
+      icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>`;
+      cat = "Небезопасный способ";
+    } else if (/бумажн/i.test(t)) {
+      icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>`;
+      cat = "Без блокировки";
+    } else if (/головк|удлинител/i.test(t)) {
+      icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`;
+      cat = "Инструмент";
+    } else if (/рюкзак|трёх точек/i.test(t)) {
+      icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10z"/><path d="M9 6V4a3 3 0 0 1 6 0v2"/><path d="M8 14h8"/></svg>`;
+      cat = "Свободные руки";
+    } else if (/термос|спрыгнуть/i.test(t)) {
+      icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
+      cat = "Нарушение трапа";
     }
     return `${icon}<span>${cat}</span>`;
   }
@@ -5308,6 +5333,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (safetyTabLoto) {
       safetyTabLoto.innerHTML = `
+        <div class="loto-hero-card">
+          <img src="media/ppe_trainer/corr_loto_lock.webp?v=124" alt="Блокировка LOTO: замок, бирка и сигнальная лента" class="loto-hero-img" width="68" height="68" loading="lazy">
+          <div>
+            <strong style="font-size:0.9rem;">Принцип LOTO (Lockout / Tagout)</strong>
+            <div class="muted" style="font-size:0.82rem; margin-top:2px;">Личный замок и бирка на отключающем устройстве гарантируют, что оборудование не запустят во время осмотра или ремонта.</div>
+          </div>
+        </div>
         <h4 class="safety-subhead">5 обязательных шагов бирочной системы и блокировки</h4>
         <div class="loto-steps-list">
           ${st.lotoSteps

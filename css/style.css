@@ -31,6 +31,7 @@ body {
   color: var(--text);
   line-height: 1.55;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   -webkit-font-smoothing: antialiased;
@@ -959,8 +960,9 @@ body:has(dialog[open])::before {
 }
 
 .dialog-body {
-  padding: 14px 16px 16px;
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px));
   max-height: 64vh;
+  max-height: 64dvh;
   overflow-y: auto;
 }
 
@@ -9196,4 +9198,95 @@ html.dark-theme:not(.workshop-mode) .hazard-photo-add-tile {
 .hazard-card-thumbs .hazard-photo-thumb {
   width: 52px;
   height: 52px;
+}
+
+/* =========================================================
+   v124: iOS/Android мобильная эргономика (16px input, dvh, safe-area, touch targets)
+   ========================================================= */
+.loto-hero-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: rgba(10, 70, 148, 0.06);
+  border: 1px solid rgba(10, 70, 148, 0.16);
+}
+
+.loto-hero-img {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 4px;
+}
+
+html.dark-theme:not(.workshop-mode) .loto-hero-card {
+  background: rgba(30, 58, 138, 0.25);
+  border-color: rgba(147, 197, 253, 0.24);
+}
+
+@media (max-width: 820px) {
+  .sidebar-nav {
+    height: 100vh;
+    height: 100dvh;
+    padding: 14px 12px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .sidebar-close-btn {
+    width: 42px;
+    height: 42px;
+  }
+
+  .side-btn {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Предотвращаем принудительный авто-зум iOS Safari при фокусе на поля ввода */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .header-actions .btn,
+  #openAccountBtn {
+    height: 42px !important;
+    min-height: 42px !important;
+  }
+
+  .header-actions .btn-search-ico {
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+  }
+
+  .btn-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .ppe-opt-zoom-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .filter-chip {
+    min-height: 40px;
+    padding: 7px 13px;
+  }
+
+  .check-item {
+    min-height: 48px;
+  }
+
+  dialog.dialog {
+    max-height: 92vh;
+    max-height: 92dvh;
+  }
 }
