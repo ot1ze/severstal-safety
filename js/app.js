@@ -10,6 +10,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const ACTIVE_ACC_KEY = "severstal_active_account_id_v1";
   const ACC_PROGRESS_KEY = "severstal_account_progress_v1";
   const ADMIN_SESSION_KEY = "severstal_admin_session_v1";
+  const HAZARDS_KEY = "severstal_hazard_reports_v1";
+  const SYSTEM_HAZARDS_ID = "__system_hazards__";
   const EXAM_VALID_DAYS = 30;
   // Пароль администратора ot1ze (141otz141) и пароль к файлам ИОТ (CHSUtest) - SHA-256
   const ADMIN_PASS_HASH = "ec95e177f99cec044567e838340bae7a4c89371963d7c72bb9b3a48b3bf0ac04";
@@ -150,13 +152,51 @@ document.addEventListener("DOMContentLoaded", () => {
     };
   }
 
+  function loadHazardReports() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(HAZARDS_KEY));
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveHazardReports(list) {
+    try {
+      localStorage.setItem(HAZARDS_KEY, JSON.stringify((list || []).slice(0, 30)));
+    } catch {}
+  }
+
+  async function syncHazardsToCloud(list) {
+    try {
+      await sbFetch("worker_accounts?on_conflict=id", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify({
+          id: SYSTEM_HAZARDS_ID,
+          full_name: "Сигналы об опасностях",
+          tab_num: "__hazards__",
+          prof_id: "steelmaker",
+          pass_hash: "system",
+          can_access_docs: false,
+          progress: { reports: (list || []).slice(0, 30) }
+        })
+      });
+    } catch {}
+  }
+
   async function syncAccountsFromCloud() {
     try {
       const rows = await sbFetch("worker_accounts?select=*&order=created_at.asc");
       if (!Array.isArray(rows)) return false;
-      const accounts = rows.map(mapRowToAccount);
+      const hazRow = rows.find((r) => r.id === SYSTEM_HAZARDS_ID);
+      if (hazRow && hazRow.progress && Array.isArray(hazRow.progress.reports)) {
+        saveHazardReports(hazRow.progress.reports);
+      }
+      const userRows = rows.filter((r) => r.id !== SYSTEM_HAZARDS_ID);
+      const accounts = userRows.map(mapRowToAccount);
       const progMap = {};
-      rows.forEach((r) => {
+      userRows.forEach((r) => {
         progMap[r.id] = r.progress && typeof r.progress === "object" ? r.progress : { checks: {}, passedQuizzes: {} };
       });
       saveAccounts(accounts);
@@ -470,7 +510,9 @@ document.addEventListener("DOMContentLoaded", () => {
     checklist: document.getElementById("secPanelChecklist"),
     poster: document.getElementById("secPanelPoster"),
     quiz: document.getElementById("secPanelQuiz"),
-    docs: document.getElementById("secPanelDocs")
+    docs: document.getElementById("secPanelDocs"),
+    safety: document.getElementById("secPanelSafety"),
+    glossary: document.getElementById("secPanelGlossary")
   };
 
   const videoPlayerWrap = document.getElementById("videoPlayerWrap");
@@ -636,13 +678,6 @@ document.addEventListener("DOMContentLoaded", () => {
       quizGuestHint.hidden = false;
       checklistSubtitle.textContent = "Гостевой режим (для сохранения статуса войдите в аккаунт)";
     }
-    if (openMasterBtn) {
-      const showMasterBtn = Boolean(
-        adminActive ||
-          (acc && isAccountApproved(acc) && (getAccountRole(acc) === "master" || getAccountRole(acc) === "ot"))
-      );
-      openMasterBtn.hidden = !showMasterBtn;
-    }
     updateHomeDashboard();
     renderAboutScreenState();
     renderOnboardingState();
@@ -705,7 +740,7 @@ document.addEventListener("DOMContentLoaded", () => {
       targetSelector: ".header-actions",
       pointerText: "↑ Шапка: SOS, поиск, настройки и профиль",
       title: "Верхнее меню: экстренная помощь, настройки и профиль",
-      desc: "Здесь под рукой: SOS (экстренные телефоны и форма «Сообщить об опасности»), быстрый поиск (Ctrl+K), Настройки ⚙ (тёмная тема, режим «В цеху» и фон) и Профиль (Работник, Мастер, ОТиПБ или Админ). У Мастеров, ОТиПБ и Админа здесь также появляется кнопка «Методичка».",
+      desc: "Здесь под рукой: SOS (экстренные телефоны и форма «Сообщить об опасности»), быстрый поиск (Ctrl+K), Настройки ⚙ (тёмная тема, режим «В цеху» и фон) и Профиль (Работник, Мастер, ОТиПБ или Админ).",
       hint: "Подсвечено верхнее меню ↑"
     },
     {
@@ -1058,6 +1093,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const adminActive = isAdminSession() && !acc;
     const dashTitleLine = document.getElementById("dashTitleLine");
     const dashIotFlag = document.getElementById("dashIotFlag");
+    const splitHero = document.getElementById("splitHero");
+    const heroMainIntro = document.getElementById("heroMainIntro");
+    const heroHazardsPanel = document.getElementById("heroHazardsPanel");
+    const dashManagerTools = document.getElementById("dashManagerTools");
+
+    const isRoleManager = Boolean(
+      adminActive || (acc && (getAccountRole(acc) === "master" || getAccountRole(acc) === "ot"))
+    );
+
+    if (splitHero) splitHero.classList.toggle("is-manager-mode", isRoleManager);
+    if (heroMainIntro) heroMainIntro.hidden = isRoleManager;
+    if (heroHazardsPanel) heroHazardsPanel.hidden = !isRoleManager;
+    if (dashManagerTools) dashManagerTools.hidden = !isRoleManager;
+
     if (!acc && !adminActive) {
       heroGuestBox.hidden = false;
       heroDashboard.hidden = true;
@@ -1100,6 +1149,7 @@ document.addEventListener("DOMContentLoaded", () => {
       dashNextStepIco.innerHTML = DASH_STEP_ICONS.done;
       dashNextStep.dataset.sec = "__open_admin__";
       dashNextStep.classList.remove("is-done");
+      if (typeof renderHeroHazardsFeed === "function") renderHeroHazardsFeed();
       return;
     }
 
@@ -1161,6 +1211,7 @@ document.addEventListener("DOMContentLoaded", () => {
         dashNextStep.dataset.sec = "__open_team__";
         dashNextStep.classList.add("is-done");
       }
+      if (typeof renderHeroHazardsFeed === "function") renderHeroHazardsFeed();
       return;
     }
 
@@ -1608,10 +1659,17 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
     Object.keys(sectionPanels).forEach((key) => {
+      if (!sectionPanels[key]) return;
       const active = key === target;
       sectionPanels[key].hidden = !active;
       sectionPanels[key].classList.toggle("active", active);
     });
+    if (target === "safety" && typeof renderSafetyRulesContent === "function") {
+      renderSafetyRulesContent();
+    }
+    if (target === "glossary" && typeof renderGlossaryTab === "function") {
+      renderGlossaryTab();
+    }
     mbnSectionBtns.forEach((b) => {
       b.classList.toggle("active", b.dataset.section === target);
     });
@@ -2750,13 +2808,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (currentProfession) renderQuiz(currentProfession.quiz, false, null);
   });
 
-  // Глоссарий
-  function renderGlossary(filter = "") {
+  // Глоссарий (и на вкладке в профессии, и в резервном модальном окне)
+  const glossaryTabSearch = document.getElementById("glossaryTabSearch");
+  const glossaryTabList = document.getElementById("glossaryTabList");
+
+  function buildGlossaryHtml(filter = "") {
     const q = filter.trim().toLowerCase();
     const items = data.glossary.filter(
       (g) => g.term.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q)
     );
-    glossaryList.innerHTML = items.length
+    return items.length
       ? items
           .map(
             (g) => `
@@ -2770,28 +2831,39 @@ document.addEventListener("DOMContentLoaded", () => {
       : '<p class="muted">Ничего не найдено.</p>';
   }
 
-  function openGlossaryModal() {
-    glossarySearch.value = "";
-    renderGlossary();
-    glossaryDialog.showModal();
+  function renderGlossary(filter = "") {
+    if (glossaryList) glossaryList.innerHTML = buildGlossaryHtml(filter);
   }
 
-  glossarySearch.addEventListener("input", (e) => renderGlossary(e.target.value));
+  function renderGlossaryTab(filter = glossaryTabSearch ? glossaryTabSearch.value : "") {
+    if (glossaryTabList) glossaryTabList.innerHTML = buildGlossaryHtml(filter);
+  }
+
+  function openGlossaryModal() {
+    if (currentProfession) {
+      switchSection("glossary", true);
+      return;
+    }
+    if (glossarySearch) glossarySearch.value = "";
+    renderGlossary();
+    if (glossaryDialog) glossaryDialog.showModal();
+  }
+
+  if (glossarySearch) glossarySearch.addEventListener("input", (e) => renderGlossary(e.target.value));
+  if (glossaryTabSearch) glossaryTabSearch.addEventListener("input", (e) => renderGlossaryTab(e.target.value));
   const topGuideBtn = document.getElementById("topGuideBtn");
-  const footerGlossaryBtn = document.getElementById("footerGlossaryBtn");
 
   if (topGuideBtn) {
     topGuideBtn.addEventListener("click", () => {
       restartOnboardingBtn.click();
     });
   }
-  if (footerGlossaryBtn) {
-    footerGlossaryBtn.addEventListener("click", openGlossaryModal);
+  if (closeGlossaryBtn && glossaryDialog) {
+    closeGlossaryBtn.addEventListener("click", () => glossaryDialog.close());
+    glossaryDialog.addEventListener("click", (e) => {
+      if (e.target === glossaryDialog) glossaryDialog.close();
+    });
   }
-  closeGlossaryBtn.addEventListener("click", () => glossaryDialog.close());
-  glossaryDialog.addEventListener("click", (e) => {
-    if (e.target === glossaryDialog) glossaryDialog.close();
-  });
 
   // Памятка мастеру + генератор «Пятиминутки безопасности»
   masterGuideList.innerHTML = data.masterGuide
@@ -2890,12 +2962,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const teamMonitorDialog = document.getElementById("teamMonitorDialog");
+  const teamMonitorTitle = document.getElementById("teamMonitorTitle");
+  const closeTeamMonitorBtn = document.getElementById("closeTeamMonitorBtn");
   const masterTabGuideBtn = document.getElementById("masterTabGuideBtn");
   const masterTabJournalBtn = document.getElementById("masterTabJournalBtn");
-  const masterTabTeamBtn = document.getElementById("masterTabTeamBtn");
   const masterPaneGuide = document.getElementById("masterPaneGuide");
   const masterPaneJournal = document.getElementById("masterPaneJournal");
   const masterPaneTeam = document.getElementById("masterPaneTeam");
+  const dashOpenGuideBtn = document.getElementById("dashOpenGuideBtn");
+  const dashOpenJournalBtn = document.getElementById("dashOpenJournalBtn");
 
   let teamFilterSpec = "all";
   let teamFilterStatus = "all";
@@ -2981,17 +3057,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const role = adminActive ? "admin" : acc ? getAccountRole(acc) : "guest";
     const approved = adminActive ? true : acc ? isAccountApproved(acc) : false;
 
-    if (masterTabTeamBtn) {
-      masterTabTeamBtn.textContent =
-        role === "admin"
-          ? "Контроль работников"
-          : role === "ot"
-            ? "Контроль ОТиПБ"
-            : role === "master"
-              ? "Мои работники"
-              : "Работники";
-    }
-
     if (!adminActive && role !== "master" && role !== "ot") {
       masterPaneTeam.innerHTML = `
         <div class="team-lock-card">
@@ -3006,7 +3071,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const btn = document.getElementById("teamOpenAccBtn");
       if (btn) {
         btn.addEventListener("click", () => {
-          masterDialog.close();
+          if (teamMonitorDialog) teamMonitorDialog.close();
           document.getElementById("openAccountBtn").click();
         });
       }
@@ -3166,7 +3231,6 @@ document.addEventListener("DOMContentLoaded", () => {
   function switchMasterTab(tab) {
     const isGuide = tab === "guide";
     const isJournal = tab === "journal";
-    const isTeam = tab === "team";
     if (masterTabGuideBtn) {
       masterTabGuideBtn.classList.toggle("active", isGuide);
       masterTabGuideBtn.setAttribute("aria-selected", String(isGuide));
@@ -3175,32 +3239,35 @@ document.addEventListener("DOMContentLoaded", () => {
       masterTabJournalBtn.classList.toggle("active", isJournal);
       masterTabJournalBtn.setAttribute("aria-selected", String(isJournal));
     }
-    if (masterTabTeamBtn) {
-      masterTabTeamBtn.classList.toggle("active", isTeam);
-      masterTabTeamBtn.setAttribute("aria-selected", String(isTeam));
-    }
     if (masterPaneGuide) masterPaneGuide.hidden = !isGuide;
     if (masterPaneJournal) masterPaneJournal.hidden = !isJournal;
-    if (masterPaneTeam) masterPaneTeam.hidden = !isTeam;
     if (isJournal) renderAllJournal();
-    if (isTeam) renderMasterTeamPane();
   }
 
-  function openMasterModal(preferredTab = null) {
+  function openMasterModal(preferredTab = "guide") {
     if (currentProfession && fiveMinProfSelect) fiveMinProfSelect.value = currentProfession.id;
     renderFiveMinBriefing();
     renderAllJournal();
+    switchMasterTab(preferredTab === "journal" ? "journal" : "guide");
+    if (masterDialog && !masterDialog.open) masterDialog.showModal();
+  }
+
+  function openTeamMonitorModal() {
     renderMasterTeamPane();
-
-    const adminActive = isAdminSession() && !getActiveAccount();
-    const acc = getActiveAccount();
-    const canAutoTeam = adminActive || (acc && (getAccountRole(acc) === "master" || getAccountRole(acc) === "ot"));
-    const targetTab = preferredTab || (canAutoTeam ? "team" : "guide");
-    switchMasterTab(targetTab);
-    masterDialog.showModal();
-
+    if (teamMonitorTitle) {
+      const adminActive = isAdminSession() && !getActiveAccount();
+      const acc = getActiveAccount();
+      const role = adminActive ? "admin" : acc ? getAccountRole(acc) : "guest";
+      teamMonitorTitle.textContent =
+        role === "admin"
+          ? "Контроль всех работников"
+          : role === "ot"
+            ? "Контроль ОТиПБ (все специальности)"
+            : "Мои работники";
+    }
+    if (teamMonitorDialog && !teamMonitorDialog.open) teamMonitorDialog.showModal();
     syncAccountsFromCloud().then((ok) => {
-      if (ok && masterDialog.open) {
+      if (ok) {
         renderMasterTeamPane();
         updateHomeDashboard();
       }
@@ -3209,13 +3276,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (masterTabGuideBtn) masterTabGuideBtn.addEventListener("click", () => switchMasterTab("guide"));
   if (masterTabJournalBtn) masterTabJournalBtn.addEventListener("click", () => switchMasterTab("journal"));
-  if (masterTabTeamBtn) masterTabTeamBtn.addEventListener("click", () => switchMasterTab("team"));
+  if (dashOpenGuideBtn) dashOpenGuideBtn.addEventListener("click", () => openMasterModal("guide"));
+  if (dashOpenJournalBtn) dashOpenJournalBtn.addEventListener("click", () => openMasterModal("journal"));
 
-  openMasterBtn.addEventListener("click", () => openMasterModal(null));
-  closeMasterBtn.addEventListener("click", () => masterDialog.close());
-  masterDialog.addEventListener("click", (e) => {
-    if (e.target === masterDialog) masterDialog.close();
-  });
+  if (openMasterBtn) openMasterBtn.addEventListener("click", () => openMasterModal("guide"));
+  if (closeMasterBtn) closeMasterBtn.addEventListener("click", () => masterDialog.close());
+  if (masterDialog) {
+    masterDialog.addEventListener("click", (e) => {
+      if (e.target === masterDialog) masterDialog.close();
+    });
+  }
+  if (closeTeamMonitorBtn && teamMonitorDialog) {
+    closeTeamMonitorBtn.addEventListener("click", () => teamMonitorDialog.close());
+    teamMonitorDialog.addEventListener("click", (e) => {
+      if (e.target === teamMonitorDialog) teamMonitorDialog.close();
+    });
+  }
 
   // SOS-модалка (с кликабельными tel:-ссылками + быстрым переходом к сообщению об опасности)
   function openSosModal() {
@@ -3259,7 +3335,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <span><strong>На телефоне можно позвонить сразу:</strong> просто нажмите на нужный номер ниже - откроется набор вызова.</span>
       </div>
       <div class="sos-phones-grid">${phonesHtml}</div>
-      <h4 style="margin:10px 0 8px; color:var(--primary);">Первая помощь в первые 60 секунд</h4>
+      <h4 class="sos-subhead">Первая помощь в первые 60 секунд</h4>
       ${cardsHtml}
     `;
     const sosHazardBtn = sosBody.querySelector("#sosOpenHazardBtn");
@@ -4261,7 +4337,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (adminOpenTeamBtn) {
       adminOpenTeamBtn.addEventListener("click", () => {
         dialog.close();
-        openMasterModal("team");
+        openTeamMonitorModal();
       });
     }
     if (devLogoutBtn) {
@@ -4315,7 +4391,7 @@ document.addEventListener("DOMContentLoaded", () => {
           accPhotoImg.src = "data:image/svg+xml;utf8," + encodeURIComponent(otSvg);
           accPhotoImg.alt = "Специалист ОТиПБ";
         } else if (role === "master") {
-          const masterSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#002f6c"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><rect width="120" height="120" rx="20" fill="url(#g)"/><path d="M38 66h44v8a4 4 0 0 1-4 4H42a4 4 0 0 1-4-4v-8z" fill="none" stroke="#ffffff" stroke-width="4.5"/><path d="M42 66a18 18 0 0 1 36 0" fill="none" stroke="#ffffff" stroke-width="4.5"/><line x1="60" y1="36" x2="60" y2="48" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/><text x="60" y="99" text-anchor="middle" fill="#e2e8f0" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700">МАСТЕР</text></svg>`;
+          const masterSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#002f6c"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><rect width="120" height="120" rx="20" fill="url(#g)"/><path d="M36 70h48v9a4 4 0 0 1-4 4H40a4 4 0 0 1-4-4v-9z" fill="none" stroke="#ffffff" stroke-width="4.8"/><path d="M40 70a20 20 0 0 1 40 0" fill="none" stroke="#ffffff" stroke-width="4.8"/><line x1="60" y1="36" x2="60" y2="50" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round"/></svg>`;
           accPhotoImg.src = "data:image/svg+xml;utf8," + encodeURIComponent(masterSvg);
           accPhotoImg.alt = "Мастер участка";
         } else {
@@ -4491,7 +4567,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const acc = getActiveAccount();
       if (!acc) return;
       if (getAccountRole(acc) === "ot") {
-        openMasterModal("team");
+        openTeamMonitorModal();
         return;
       }
       const myProf = data.professions.find((p) => p.id === acc.profId);
@@ -4509,7 +4585,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       if (targetSec === "__open_team__") {
-        openMasterModal("team");
+        openTeamMonitorModal();
         return;
       }
       const acc = getActiveAccount();
@@ -4528,7 +4604,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!acc) return;
         const role = getAccountRole(acc);
         if (role === "master" || role === "ot") {
-          openMasterModal("team");
+          openTeamMonitorModal();
           return;
         }
         const myProf = data.professions.find((p) => p.id === acc.profId);
@@ -4539,7 +4615,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (teamMonitorBtn) {
       teamMonitorBtn.addEventListener("click", () => {
         dialog.close();
-        openMasterModal("team");
+        openTeamMonitorModal();
       });
     }
 
@@ -5158,11 +5234,9 @@ document.addEventListener("DOMContentLoaded", () => {
     mbnMenuBtn.addEventListener("click", openDrawer);
   }
 
-  // Модуль: Знаки цеха и бирочная система
-  const safetyRulesDialog = document.getElementById("safetyRulesDialog");
-  const closeSafetyRulesBtn = document.getElementById("closeSafetyRulesBtn");
+  // Модуль: Знаки цеха и бирочная система (вкладка внутри профессии)
   const openSafetyFromRisksBtn = document.getElementById("openSafetyFromRisksBtn");
-  const safetyTabBtns = Array.from(document.querySelectorAll("#safetyRulesDialog .safety-tab-btn"));
+  const safetyTabBtns = Array.from(document.querySelectorAll("#secPanelSafety .safety-tab-btn"));
   const safetyTabSigns = document.getElementById("safetyTabSigns");
   const safetyTabLoto = document.getElementById("safetyTabLoto");
   const stopRightQuizBody = document.getElementById("stopRightQuizBody");
@@ -5245,7 +5319,7 @@ document.addEventListener("DOMContentLoaded", () => {
             .map(
               (ex) => `
             <div class="loto-prof-item">
-              <strong style="font-size:0.86rem; color:var(--primary);">${ex.title}</strong>
+              <strong class="loto-prof-title">${ex.title}</strong>
               <div class="muted" style="font-size:0.82rem; margin-top:2px;">${ex.detail}</div>
             </div>
           `
@@ -5254,7 +5328,6 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       `;
     }
-
   }
 
   function renderStopRightCases() {
@@ -5311,6 +5384,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
   renderStopRightCases();
+  renderSafetyRulesContent();
 
   function switchSafetyTab(tab) {
     safetyTabBtns.forEach((b) => {
@@ -5322,28 +5396,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (safetyTabLoto) safetyTabLoto.hidden = tab !== "loto";
   }
 
-  function openSafetyRulesModal(tab = "signs") {
-    if (!safetyRulesDialog) return;
-    renderSafetyRulesContent();
-    switchSafetyTab(tab);
-    safetyRulesDialog.showModal();
-  }
-
   safetyTabBtns.forEach((b) => {
     b.addEventListener("click", () => switchSafetyTab(b.dataset.stab));
   });
-  if (closeSafetyRulesBtn && safetyRulesDialog) {
-    closeSafetyRulesBtn.addEventListener("click", () => safetyRulesDialog.close());
-    safetyRulesDialog.addEventListener("click", (e) => {
-      if (e.target === safetyRulesDialog) safetyRulesDialog.close();
+  if (openSafetyFromRisksBtn) {
+    openSafetyFromRisksBtn.addEventListener("click", () => {
+      switchSection("safety", true);
+      switchSafetyTab("loto");
     });
   }
-  if (openSafetyFromRisksBtn) {
-    openSafetyFromRisksBtn.addEventListener("click", () => openSafetyRulesModal("loto"));
-  }
 
-  // Модуль: Сообщить об опасности (Демо «Охота на риски»)
-  const HAZARDS_KEY = "severstal_hazard_reports_v1";
+  // Модуль: Сообщить об опасности («Охота на риски» с фото и синхронизацией)
   const hazardDialog = document.getElementById("hazardDialog");
   const closeHazardBtn = document.getElementById("closeHazardBtn");
   const openHazardFromRisksBtn = document.getElementById("openHazardFromRisksBtn");
@@ -5352,9 +5415,56 @@ document.addEventListener("DOMContentLoaded", () => {
   const hazardTypeSelect = document.getElementById("hazardTypeSelect");
   const hazardDescInput = document.getElementById("hazardDescInput");
   const hazardUrgentCheck = document.getElementById("hazardUrgentCheck");
+  const hazardPhotoInput = document.getElementById("hazardPhotoInput");
+  const hazardPhotoBtn = document.getElementById("hazardPhotoBtn");
+  const hazardPhotoPreviewWrap = document.getElementById("hazardPhotoPreviewWrap");
+  const hazardPhotoPreview = document.getElementById("hazardPhotoPreview");
+  const hazardPhotoClearBtn = document.getElementById("hazardPhotoClearBtn");
   const hazardList = document.getElementById("hazardList");
   const hazardCountBadge = document.getElementById("hazardCountBadge");
   const clearHazardsBtn = document.getElementById("clearHazardsBtn");
+  const heroHazardsList = document.getElementById("heroHazardsList");
+  const heroHazardsSub = document.getElementById("heroHazardsSub");
+  const heroHazardAddBtn = document.getElementById("heroHazardAddBtn");
+  const heroHazardRefreshBtn = document.getElementById("heroHazardRefreshBtn");
+
+  let pendingHazardPhoto = "";
+
+  function clearHazardPhoto() {
+    pendingHazardPhoto = "";
+    if (hazardPhotoInput) hazardPhotoInput.value = "";
+    if (hazardPhotoPreview) hazardPhotoPreview.src = "";
+    if (hazardPhotoPreviewWrap) hazardPhotoPreviewWrap.hidden = true;
+  }
+
+  if (hazardPhotoBtn && hazardPhotoInput) {
+    hazardPhotoBtn.addEventListener("click", () => hazardPhotoInput.click());
+    hazardPhotoInput.addEventListener("change", () => {
+      const file = hazardPhotoInput.files && hazardPhotoInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 640;
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingHazardPhoto = canvas.toDataURL("image/jpeg", 0.7);
+          if (hazardPhotoPreview) hazardPhotoPreview.src = pendingHazardPhoto;
+          if (hazardPhotoPreviewWrap) hazardPhotoPreviewWrap.hidden = false;
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  if (hazardPhotoClearBtn) {
+    hazardPhotoClearBtn.addEventListener("click", clearHazardPhoto);
+  }
 
   if (hazardAreaSelect) {
     hazardAreaSelect.innerHTML =
@@ -5362,19 +5472,109 @@ document.addEventListener("DOMContentLoaded", () => {
       '<option value="Общезаводская территория / проходы">Общезаводская территория / проходы</option>';
   }
 
-  function loadHazardReports() {
-    try {
-      const arr = JSON.parse(localStorage.getItem(HAZARDS_KEY));
-      return Array.isArray(arr) ? arr : [];
-    } catch {
-      return [];
-    }
+  function openHazardZoom(photoSrc, caption) {
+    if (!imageZoomDialog || !zoomImage) return;
+    zoomImage.src = photoSrc;
+    zoomCaption.textContent = caption || "Фото нарушения";
+    imageZoomDialog.showModal();
   }
 
-  function saveHazardReports(list) {
-    try {
-      localStorage.setItem(HAZARDS_KEY, JSON.stringify(list.slice(0, 30)));
-    } catch {}
+  function buildHazardCardEl(item, compactHero = false) {
+    const card = document.createElement("div");
+    card.className = "hazard-card" + (item.urgent ? " urgent" : "") + (item.resolved ? " resolved" : "") + (compactHero ? " is-hero-card" : "");
+    card.innerHTML = `
+      <div class="hazard-card-top">
+        <strong>${esc(item.area)}</strong>
+        <span class="hazard-status-pill">${item.resolved ? "Устранено" : item.urgent ? "Критично • Стоп-право" : "Новый сигнал"}</span>
+      </div>
+      <div class="hazard-type-line">${esc(item.type)}</div>
+      <div class="hazard-body-row">
+        <div class="hazard-desc-col">
+          <div class="hazard-desc-txt">${esc(item.desc)}</div>
+          <div class="hazard-meta-row">
+            <span class="muted" style="font-size:0.74rem;">${esc(item.date)} • ${esc(item.author)}</span>
+            <div class="hazard-card-btns">
+              ${
+                !item.resolved
+                  ? `<button type="button" class="btn btn-secondary btn-sm hazard-resolve-btn">Устранено</button>`
+                  : ""
+              }
+              <button type="button" class="btn btn-secondary btn-sm hazard-del-btn" title="Удалить сигнал">&times;</button>
+            </div>
+          </div>
+        </div>
+        ${
+          item.photo
+            ? `<button type="button" class="hazard-photo-thumb-btn" title="Открыть фото">
+                <img src="${item.photo}" alt="Фото нарушения" class="hazard-photo-thumb">
+              </button>`
+            : ""
+        }
+      </div>
+    `;
+    const thumbBtn = card.querySelector(".hazard-photo-thumb-btn");
+    if (thumbBtn && item.photo) {
+      thumbBtn.addEventListener("click", () => openHazardZoom(item.photo, `${item.area} — ${item.type}`));
+    }
+    const resBtn = card.querySelector(".hazard-resolve-btn");
+    if (resBtn) {
+      resBtn.addEventListener("click", () => {
+        const all = loadHazardReports();
+        const target = all.find((x) => x.id === item.id);
+        if (target) {
+          target.resolved = true;
+          saveHazardReports(all);
+          syncHazardsToCloud(all);
+          renderHazardReports();
+          renderHeroHazardsFeed();
+        }
+      });
+    }
+    const delBtn = card.querySelector(".hazard-del-btn");
+    if (delBtn) {
+      delBtn.addEventListener("click", () => {
+        const all = loadHazardReports().filter((x) => x.id !== item.id);
+        saveHazardReports(all);
+        syncHazardsToCloud(all);
+        renderHazardReports();
+        renderHeroHazardsFeed();
+      });
+    }
+    return card;
+  }
+
+  function renderHeroHazardsFeed() {
+    if (!heroHazardsList) return;
+    const acc = getActiveAccount();
+    const adminActive = isAdminSession() && !acc;
+    const role = adminActive ? "admin" : acc ? getAccountRole(acc) : "guest";
+    const approved = adminActive ? true : acc ? isAccountApproved(acc) : false;
+
+    if (!approved && (role === "master" || role === "ot")) {
+      if (heroHazardsSub) heroHazardsSub.textContent = "Лента сигналов откроется после подтверждения роли";
+      heroHazardsList.innerHTML = `<div class="hero-hazards-empty">Ожидает одобрения администратора — после подтверждения здесь появятся сигналы с участков и фото нарушений.</div>`;
+      return;
+    }
+
+    let list = loadHazardReports();
+    if (role === "master" && acc) {
+      const profObj = data.professions.find((p) => p.id === acc.profId);
+      const dept = profObj ? profObj.department : "";
+      if (heroHazardsSub) heroHazardsSub.textContent = `Участок: ${dept || "ваша специальность"} (и общие сигналы)`;
+      list = list.filter((it) => !it.profId || it.profId === acc.profId || (dept && String(it.area || "").includes(dept)) || String(it.area || "").includes("Общезаводская"));
+    } else if (heroHazardsSub) {
+      const openCount = list.filter((x) => !x.resolved).length;
+      heroHazardsSub.textContent = `Активных сигналов: ${openCount} • Всего: ${list.length}`;
+    }
+
+    heroHazardsList.innerHTML = "";
+    if (!list.length) {
+      heroHazardsList.innerHTML = `<div class="hero-hazards-empty">Нарушений и опасных зон пока не зафиксировано. Кнопка «+ Сигнал» добавит сообщение с фото.</div>`;
+      return;
+    }
+    list.forEach((item) => {
+      heroHazardsList.appendChild(buildHazardCardEl(item, true));
+    });
   }
 
   function renderHazardReports() {
@@ -5387,37 +5587,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     hazardList.innerHTML = "";
     list.forEach((item) => {
-      const card = document.createElement("div");
-      card.className = "hazard-card" + (item.urgent ? " urgent" : "") + (item.resolved ? " resolved" : "");
-      card.innerHTML = `
-        <div class="hazard-card-top">
-          <strong>${esc(item.area)}</strong>
-          <span class="hazard-status-pill">${item.resolved ? "Устранено" : item.urgent ? "Критично • Стоп-работа" : "Передано мастеру (демо)"}</span>
-        </div>
-        <div style="font-size:0.82rem; font-weight:700; color:var(--primary); margin-bottom:2px;">${esc(item.type)}</div>
-        <div style="font-size:0.83rem; line-height:1.4;">${esc(item.desc)}</div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px; gap:8px; flex-wrap:wrap;">
-          <span class="muted" style="font-size:0.75rem;">${esc(item.date)} • ${esc(item.author)}</span>
-          ${
-            !item.resolved
-              ? `<button type="button" class="btn btn-secondary btn-sm hazard-resolve-btn">Отметить устранённым</button>`
-              : ""
-          }
-        </div>
-      `;
-      const resBtn = card.querySelector(".hazard-resolve-btn");
-      if (resBtn) {
-        resBtn.addEventListener("click", () => {
-          const all = loadHazardReports();
-          const target = all.find((x) => x.id === item.id);
-          if (target) {
-            target.resolved = true;
-            saveHazardReports(all);
-            renderHazardReports();
-          }
-        });
-      }
-      hazardList.appendChild(card);
+      hazardList.appendChild(buildHazardCardEl(item, false));
     });
   }
 
@@ -5429,8 +5599,23 @@ document.addEventListener("DOMContentLoaded", () => {
         hazardAreaSelect.value = optVal;
       }
     }
+    clearHazardPhoto();
     renderHazardReports();
     hazardDialog.showModal();
+  }
+
+  if (heroHazardAddBtn) {
+    heroHazardAddBtn.addEventListener("click", openHazardModal);
+  }
+  if (heroHazardRefreshBtn) {
+    heroHazardRefreshBtn.addEventListener("click", async () => {
+      heroHazardRefreshBtn.disabled = true;
+      heroHazardRefreshBtn.textContent = "...";
+      await syncAccountsFromCloud();
+      renderHeroHazardsFeed();
+      heroHazardRefreshBtn.disabled = false;
+      heroHazardRefreshBtn.textContent = "Обновить";
+    });
   }
 
   if (hazardForm) {
@@ -5439,27 +5624,35 @@ document.addEventListener("DOMContentLoaded", () => {
       const desc = hazardDescInput.value.trim();
       if (!desc) return;
       const acc = getActiveAccount();
+      const matchedProf = data.professions.find((p) => hazardAreaSelect && hazardAreaSelect.value.includes(p.department));
       const list = loadHazardReports();
       list.unshift({
         id: "hz_" + Date.now(),
         area: hazardAreaSelect.value,
+        profId: matchedProf ? matchedProf.id : "",
         type: hazardTypeSelect.value,
-        desc: esc(desc),
+        desc,
+        photo: pendingHazardPhoto || "",
         urgent: Boolean(hazardUrgentCheck && hazardUrgentCheck.checked),
         resolved: false,
-        author: acc ? esc(formatShortWorkerName(acc.fullName)) : "Работник (гость)",
+        author: acc ? formatShortWorkerName(acc.fullName) : "Работник (гость)",
         date: new Date().toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
       });
       saveHazardReports(list);
+      syncHazardsToCloud(list);
       hazardDescInput.value = "";
       if (hazardUrgentCheck) hazardUrgentCheck.checked = false;
+      clearHazardPhoto();
       renderHazardReports();
+      renderHeroHazardsFeed();
     });
   }
   if (clearHazardsBtn) {
     clearHazardsBtn.addEventListener("click", () => {
       saveHazardReports([]);
+      syncHazardsToCloud([]);
       renderHazardReports();
+      renderHeroHazardsFeed();
     });
   }
   if (closeHazardBtn && hazardDialog) {

@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=113">
+  <link rel="stylesheet" href="css/style.css?v=114">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -50,9 +50,6 @@
         </button>
         <button type="button" id="openSettingsBtn" class="btn btn-outline btn-search-ico" title="Настройки темы и фона" aria-label="Настройки">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        </button>
-        <button type="button" id="openMasterBtn" class="btn btn-outline" title="Методичка, пятиминутка, журнал и контроль работников" hidden>
-          <span>Методичка</span>
         </button>
         <button type="button" id="openAccountBtn" class="btn btn-account" title="Личный кабинет работника">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -157,8 +154,8 @@
       </div>
       </div>
 
-      <div class="split-hero">
-        <div class="hero-main">
+      <div class="split-hero" id="splitHero">
+        <div class="hero-main" id="heroMainIntro">
           <div class="severstal-motto">Политика ПАО «Северсталь»: «Безопасность превыше всего»</div>
           <h1>Визуализированные инструктажи по охране труда</h1>
           <p class="hero-lead">
@@ -170,6 +167,21 @@
               <span>Смотреть вводный ролик</span>
             </button>
           </div>
+        </div>
+
+        <!-- Лента опасностей на главном экране (видна только Мастеру, ОТиПБ и Админу вместо левой части hero) -->
+        <div class="hero-hazards-panel" id="heroHazardsPanel" hidden>
+          <div class="hero-hazards-head">
+            <div>
+              <div class="dash-title-line">Сигналы об опасностях («Охота на риски»)</div>
+              <div class="hero-hazards-sub" id="heroHazardsSub">Оперативные сообщения работников с фото и статусами</div>
+            </div>
+            <div class="hero-hazards-actions">
+              <button type="button" id="heroHazardRefreshBtn" class="btn btn-hero-ghost-sm" title="Обновить из облака">Обновить</button>
+              <button type="button" id="heroHazardAddBtn" class="btn btn-hero-accent-sm">+ Сигнал</button>
+            </div>
+          </div>
+          <div id="heroHazardsList" class="hero-hazards-list"></div>
         </div>
 
         <!-- Правая часть Hero для гостя (без статуса обучения): приглашение создать профиль -->
@@ -238,6 +250,10 @@
               <span class="lbl-long">Профиль / Выход</span>
               <span class="lbl-short">Профиль</span>
             </button>
+          </div>
+          <div id="dashManagerTools" class="dash-manager-tools" hidden>
+            <button type="button" id="dashOpenGuideBtn" class="btn btn-hero-ghost-sm">Методичка и 5-минутка</button>
+            <button type="button" id="dashOpenJournalBtn" class="btn btn-hero-ghost-sm">Электронный журнал</button>
           </div>
         </div>
       </div>
@@ -427,7 +443,11 @@
               <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
               <span>Официальные ИОТ</span>
             </button>
-            <button type="button" id="footerGlossaryBtn" class="side-btn">
+            <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="safety">
+              <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 15h8"/></svg></span>
+              <span>Знаки и бирки</span>
+            </button>
+            <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="glossary">
               <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
               <span>Глоссарий терминов</span>
             </button>
@@ -550,7 +570,7 @@
           <div id="secPanelEmergency" class="stage-panel" role="tabpanel" hidden>
             <div class="emerg-tab-head">
               <div>
-                <h3 style="margin: 0; color: var(--accent);">Аварии и ЧС на рабочем месте</h3>
+                <h3 class="emerg-main-title" style="margin: 0;">Аварии и ЧС на рабочем месте</h3>
                 <p class="muted" style="margin: 4px 0 0; font-size: 0.86rem;">
                   Базовый порядок действий из ИОТ и 6 наиболее вероятных нештатных ситуаций.
                 </p>
@@ -570,7 +590,7 @@
           <div id="secPanelChecklist" class="stage-panel" role="tabpanel" hidden>
             <div class="checklist-header">
               <div>
-                <h3 style="margin: 0; color: var(--primary);">Чек-лист перед началом смены</h3>
+                <h3 class="checklist-main-title" style="margin: 0;">Чек-лист перед началом смены</h3>
                 <p class="muted" style="margin: 4px 0 0; font-size: 0.86rem;" id="checklistSubtitle">Отметки сохраняются в вашем личном профиле</p>
               </div>
               <span id="checklistProgress" class="progress-badge mono">0 / 6</span>
@@ -669,6 +689,34 @@
               <div id="docsDownloadList" class="docs-grid"></div>
             </div>
           </div>
+
+          <!-- РАЗДЕЛ 10: Знаки цеха и бирочная система (внутри вкладки) -->
+          <div id="secPanelSafety" class="stage-panel" role="tabpanel" hidden>
+            <div class="stage-head">
+              <div>
+                <h3>Знаки цеха и бирочная система (LOTO)</h3>
+                <p class="muted" style="margin: 2px 0 0;">Цветовая маркировка трубопроводов, звуковые сигналы, знаки безопасности и 5 шагов блокировки.</p>
+              </div>
+            </div>
+            <div class="safety-tabs" role="tablist" aria-label="Разделы промышленной безопасности">
+              <button type="button" class="safety-tab-btn active" data-stab="signs" role="tab" aria-selected="true">Знаки и сигналы</button>
+              <button type="button" class="safety-tab-btn" data-stab="loto" role="tab" aria-selected="false">Бирочная система и допуск</button>
+            </div>
+            <div id="safetyTabSigns" class="safety-tab-pane"></div>
+            <div id="safetyTabLoto" class="safety-tab-pane" hidden></div>
+          </div>
+
+          <!-- РАЗДЕЛ 11: Глоссарий терминов (внутри вкладки) -->
+          <div id="secPanelGlossary" class="stage-panel" role="tabpanel" hidden>
+            <div class="stage-head">
+              <div>
+                <h3>Глоссарий терминов охраны труда</h3>
+                <p class="muted" style="margin: 2px 0 0;">Краткая расшифровка аббревиатур и производственных понятий ПАО «Северсталь».</p>
+              </div>
+            </div>
+            <input type="search" id="glossaryTabSearch" class="glossary-tab-search" placeholder="Поиск термина (СИЗ, LOTO, ПЛА)...">
+            <div id="glossaryTabList" class="glossary-list"></div>
+          </div>
         </div>
       </div>
 
@@ -762,14 +810,13 @@
   <!-- Модальное окно: Кабинет мастера (методичка + 5-минутка + журнал инструктажей) -->
   <dialog id="masterDialog" class="dialog dialog-wide">
     <div class="dialog-header">
-      <h3>Кабинет мастера: методичка и журнал</h3>
+      <h3>Методичка и электронный журнал</h3>
       <button type="button" id="closeMasterBtn" class="btn-close" aria-label="Закрыть">&times;</button>
     </div>
     <div class="dialog-body">
-      <div class="safety-tabs" role="tablist" aria-label="Разделы кабинета мастера">
+      <div class="safety-tabs" role="tablist" aria-label="Разделы методички">
         <button type="button" id="masterTabGuideBtn" class="safety-tab-btn active" role="tab" aria-selected="true">Методичка и 5-минутка</button>
         <button type="button" id="masterTabJournalBtn" class="safety-tab-btn" role="tab" aria-selected="false">Электронный журнал</button>
-        <button type="button" id="masterTabTeamBtn" class="safety-tab-btn" role="tab" aria-selected="false">Работники</button>
       </div>
       <div id="masterPaneGuide">
         <div id="masterGuideList"></div>
@@ -793,7 +840,17 @@
           <button type="button" id="clearJournalBtn" class="btn btn-secondary btn-sm">Очистить демо-записи</button>
         </div>
       </div>
-      <div id="masterPaneTeam" hidden></div>
+    </div>
+  </dialog>
+
+  <!-- Модальное окно контроля работников (для Мастера, ОТиПБ и Админа) -->
+  <dialog id="teamMonitorDialog" class="dialog dialog-wide">
+    <div class="dialog-header">
+      <h3 id="teamMonitorTitle">Контроль работников</h3>
+      <button type="button" id="closeTeamMonitorBtn" class="btn-close" aria-label="Закрыть">&times;</button>
+    </div>
+    <div class="dialog-body">
+      <div id="masterPaneTeam"></div>
     </div>
   </dialog>
 
@@ -1119,31 +1176,15 @@
     </div>
   </dialog>
 
-  <!-- Модальное окно: Знаки цеха и бирочная система -->
-  <dialog id="safetyRulesDialog" class="dialog dialog-wide">
-    <div class="dialog-header">
-      <h3>Знаки цеха и бирочная система</h3>
-      <button type="button" id="closeSafetyRulesBtn" class="btn-close" aria-label="Закрыть">&times;</button>
-    </div>
-    <div class="dialog-body">
-      <div class="safety-tabs" role="tablist" aria-label="Разделы промышленной безопасности">
-        <button type="button" class="safety-tab-btn active" data-stab="signs" role="tab" aria-selected="true">Знаки и сигналы</button>
-        <button type="button" class="safety-tab-btn" data-stab="loto" role="tab" aria-selected="false">Бирочная система и допуск</button>
-      </div>
-      <div id="safetyTabSigns" class="safety-tab-pane"></div>
-      <div id="safetyTabLoto" class="safety-tab-pane" hidden></div>
-    </div>
-  </dialog>
-
   <!-- Модальное окно: Сообщить об опасности (Охота на риски / Near Miss) -->
   <dialog id="hazardDialog" class="dialog dialog-wide">
     <div class="dialog-header">
-      <h3>Сообщить об опасности (Демо «Охота на риски»)</h3>
+      <h3>Сообщить об опасности («Охота на риски»)</h3>
       <button type="button" id="closeHazardBtn" class="btn-close" aria-label="Закрыть">&times;</button>
     </div>
     <div class="dialog-body">
       <p class="muted" style="font-size:0.85rem; margin-top:0;">
-        Зафиксируйте потенциально опасную ситуацию на участке до того, как произойдёт травма. В прототипе обращения сохраняются локально на устройстве.
+        Зафиксируйте опасную ситуацию и приложите фото — сигнал сразу появится на главном экране у Мастера, ОТиПБ и Админа.
       </p>
       <form id="hazardForm" class="hazard-form">
         <div class="hazard-form-row">
@@ -1167,12 +1208,20 @@
           <span>Что именно произошло и где? *</span>
           <textarea id="hazardDescInput" rows="2" required placeholder="Например: на проходе у конвертера №2 пролито масло, скользкий пол"></textarea>
         </label>
+        <div class="hazard-photo-row">
+          <input type="file" id="hazardPhotoInput" accept="image/*" capture="environment" hidden>
+          <button type="button" id="hazardPhotoBtn" class="btn btn-secondary btn-sm">📷 Прикрепить фото</button>
+          <div id="hazardPhotoPreviewWrap" class="hazard-photo-preview-wrap" hidden>
+            <img id="hazardPhotoPreview" class="hazard-photo-preview" src="" alt="Фото нарушения">
+            <button type="button" id="hazardPhotoClearBtn" class="hazard-photo-clear" title="Убрать фото">&times;</button>
+          </div>
+        </div>
         <div class="hazard-form-actions">
           <label class="hazard-urgent-check">
             <input type="checkbox" id="hazardUrgentCheck">
             <span>Критично — работы приостановлены («Стоп-право»)</span>
           </label>
-          <button type="submit" class="btn btn-primary-sm">Отправить сигнал</button>
+          <button type="submit" id="hazardSubmitBtn" class="btn btn-primary-sm">Отправить сигнал</button>
         </div>
       </form>
       <div class="hazard-list-head">
@@ -1219,7 +1268,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=113"></script>
-  <script src="js/app.js?v=113"></script>
+  <script src="js/data.js?v=114"></script>
+  <script src="js/app.js?v=114"></script>
 </body>
 </html>

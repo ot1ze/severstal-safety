@@ -5815,7 +5815,8 @@ html.dark-theme:not(.workshop-mode) .protocol-sheet span {
 }
 
 html.dark-theme:not(.workshop-mode) .poster-sheet .poster-top-badge,
-html.dark-theme:not(.workshop-mode) .poster-sheet .poster-risk-pill {
+html.dark-theme:not(.workshop-mode) .poster-sheet .poster-risk-pill,
+html.dark-theme:not(.workshop-mode) .poster-sheet .poster-risk-badge {
   color: #ffffff !important;
 }
 
@@ -8625,4 +8626,295 @@ html.dark-theme:not(.workshop-mode) .admin-rev-edit-form textarea {
   background: #0f172a;
   color: #f1f5f9;
   border-color: rgba(148, 163, 184, 0.32);
+}
+
+/* =========================================================
+   v114: Лента опасностей на главном экране, фото к сигналам,
+         вкладки Глоссария/Знаков, контраст в тёмной теме и липкая шапка на ПК
+   ========================================================= */
+.split-hero.is-manager-mode {
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  align-items: stretch;
+}
+
+@media (max-width: 900px) {
+  .split-hero.is-manager-mode {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dash-manager-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+@media (max-width: 500px) {
+  .dash-manager-tools {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Лента опасностей в левой части синей плашки для Мастера / ОТиПБ / Админа */
+.hero-hazards-panel {
+  background: rgba(15, 23, 42, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #ffffff;
+  min-width: 0;
+}
+
+.hero-hazards-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hero-hazards-sub {
+  font-size: 0.78rem;
+  color: rgba(226, 232, 240, 0.86);
+  margin-top: 2px;
+}
+
+.hero-hazards-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hero-hazards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+
+.hero-hazards-empty {
+  padding: 16px 12px;
+  border-radius: 10px;
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  background: rgba(15, 23, 42, 0.24);
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: rgba(226, 232, 240, 0.9);
+}
+
+.hazard-card.is-hero-card {
+  background: rgba(15, 23, 42, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+}
+
+.hazard-card.is-hero-card.urgent:not(.resolved) {
+  border-color: rgba(248, 113, 113, 0.7);
+  background: rgba(127, 29, 29, 0.42);
+}
+
+.hazard-card.is-hero-card.resolved {
+  opacity: 0.72;
+}
+
+.hazard-card.is-hero-card .hazard-card-top strong,
+.hazard-card.is-hero-card .hazard-desc-txt {
+  color: #f8fafc;
+}
+
+.hazard-card.is-hero-card .hazard-type-line {
+  color: #93c5fd;
+}
+
+.hazard-card.is-hero-card .muted {
+  color: #cbd5e1 !important;
+}
+
+.hazard-card.is-hero-card .btn-secondary {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+/* Фото к сообщению об опасности */
+.hazard-photo-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hazard-photo-preview-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.hazard-photo-preview {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.hazard-photo-clear {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.25);
+  background: #ffffff;
+  color: #dc2626;
+  font-weight: 800;
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hazard-type-line {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 3px;
+}
+
+.hazard-body-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hazard-desc-col {
+  min-width: 0;
+  flex: 1;
+}
+
+.hazard-desc-txt {
+  font-size: 0.83rem;
+  line-height: 1.4;
+}
+
+.hazard-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.hazard-card-btns {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.hazard-photo-thumb-btn {
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: transparent;
+  cursor: zoom-in;
+  flex-shrink: 0;
+}
+
+.hazard-photo-thumb {
+  width: 62px;
+  height: 62px;
+  object-fit: cover;
+  display: block;
+}
+
+/* Встроенная вкладка Глоссария */
+.glossary-tab-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-family: inherit;
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Контраст заголовков в светлой теме и тёмной теме (SOS, Ошибки, ЧС, Чек-лист, Знаки и бирки) */
+.sos-subhead {
+  margin: 12px 0 8px;
+  color: var(--primary);
+}
+
+.emerg-main-title {
+  color: var(--accent);
+}
+
+.checklist-main-title {
+  color: var(--primary);
+}
+
+.loto-prof-title {
+  font-size: 0.86rem;
+  color: var(--primary);
+}
+
+html.dark-theme:not(.workshop-mode) .sos-subhead,
+html.dark-theme:not(.workshop-mode) .checklist-main-title,
+html.dark-theme:not(.workshop-mode) .loto-prof-title,
+html.dark-theme:not(.workshop-mode) .pipe-card-meaning,
+html.dark-theme:not(.workshop-mode) .hazard-type-line,
+html.dark-theme:not(.workshop-mode) .safety-subhead {
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .emerg-main-title,
+html.dark-theme:not(.workshop-mode) .consequence-action {
+  color: #f87171 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .safety-tab-btn {
+  color: #cbd5e1;
+}
+
+html.dark-theme:not(.workshop-mode) .safety-tab-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .pipe-card strong,
+html.dark-theme:not(.workshop-mode) .signal-item strong,
+html.dark-theme:not(.workshop-mode) .loto-step-item strong {
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .glossary-tab-search {
+  background: #0f172a;
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.32);
+}
+
+/* Липкая плашка названия профессии только на широких экранах ПК (на телефоне не мешает) */
+@media (min-width: 821px) {
+  .prof-header-card {
+    position: sticky;
+    top: 72px;
+    z-index: 9;
+  }
+  .prof-header-card:has(.prof-header-details-wrap.open) {
+    position: relative;
+    top: auto;
+  }
+  .sidebar-nav {
+    top: 158px;
+  }
 }
