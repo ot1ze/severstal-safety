@@ -9576,3 +9576,127 @@ html.dark-theme:not(.workshop-mode) .loto-prof-item.is-current {
   color: #fff;
   vertical-align: middle;
 }
+
+/* =========================================================
+   v129: Кардинальные правила (БПСЖ), офлайн-PDF и очередь опасностей
+   ========================================================= */
+.bpszh-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.bpszh-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bpszh-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bpszh-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bpszh-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: rgba(0, 47, 108, 0.08);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.bpszh-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.42;
+}
+
+.bpszh-profs {
+  font-size: 0.76rem;
+}
+
+.bpszh-stop-banner {
+  background: rgba(197, 59, 64, 0.07);
+  border: 1px solid rgba(197, 59, 64, 0.28);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bpszh-stop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.doc-offline-btn.is-cached {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+
+.hazard-offline-notice {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+html.dark-theme:not(.workshop-mode) .bpszh-card {
+  background: #131c2e !important;
+  border-color: #24324a !important;
+  border-left-color: #f87171 !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .bpszh-tag {
+  background: rgba(147, 197, 253, 0.16);
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .bpszh-stop-banner {
+  background: rgba(127, 29, 29, 0.28);
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+html.dark-theme:not(.workshop-mode) .doc-offline-btn.is-cached {
+  background: rgba(22, 163, 74, 0.24) !important;
+  border-color: rgba(74, 222, 128, 0.48) !important;
+  color: #bbf7d0 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .hazard-offline-notice {
+  background: rgba(120, 53, 15, 0.35);
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #fde68a;
+}

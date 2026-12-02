@@ -164,6 +164,25 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  const HAZARDS_PENDING_KEY = "severstal_hazards_pending_v1";
+
+  function hasPendingHazardsSync() {
+    try {
+      return localStorage.getItem(HAZARDS_PENDING_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function setPendingHazardsSync(flag) {
+    try {
+      if (flag) localStorage.setItem(HAZARDS_PENDING_KEY, "1");
+      else localStorage.removeItem(HAZARDS_PENDING_KEY);
+    } catch {}
+    const notice = document.getElementById("hazardOfflineNotice");
+    if (notice) notice.hidden = !flag;
+  }
+
   function saveHazardReports(list) {
     try {
       localStorage.setItem(HAZARDS_KEY, JSON.stringify((list || []).slice(0, 30)));
@@ -171,6 +190,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function syncHazardsToCloud(list) {
+    if (navigator.onLine === false) {
+      setPendingHazardsSync(true);
+      return false;
+    }
     try {
       await sbFetch("worker_accounts?on_conflict=id", {
         method: "POST",
@@ -185,7 +208,17 @@ document.addEventListener("DOMContentLoaded", () => {
           progress: { reports: (list || []).slice(0, 30) }
         })
       });
-    } catch {}
+      setPendingHazardsSync(false);
+      return true;
+    } catch {
+      setPendingHazardsSync(true);
+      return false;
+    }
+  }
+
+  async function flushPendingHazardsSync() {
+    if (navigator.onLine === false || !hasPendingHazardsSync()) return;
+    await syncHazardsToCloud(loadHazardReports());
   }
 
   async function syncAccountsFromCloud() {
@@ -193,7 +226,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const rows = await sbFetch("worker_accounts?select=*&order=created_at.asc");
       if (!Array.isArray(rows)) return false;
       const hazRow = rows.find((r) => r.id === SYSTEM_HAZARDS_ID);
-      if (hazRow && hazRow.progress && Array.isArray(hazRow.progress.reports)) {
+      if (hazRow && hazRow.progress && Array.isArray(hazRow.progress.reports) && !hasPendingHazardsSync()) {
         saveHazardReports(hazRow.progress.reports);
       }
       const userRows = rows.filter((r) => r.id !== SYSTEM_HAZARDS_ID);
@@ -756,7 +789,7 @@ document.addEventListener("DOMContentLoaded", () => {
     {
       targetSelector: "#riskFilterBar",
       pointerText: "↓ Фильтры рисков",
-      title: "3. Быстрый отбор по смертельным рискам TOP-10",
+      title: "3. Быстрый отбор по ключевым рискам",
       desc: "Нажимайте на нужный риск (расплав, газ CO, электроток, высота) или вводите название цеха/ИОТ в строку поиска справа.",
       hint: "Подсвечена панель фильтров ↓"
     },
@@ -1308,7 +1341,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Полоса фильтров TOP-10 рисков
+  // Полоса фильтров ключевых рисков
   function renderRiskFilters() {
     riskFilterBar.innerHTML = data.riskFilters
       .map(
@@ -1784,7 +1817,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (currentBriefing.id === "vvodny") {
       briefingStatusPill.textContent = "Видеоролик доступен";
-      const videoSrc = "media/videos/vvodny.mp4?v=127";
+      const videoSrc = "media/videos/vvodny.mp4?v=129";
       const posterSrc = `media/scenes/${currentProfession.id}.webp`;
       if (briefingVideo.getAttribute("poster") !== posterSrc) {
         briefingVideo.setAttribute("poster", posterSrc);
@@ -1840,7 +1873,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let stepIdx = 0;
     let solvedCount = 0;
-    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=127`;
+    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=129`;
     const hasPhotos = currentProfession.id === "steelmaker";
 
     // Новая попытка: снимаем прошлый зачёт, чтобы статус в профиле честно обнулился
@@ -1945,8 +1978,8 @@ document.addEventListener("DOMContentLoaded", () => {
       indexedOpts.forEach((opt) => {
         const imgPath = stepHasPhotos
           ? opt.img
-            ? `${opt.img}?v=127`
-            : `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=127`
+            ? `${opt.img}?v=129`
+            : `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=129`
           : "";
         const svgHtml = getPpeSvgStub(opt.label);
         const card = document.createElement("div");
@@ -2099,7 +2132,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=127`;
+        const imgPath = `media/ppe/${key}.webp?v=129`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -2498,6 +2531,12 @@ document.addEventListener("DOMContentLoaded", () => {
           <button type="button" class="btn btn-primary-sm doc-view-btn" data-doc-idx="${idx}">
             &#128065; Открыть на сайте
           </button>
+          <a class="btn btn-secondary btn-sm" href="${d.file}" target="_blank" rel="noopener" style="text-decoration:none;">
+            Открыть во весь экран
+          </a>
+          <button type="button" class="btn btn-secondary btn-sm doc-offline-btn" data-doc-idx="${idx}">
+            Сохранить офлайн
+          </button>
           <a class="btn btn-secondary btn-sm" href="${d.file}" download style="text-decoration:none;">
             &#128229; Скачать PDF
           </a>
@@ -2518,6 +2557,51 @@ document.addEventListener("DOMContentLoaded", () => {
         pdfViewerDialog.showModal();
       });
     });
+
+    const DOCS_CACHE = "severstal-ot-docs-v1";
+    const offlineBtns = Array.from(docsDownloadList.querySelectorAll(".doc-offline-btn"));
+    if (!("caches" in window)) {
+      offlineBtns.forEach((b) => (b.hidden = true));
+    } else {
+      caches.open(DOCS_CACHE).then(async (cache) => {
+        for (const btn of offlineBtns) {
+          const doc = docs[Number(btn.dataset.docIdx)];
+          if (!doc) continue;
+          const absUrl = new URL(doc.file, window.location.href).href;
+          const match = await cache.match(absUrl, { ignoreSearch: true });
+          const isCached = Boolean(match);
+          btn.classList.toggle("is-cached", isCached);
+          btn.textContent = isCached ? "✓ Сохранено офлайн" : "Сохранить офлайн";
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            try {
+              const cur = await cache.match(absUrl, { ignoreSearch: true });
+              if (cur) {
+                await cache.delete(absUrl);
+                btn.classList.remove("is-cached");
+                btn.textContent = "Сохранить офлайн";
+              } else {
+                btn.textContent = "Сохранение...";
+                const res = await fetch(absUrl);
+                if (!res || !res.ok) throw new Error("fetch");
+                await cache.put(absUrl, res);
+                btn.classList.add("is-cached");
+                btn.textContent = "✓ Сохранено офлайн";
+              }
+            } catch {
+              btn.textContent = "Ошибка сети";
+              setTimeout(() => {
+                btn.textContent = btn.classList.contains("is-cached") ? "✓ Сохранено офлайн" : "Сохранить офлайн";
+              }, 1600);
+            } finally {
+              btn.disabled = false;
+            }
+          });
+        }
+      }).catch(() => {
+        offlineBtns.forEach((b) => (b.hidden = true));
+      });
+    }
   }
 
   docsUnlockBtn.addEventListener("click", async () => {
@@ -3068,6 +3152,29 @@ document.addEventListener("DOMContentLoaded", () => {
       fiveMinCopyBtn.textContent = "✓ Скопировано";
       setTimeout(() => {
         fiveMinCopyBtn.textContent = prev;
+      }, 1600);
+    });
+  }
+  const fiveMinShareBtn = document.getElementById("fiveMinShareBtn");
+  if (fiveMinShareBtn) {
+    fiveMinShareBtn.addEventListener("click", async () => {
+      if (!currentFiveMinPlainText) return;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "Пятиминутка безопасности — ПАО «Северсталь»",
+            text: currentFiveMinPlainText
+          });
+          return;
+        } catch {}
+      }
+      try {
+        await navigator.clipboard.writeText(currentFiveMinPlainText);
+      } catch {}
+      const prev = fiveMinShareBtn.textContent;
+      fiveMinShareBtn.textContent = "✓ Скопировано";
+      setTimeout(() => {
+        fiveMinShareBtn.textContent = prev;
       }, 1600);
     });
   }
@@ -5001,10 +5108,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const startProfId = params.get("prof") || hashParams.get("prof");
   const startSec = params.get("sec") || hashParams.get("sec") || "video";
 
-  // Автономный режим PWA: индикатор офлайна и регистрация Service Worker
+  // Автономный режим PWA: индикатор офлайна, догрузка отложенных сигналов и регистрация Service Worker
   const offlineBanner = document.getElementById("offlineBanner");
   function syncOfflineBanner() {
     if (offlineBanner) offlineBanner.hidden = navigator.onLine !== false;
+    if (navigator.onLine !== false && typeof flushPendingHazardsSync === "function") {
+      flushPendingHazardsSync();
+    }
   }
   syncOfflineBanner();
   window.addEventListener("online", syncOfflineBanner);
@@ -5056,7 +5166,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (fallbackProf) openProfession(fallbackProf, "safety", true);
     }
     if (typeof switchSafetyTab === "function") {
-      switchSafetyTab(tab === "loto" ? "loto" : "signs");
+      switchSafetyTab(tab === "loto" || tab === "bpszh" ? tab : "signs");
     }
   }
 
@@ -5087,7 +5197,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       (p.risks || []).forEach((r) => {
         entries.push({
-          badge: `${p.title} · Риски TOP-10`,
+          badge: `${p.title} · Ключевые риски`,
           title: "Опасность из ИОТ",
           text: r,
           action: () => openProfession(p, "risks")
@@ -5184,6 +5294,14 @@ document.addEventListener("DOMContentLoaded", () => {
           title: ex.title,
           text: ex.detail,
           action: () => openSafetySectionTab("loto", ex.profId || null)
+        });
+      });
+      (data.safetyStandards.bpszhRules || []).forEach((b) => {
+        entries.push({
+          badge: `Кардинальные правила · БПСЖ (${b.tag})`,
+          title: `БПСЖ ${b.num}: ${b.title}`,
+          text: `${b.rule} (${b.profs})`,
+          action: () => openSafetySectionTab("bpszh")
         });
       });
       (data.safetyStandards.stopRightCases || []).forEach((c) => {
@@ -5397,6 +5515,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const safetyTabBtns = Array.from(document.querySelectorAll("#secPanelSafety .safety-tab-btn"));
   const safetyTabSigns = document.getElementById("safetyTabSigns");
   const safetyTabLoto = document.getElementById("safetyTabLoto");
+  const safetyTabBpszh = document.getElementById("safetyTabBpszh");
   const stopRightQuizBody = document.getElementById("stopRightQuizBody");
 
   function renderSafetyRulesContent() {
@@ -5488,6 +5607,63 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       `;
     }
+
+    if (safetyTabBpszh && st.bpszhRules) {
+      safetyTabBpszh.innerHTML = `
+        <h4 class="safety-subhead">6 Базовых правил, спасающих жизнь (БПСЖ) — ПАО «Северсталь»</h4>
+        <div class="bpszh-grid">
+          ${st.bpszhRules
+            .map(
+              (b) => `
+            <div class="bpszh-card">
+              <div class="bpszh-card-top">
+                <span class="bpszh-num">${esc(b.num)}</span>
+                <span class="bpszh-tag">${esc(b.tag)}</span>
+              </div>
+              <strong>${esc(b.title)}</strong>
+              <p>${esc(b.rule)}</p>
+              <div class="bpszh-profs muted">Критично: ${esc(b.profs)}</div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+        <div class="bpszh-stop-banner">
+          <div>
+            <strong>Право на отказ от опасной работы («Стоп-право»)</strong>
+            <div class="muted" style="font-size:0.82rem; margin-top:2px;">
+              Если нарушено хотя бы одно из правил БПСЖ — вы обязаны остановить работу и доложить руководителю.
+            </div>
+          </div>
+          <div class="bpszh-stop-actions">
+            <button type="button" id="bpszhGoStopBtn" class="btn btn-primary-sm">Пройти 4 кейса «Стоп-право» &rarr;</button>
+            <button type="button" id="bpszhReportHazardBtn" class="btn btn-secondary btn-sm">Сообщить об опасности</button>
+          </div>
+        </div>
+      `;
+      const goStopBtn = safetyTabBpszh.querySelector("#bpszhGoStopBtn");
+      if (goStopBtn) {
+        goStopBtn.addEventListener("click", () => {
+          const stopCases = st.stopRightCases || [];
+          switchSection("quiz", true);
+          if (stopCases.length) {
+            const stopQ = stopCases.map((sc) => ({
+              question: `${sc.profTag ? `[${sc.profTag}] ` : ""}${sc.question}`,
+              options: sc.options,
+              correctIndex: sc.correctIndex,
+              explanation: sc.explanation,
+              isCase: true,
+              isStopRight: true
+            }));
+            startQuizSession(stopQ, "stop", false);
+          }
+        });
+      }
+      const repBtn = safetyTabBpszh.querySelector("#bpszhReportHazardBtn");
+      if (repBtn) {
+        repBtn.addEventListener("click", openHazardModal);
+      }
+    }
   }
 
   function renderStopRightCases() {
@@ -5554,6 +5730,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     if (safetyTabSigns) safetyTabSigns.hidden = tab !== "signs";
     if (safetyTabLoto) safetyTabLoto.hidden = tab !== "loto";
+    if (safetyTabBpszh) safetyTabBpszh.hidden = tab !== "bpszh";
   }
 
   safetyTabBtns.forEach((b) => {
@@ -5914,6 +6091,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderHazardReports() {
     if (!hazardList) return;
+    const notice = document.getElementById("hazardOfflineNotice");
+    if (notice) notice.hidden = !hasPendingHazardsSync();
     const list = loadHazardReports();
     if (hazardCountBadge) hazardCountBadge.textContent = String(list.length);
     if (!list.length) {
@@ -5990,6 +6169,31 @@ document.addEventListener("DOMContentLoaded", () => {
       clearHazardPhoto();
       renderHazardReports();
       renderHeroHazardsFeed();
+    });
+  }
+  const exportHazardsCsvBtn = document.getElementById("exportHazardsCsvBtn");
+  if (exportHazardsCsvBtn) {
+    exportHazardsCsvBtn.addEventListener("click", () => {
+      const list = loadHazardReports();
+      if (!list.length) return;
+      const rows = [
+        ["Дата", "Участок / Цех", "Категория риска", "Описание", "Критичность", "Статус", "Автор", "Фото (шт.)"],
+        ...list.map((it) => [
+          it.date || "",
+          it.area || "",
+          it.type || "",
+          it.desc || "",
+          it.urgent ? "Критично (Стоп-право)" : "Обычный",
+          it.resolved ? "Устранено" : "Открыт",
+          it.author || "",
+          String(getHazardItemPhotos(it).length)
+        ])
+      ];
+      const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(";")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `hazards_severstal_${getTodayISO()}.csv`;
+      a.click();
     });
   }
   if (clearHazardsBtn) {

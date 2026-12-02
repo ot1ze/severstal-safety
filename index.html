@@ -9,14 +9,14 @@
   <meta property="og:title" content="Инструктажи по ОТ — ПАО «Северсталь»">
   <meta property="og:description" content="Шпаргалка по охране труда: главные риски, СИЗ, чек-лист перед сменой, тест из 18 заданий и плакат с QR-кодом. Работает офлайн.">
   <title>Инструктажи по ОТ - ПАО «Северсталь»</title>
-  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=127">
-  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=127">
+  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=129">
+  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=129">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#002f6c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=128">
+  <link rel="stylesheet" href="css/style.css?v=129">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -115,7 +115,7 @@
             </div>
             <div>
               <strong>6 профессий: главное из инструкций ИОТ</strong>
-              <span>Видеоролики, разбор рисков TOP-10, обязательные СИЗ с фото, частые ошибки и 6 сценариев действий при ЧС.</span>
+              <span>Видеоролики, разбор ключевых рисков, обязательные СИЗ с фото, частые ошибки и 6 сценариев действий при ЧС.</span>
             </div>
           </div>
           <div class="about-feature-card">
@@ -284,7 +284,7 @@
         </div>
       </div>
 
-      <!-- Поиск + Интерактивный фильтр по смертельным рискам TOP-10 -->
+      <!-- Поиск + Интерактивный фильтр по ключевым рискам -->
       <div class="catalog-controls">
         <div class="section-head" style="margin-bottom: 10px;">
           <h2>Основные производственные профессии</h2>
@@ -292,7 +292,7 @@
             <input type="search" id="profSearchInput" name="prof-search" class="prof-search-input" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" placeholder="Поиск профессии, цеха или ИОТ..." aria-label="Поиск профессии, цеха или ИОТ">
           </div>
         </div>
-        <div id="riskFilterBar" class="risk-filter-bar" role="group" aria-label="Фильтр по смертельным рискам TOP-10"></div>
+        <div id="riskFilterBar" class="risk-filter-bar" role="group" aria-label="Фильтр по ключевым рискам"></div>
       </div>
 
       <div id="professionsGrid" class="professions-grid"></div>
@@ -559,7 +559,7 @@
             <div id="ppeTrainerBox" class="ppe-trainer-wrap"></div>
           </div>
 
-          <!-- РАЗДЕЛ 3: Риски TOP-10 и Запреты ИОТ -->
+          <!-- РАЗДЕЛ 3: Ключевые риски и Запреты ИОТ -->
           <div id="secPanelRisks" class="stage-panel" role="tabpanel" hidden>
             <div class="stage-head">
               <h3>Ключевые риски и категорические запреты ИОТ</h3>
@@ -718,20 +718,22 @@
             </div>
           </div>
 
-          <!-- РАЗДЕЛ 10: Знаки цеха и бирочная система (внутри вкладки) -->
+          <!-- РАЗДЕЛ 10: Знаки цеха, бирочная система и БПСЖ (внутри вкладки) -->
           <div id="secPanelSafety" class="stage-panel" role="tabpanel" hidden>
             <div class="stage-head">
               <div>
-                <h3>Знаки цеха и бирочная система (LOTO)</h3>
-                <p class="muted" style="margin: 2px 0 0;">Цветовая маркировка трубопроводов, звуковые сигналы, знаки безопасности и 5 шагов блокировки.</p>
+                <h3>Знаки цеха, бирочная система (LOTO) и БПСЖ</h3>
+                <p class="muted" style="margin: 2px 0 0;">Цветовая маркировка трубопроводов, звуковые сигналы, 5 шагов блокировки и Базовые правила, спасающие жизнь.</p>
               </div>
             </div>
             <div class="safety-tabs" role="tablist" aria-label="Разделы промышленной безопасности">
               <button type="button" class="safety-tab-btn active" data-stab="signs" role="tab" aria-selected="true">Знаки и сигналы</button>
               <button type="button" class="safety-tab-btn" data-stab="loto" role="tab" aria-selected="false">Бирочная система и допуск</button>
+              <button type="button" class="safety-tab-btn" data-stab="bpszh" role="tab" aria-selected="false">Кардинальные правила (БПСЖ)</button>
             </div>
             <div id="safetyTabSigns" class="safety-tab-pane"></div>
             <div id="safetyTabLoto" class="safety-tab-pane" hidden></div>
+            <div id="safetyTabBpszh" class="safety-tab-pane" hidden></div>
           </div>
 
           <!-- РАЗДЕЛ 11: Глоссарий терминов (внутри вкладки) -->
@@ -794,7 +796,7 @@
     </div>
     <div class="dialog-body">
       <video id="quickVideoPlayer" class="briefing-video" controls playsinline preload="none" poster="media/scenes/steelmaker.webp" style="border-radius: 8px;">
-        <source src="media/videos/vvodny.mp4?v=127" type="video/mp4">
+        <source src="media/videos/vvodny.mp4?v=129" type="video/mp4">
       </video>
     </div>
   </dialog>
@@ -859,6 +861,7 @@
             <select id="fiveMinProfSelect" aria-label="Профессия для пятиминутки"></select>
             <button type="button" id="fiveMinGenerateBtn" class="btn btn-primary-sm">Другой вариант</button>
             <button type="button" id="fiveMinCopyBtn" class="btn btn-secondary btn-sm">Копировать</button>
+            <button type="button" id="fiveMinShareBtn" class="btn btn-secondary btn-sm">Поделиться</button>
           </div>
           <div id="fiveMinCard" class="five-min-card"></div>
         </div>
@@ -1259,9 +1262,15 @@
           <button type="submit" id="hazardSubmitBtn" class="btn btn-primary-sm">Отправить сигнал</button>
         </div>
       </form>
+      <div id="hazardOfflineNotice" class="hazard-offline-notice" hidden>
+        Сигнал сохранён на устройстве и автоматически отправится в облако при появлении интернета.
+      </div>
       <div class="hazard-list-head">
         <strong>Журнал сигналов об опасностях (<span id="hazardCountBadge">0</span>)</strong>
-        <button type="button" id="clearHazardsBtn" class="btn btn-secondary btn-sm">Очистить список</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" id="exportHazardsCsvBtn" class="btn btn-secondary btn-sm">CSV</button>
+          <button type="button" id="clearHazardsBtn" class="btn btn-secondary btn-sm">Очистить список</button>
+        </div>
       </div>
       <div id="hazardList" class="hazard-list"></div>
     </div>
@@ -1303,7 +1312,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=128"></script>
-  <script src="js/app.js?v=128"></script>
+  <script src="js/data.js?v=129"></script>
+  <script src="js/app.js?v=129"></script>
 </body>
 </html>
