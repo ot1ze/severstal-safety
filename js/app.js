@@ -2,6 +2,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   const data = window.SAFETY_DATA;
+  const { getTodayISO, formatShortDateRU, esc, plural, sha256, showAppAlert, showAppConfirm } = window.SAFETY_UTILS;
   const JOURNAL_KEY = "severstal_demo_journal_v1";
   const FEEDBACK_KEY = "severstal_demo_feedback_v1";
   const DOCS_UNLOCK_KEY = "severstal_docs_unlocked_v1";
@@ -26,20 +27,6 @@ document.addEventListener("DOMContentLoaded", () => {
     ot: "Специалист ОТиПБ",
     admin: "Администратор"
   };
-
-  function getTodayISO() {
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
-  }
-
-  function formatShortDateRU(tsOrIso) {
-    if (!tsOrIso) return "—";
-    const d = new Date(tsOrIso);
-    return Number.isFinite(d.getTime()) ? d.toLocaleDateString("ru-RU") : "—";
-  }
 
   function getAccountRole(acc) {
     return acc && (acc.role === "master" || acc.role === "ot") ? acc.role : "worker";
@@ -292,25 +279,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const GUEST_PROGRESS_KEY = "severstal_guest_progress_v1";
 
-  // Универсальное экранирование HTML для пользовательского ввода
-  function esc(str) {
-    return String(str ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
-  // Русское склонение числительных: 1 протокол, 2 протокола, 5 протоколов
-  function plural(n, one, few, many) {
-    const m10 = n % 10;
-    const m100 = n % 100;
-    if (m10 === 1 && m100 !== 11) return one;
-    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
-    return many;
-  }
-
   function loadGuestProgress() {
     const fallback = { checks: {}, checkDate: getTodayISO(), passedQuizzes: {}, passedTrainers: {}, examDates: {} };
     try {
@@ -409,18 +377,6 @@ document.addEventListener("DOMContentLoaded", () => {
       method: "PATCH",
       body: JSON.stringify({ progress: payload })
     }).catch(() => {});
-  }
-
-  async function sha256(str) {
-    if (window.crypto && window.crypto.subtle) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-      return Array.from(new Uint8Array(buf))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-    }
-    if (str === "141otz141") return ADMIN_PASS_HASH;
-    if (str === "CHSUtest") return DOCS_PASS_HASH;
-    return "";
   }
 
   async function hashWorkerPass(str) {
@@ -1817,7 +1773,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (currentBriefing.id === "vvodny") {
       briefingStatusPill.textContent = "Видеоролик доступен";
-      const videoSrc = "media/videos/vvodny.mp4?v=129";
+      const videoSrc = "media/videos/vvodny.mp4?v=130";
       const posterSrc = `media/scenes/${currentProfession.id}.webp`;
       if (briefingVideo.getAttribute("poster") !== posterSrc) {
         briefingVideo.setAttribute("poster", posterSrc);
@@ -1873,7 +1829,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let stepIdx = 0;
     let solvedCount = 0;
-    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=129`;
+    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=130`;
     const hasPhotos = currentProfession.id === "steelmaker";
 
     // Новая попытка: снимаем прошлый зачёт, чтобы статус в профиле честно обнулился
@@ -1978,8 +1934,8 @@ document.addEventListener("DOMContentLoaded", () => {
       indexedOpts.forEach((opt) => {
         const imgPath = stepHasPhotos
           ? opt.img
-            ? `${opt.img}?v=129`
-            : `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=129`
+            ? `${opt.img}?v=130`
+            : `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=130`
           : "";
         const svgHtml = getPpeSvgStub(opt.label);
         const card = document.createElement("div");
@@ -2132,7 +2088,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=129`;
+        const imgPath = `media/ppe/${key}.webp?v=130`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -2454,7 +2410,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.print();
   });
 
-  // Раздел PDF с защитой паролем (CHSUtest) и правами от администратора
+  // Раздел PDF с защитой паролем и правами от администратора
   function getDocsAccessReason() {
     try {
       if (localStorage.getItem(DOCS_BYPASS_KEY) === "1") return "admin_global";
@@ -4115,8 +4071,8 @@ document.addEventListener("DOMContentLoaded", () => {
             renderAdminAccounts();
             refreshAllAfterAccountChange();
           });
-          card.querySelector(".adm-reject-btn").addEventListener("click", () => {
-            if (!confirm(`Отклонить заявку и удалить аккаунт «${acc.fullName}»?`)) return;
+          card.querySelector(".adm-reject-btn").addEventListener("click", async () => {
+            if (!(await showAppConfirm(`Отклонить заявку и удалить аккаунт «${acc.fullName}»?`, "Отклонение заявки", "Отклонить и удалить"))) return;
             const remaining = loadAccounts().filter((x) => x.id !== acc.id);
             saveAccounts(remaining);
             cloudDeleteAccount(acc.id);
@@ -4219,8 +4175,8 @@ document.addEventListener("DOMContentLoaded", () => {
           openAccountModal("profile");
         });
 
-        card.querySelector(".adm-del").addEventListener("click", () => {
-          if (!confirm(`Удалить аккаунт «${acc.fullName}»?`)) return;
+        card.querySelector(".adm-del").addEventListener("click", async () => {
+          if (!(await showAppConfirm(`Удалить аккаунт «${acc.fullName}»?`, "Удаление аккаунта", "Удалить"))) return;
           const remaining = loadAccounts().filter((x) => x.id !== acc.id);
           saveAccounts(remaining);
           cloudDeleteAccount(acc.id);
@@ -4422,7 +4378,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const idx = Number(btn.dataset.idx);
           const target = list[idx];
           if (!target) return;
-          if (!confirm(`Удалить отзыв от «${target.author || "Аноним"}»?`)) return;
+          if (!(await showAppConfirm(`Удалить отзыв от «${target.author || "Аноним"}»?`, "Удаление отзыва", "Удалить"))) return;
 
           const localFiltered = getLocalReviews().filter(
             (x) => !((target.id && x.id === target.id) || (x.date === target.date && x.comment === target.comment))
@@ -5072,10 +5028,10 @@ document.addEventListener("DOMContentLoaded", () => {
       dialog.close();
     });
 
-    deleteBtn.addEventListener("click", () => {
+    deleteBtn.addEventListener("click", async () => {
       const acc = getActiveAccount();
       if (!acc) return;
-      if (!confirm(`Удалить аккаунт «${acc.fullName}» и его статус обучения с этого устройства?`)) return;
+      if (!(await showAppConfirm(`Удалить аккаунт «${acc.fullName}» и его статус обучения с этого устройства?`, "Удаление профиля", "Удалить"))) return;
       const remaining = loadAccounts().filter((a) => a.id !== acc.id);
       saveAccounts(remaining);
       cloudDeleteAccount(acc.id);
@@ -5478,9 +5434,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
       if (isIos) {
-        alert("Чтобы добавить на главный экран iPhone/iPad: нажмите «Поделиться» (квадрат со стрелкой вверх) и выберите «На экран «Домой»».");
+        showAppAlert("Чтобы добавить на главный экран iPhone/iPad: нажмите «Поделиться» (квадрат со стрелкой вверх) и выберите «На экран «Домой»».");
       } else {
-        alert("Чтобы установить приложение на телефон: откройте меню браузера (⋮) и выберите «Добавить на главный экран» или «Установить приложение».");
+        showAppAlert("Чтобы установить приложение на телефон: откройте меню браузера (⋮) и выберите «Добавить на главный экран» или «Установить приложение».");
       }
     });
   }
@@ -6089,10 +6045,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function canManageHazardClear() {
+    const acc = getActiveAccount();
+    if (isAdminSession() && !acc) return true;
+    const role = acc ? getAccountRole(acc) : "guest";
+    return Boolean(acc && isAccountApproved(acc) && (role === "ot" || role === "master"));
+  }
+
   function renderHazardReports() {
     if (!hazardList) return;
     const notice = document.getElementById("hazardOfflineNotice");
     if (notice) notice.hidden = !hasPendingHazardsSync();
+    if (clearHazardsBtn) clearHazardsBtn.hidden = !canManageHazardClear();
     const list = loadHazardReports();
     if (hazardCountBadge) hazardCountBadge.textContent = String(list.length);
     if (!list.length) {
@@ -6197,7 +6161,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
   if (clearHazardsBtn) {
-    clearHazardsBtn.addEventListener("click", () => {
+    clearHazardsBtn.addEventListener("click", async () => {
+      if (!canManageHazardClear()) return;
+      if (!(await showAppConfirm("Очистить весь журнал сигналов об опасностях? Отменить действие будет нельзя.", "Очистка журнала", "Очистить всё"))) return;
       saveHazardReports([]);
       syncHazardsToCloud([]);
       renderHazardReports();

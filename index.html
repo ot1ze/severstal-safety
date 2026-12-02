@@ -9,14 +9,15 @@
   <meta property="og:title" content="Инструктажи по ОТ — ПАО «Северсталь»">
   <meta property="og:description" content="Шпаргалка по охране труда: главные риски, СИЗ, чек-лист перед сменой, тест из 18 заданий и плакат с QR-кодом. Работает офлайн.">
   <title>Инструктажи по ОТ - ПАО «Северсталь»</title>
-  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=129">
-  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=129">
+  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=130">
+  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=130">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#002f6c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=129">
+  <link rel="stylesheet" href="css/style.css?v=130">
+  <link rel="stylesheet" href="css/components.css?v=130">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -796,7 +797,7 @@
     </div>
     <div class="dialog-body">
       <video id="quickVideoPlayer" class="briefing-video" controls playsinline preload="none" poster="media/scenes/steelmaker.webp" style="border-radius: 8px;">
-        <source src="media/videos/vvodny.mp4?v=129" type="video/mp4">
+        <source src="media/videos/vvodny.mp4?v=130" type="video/mp4">
       </video>
     </div>
   </dialog>
@@ -809,7 +810,7 @@
     </div>
     <div class="pdf-viewer-toolbar">
       <span class="muted" style="margin:0; font-size:0.82rem;">Просмотр PDF внутри сайта</span>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <div class="ui-flex-wrap-gap">
         <a id="pdfOpenTabLink" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="text-decoration:none;">Открыть в новой вкладке</a>
         <a id="pdfDownloadLink" href="#" download class="btn btn-primary-sm" style="text-decoration:none;">Скачать PDF</a>
       </div>
@@ -1115,7 +1116,7 @@
             <strong>Профиль администратора (ot1ze)</strong>
             <div class="muted" style="font-size: 0.78rem;">Заявки на роли Мастер/ОТиПБ, аккаунты, права на PDF и отзывы</div>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <div class="ui-flex-wrap-gap">
             <button type="button" id="adminOpenTeamBtn" class="btn btn-primary-sm btn-sm">Контроль всех работников</button>
             <button type="button" id="devLogoutBtn" class="btn btn-secondary btn-sm">Выйти</button>
           </div>
@@ -1267,7 +1268,7 @@
       </div>
       <div class="hazard-list-head">
         <strong>Журнал сигналов об опасностях (<span id="hazardCountBadge">0</span>)</strong>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <div class="ui-flex-wrap-gap">
           <button type="button" id="exportHazardsCsvBtn" class="btn btn-secondary btn-sm">CSV</button>
           <button type="button" id="clearHazardsBtn" class="btn btn-secondary btn-sm">Очистить список</button>
         </div>
@@ -1312,7 +1313,8 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=129"></script>
-  <script src="js/app.js?v=129"></script>
+  <script src="js/utils.js?v=130"></script>
+  <script src="js/data.js?v=130"></script>
+  <script src="js/app.js?v=130"></script>
 </body>
 </html>

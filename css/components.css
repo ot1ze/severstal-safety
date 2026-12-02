@@ -1,0 +1,40 @@
+/* Дополнительные модульные стили и единые системные диалоги (v130) */
+
+.app-system-dialog {
+  max-width: min(440px, calc(100vw - 20px));
+}
+
+.app-sys-dlg-msg {
+  margin: 0 0 16px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.app-sys-dlg-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-sys-dlg-actions .btn {
+  min-height: 44px;
+}
+
+html.dark-theme:not(.workshop-mode) .app-sys-dlg-msg {
+  color: #f1f5f9;
+}
+
+/* Вспомогательные классы вместо повторяющихся строчных style="..." */
+.ui-muted-note {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+}
+
+.ui-flex-wrap-gap {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
