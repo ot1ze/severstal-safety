@@ -713,7 +713,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   aboutShowBtn.addEventListener("click", () => {
     openAboutPanelAnimated();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    document.documentElement.classList.remove("boot-prof");
+    window.scrollTo({ top: 0, behavior: pushHistory ? "smooth" : "instant" });
   });
 
   aboutHideBtn.addEventListener("click", closeAboutPanelAnimated);
@@ -1577,7 +1578,8 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch {}
     }
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    document.documentElement.classList.remove("boot-prof");
+    window.scrollTo({ top: 0, behavior: pushHistory ? "smooth" : "instant" });
   }
 
   // Возврат на главную (визуально)
@@ -1596,7 +1598,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (typeof refreshSiteBg === "function") refreshSiteBg();
     renderProfessions(profSearchInput.value);
     renderOnboardingState();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    document.documentElement.classList.remove("boot-prof");
+    window.scrollTo({ top: 0, behavior: pushHistory ? "smooth" : "instant" });
   }
 
   // Кнопка "Все профессии" и логотип
@@ -6465,6 +6468,8 @@ document.addEventListener("DOMContentLoaded", () => {
       openProfession(found, startSec, false);
     }
   } else {
+    document.documentElement.classList.remove("boot-prof");
+    window.scrollTo(0, 0);
     try {
       history.replaceState({ screen: "home" }, "", window.location.pathname);
     } catch {}

@@ -1770,6 +1770,11 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Скрываем главный экран на время старта, если открыта прямая ссылка ?prof=... */
+html.boot-prof #homeScreen {
+  display: none !important;
+}
+
 .fade-in,
 .stage-panel.active {
   animation: fadeSlideUp 0.24s ease-out;
