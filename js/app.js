@@ -1091,11 +1091,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Живой дашборд статуса обучения: скрыт для гостя, персонализирован под роль и специальность после входа
-  function setDashboardMetricLabels(l1, l2, l3, openBtnLong, openBtnShort) {
-    const labels = heroDashboard ? heroDashboard.querySelectorAll(".dash-metric > span:last-child") : [];
+  function setDashboardMetricLabels(l1, l2, l3, openBtnLong, openBtnShort, ariaLabels = null) {
+    const tiles = heroDashboard ? heroDashboard.querySelectorAll(".dash-metric") : [];
     const texts = [l1, l2, l3];
-    labels.forEach((el, idx) => {
-      if (texts[idx]) el.textContent = texts[idx];
+    tiles.forEach((tile, idx) => {
+      const lbl = tile.querySelector(":scope > span:last-child");
+      if (lbl && texts[idx]) lbl.textContent = texts[idx];
+      const aria = (ariaLabels && ariaLabels[idx]) || texts[idx];
+      if (aria) tile.setAttribute("aria-label", aria);
     });
     if (dashOpenMyProfBtn) {
       const longEl = dashOpenMyProfBtn.querySelector(".lbl-long");
@@ -1142,7 +1145,12 @@ document.addEventListener("DOMContentLoaded", () => {
         "Заявки на роль",
         "Всего аккаунтов",
         "Управление и заявки \u2192",
-        "Админка \u2192"
+        "Админка \u2192",
+        [
+          "Открыть профиль администратора: Работников",
+          "Открыть профиль администратора: Заявки на роль",
+          "Открыть профиль администратора: Всего аккаунтов"
+        ]
       );
       if (dashTitleLine) dashTitleLine.textContent = "Администрирование";
       dashProfTitle.textContent = "Панель администратора";
@@ -1182,7 +1190,12 @@ document.addEventListener("DOMContentLoaded", () => {
         "Допущены сегодня",
         "Без допуска",
         role === "ot" ? "Контроль ОТиПБ \u2192" : "Открыть мою профессию \u2192",
-        role === "ot" ? "Контроль \u2192" : "Профессия \u2192"
+        role === "ot" ? "Контроль \u2192" : "Профессия \u2192",
+        [
+          "Открыть список работников: В зоне контроля",
+          "Открыть список работников: Допущены сегодня",
+          "Открыть список работников: Без допуска"
+        ]
       );
 
       if (dashTitleLine) dashTitleLine.textContent = role === "ot" ? "Контроль ОТиПБ" : "Контроль участка";
@@ -1235,7 +1248,12 @@ document.addEventListener("DOMContentLoaded", () => {
       "Экзамен (30 дн.)",
       "Чек-лист сегодня",
       "Открыть мою профессию \u2192",
-      "Профессия \u2192"
+      "Профессия \u2192",
+      [
+        "Открыть тренажёр СИЗ",
+        "Открыть тест по профессии",
+        "Открыть чек-лист смены"
+      ]
     );
     const status = computeAccountStatus(acc);
     const { name: cleanProfName, rank: cleanProfRank } = splitProfTitleRank(status.prof.title);
@@ -1645,13 +1663,29 @@ document.addEventListener("DOMContentLoaded", () => {
   closeDrawerBtn.addEventListener("click", closeDrawer);
   drawerBackdrop.addEventListener("click", closeDrawer);
 
+  // Если меню открыли на телефоне и расширили окно до ПК — автоматически убираем затемнение
+  const desktopDrawerMq = window.matchMedia && window.matchMedia("(min-width: 821px)");
+  if (desktopDrawerMq) {
+    const syncDrawerOnDesktop = (e) => {
+      if (e.matches) closeDrawer();
+    };
+    if (desktopDrawerMq.addEventListener) desktopDrawerMq.addEventListener("change", syncDrawerOnDesktop);
+    else if (desktopDrawerMq.addListener) desktopDrawerMq.addListener(syncDrawerOnDesktop);
+  }
+
   function scrollToContentStage() {
     requestAnimationFrame(() => {
       const stage = document.querySelector(".content-stage");
       if (!stage) return;
       const headerEl = document.querySelector(".header");
-      const headerH = headerEl ? headerEl.getBoundingClientRect().height : 104;
-      const y = stage.getBoundingClientRect().top + window.scrollY - headerH - 12;
+      const headerH = headerEl ? headerEl.getBoundingClientRect().height : 76;
+      const profCardEl = document.querySelector(".prof-header-card");
+      let stickyProfH = 0;
+      if (profCardEl && window.innerWidth >= 821) {
+        const st = window.getComputedStyle(profCardEl);
+        if (st.position === "sticky") stickyProfH = profCardEl.getBoundingClientRect().height;
+      }
+      const y = stage.getBoundingClientRect().top + window.scrollY - headerH - stickyProfH - 16;
       window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
     });
   }
@@ -1750,14 +1784,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (currentBriefing.id === "vvodny") {
       briefingStatusPill.textContent = "Видеоролик доступен";
-      const videoSrc = "media/videos/vvodny.mp4?v=44";
+      const videoSrc = "media/videos/vvodny.mp4?v=127";
       const posterSrc = `media/scenes/${currentProfession.id}.webp`;
       if (briefingVideo.getAttribute("poster") !== posterSrc) {
         briefingVideo.setAttribute("poster", posterSrc);
       }
       if (briefingVideo.getAttribute("src") !== videoSrc) {
         briefingVideo.setAttribute("src", videoSrc);
-        briefingVideo.load();
       }
       videoPlayerWrap.hidden = false;
       videoPlaceholderWrap.hidden = true;
@@ -1807,7 +1840,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let stepIdx = 0;
     let solvedCount = 0;
-    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=75`;
+    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=127`;
     const hasPhotos = currentProfession.id === "steelmaker";
 
     // Новая попытка: снимаем прошлый зачёт, чтобы статус в профиле честно обнулился
@@ -1912,59 +1945,67 @@ document.addEventListener("DOMContentLoaded", () => {
       indexedOpts.forEach((opt) => {
         const imgPath = stepHasPhotos
           ? opt.img
-            ? `${opt.img}?v=124`
-            : `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=124`
+            ? `${opt.img}?v=127`
+            : `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=127`
           : "";
         const svgHtml = getPpeSvgStub(opt.label);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "ppe-opt-card";
-        btn.innerHTML = `
-          <div class="ppe-opt-photo">
-            ${
-              stepHasPhotos
-                ? `<img src="${imgPath}" alt="${esc(opt.label)}" loading="lazy" width="220" height="160" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'; const zb=this.parentElement.querySelector('.ppe-opt-zoom-btn'); if(zb) zb.style.display='none';">
-                   <div class="ppe-svg-stub" style="display:none;">${svgHtml}</div>
-                   <span class="ppe-opt-zoom-btn" role="button" tabindex="0" title="Увеличить фото СИЗ" aria-label="Увеличить фото">
-                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-                   </span>`
-                : `<div class="ppe-svg-stub">${svgHtml}</div>`
-            }
-          </div>
-          <div class="ppe-opt-label">${esc(opt.label)}</div>
+        const card = document.createElement("div");
+        card.className = "ppe-opt-card";
+        card.innerHTML = `
+          <button type="button" class="ppe-opt-select">
+            <div class="ppe-opt-photo">
+              ${
+                stepHasPhotos
+                  ? `<img src="${imgPath}" alt="${esc(opt.label)}" loading="lazy" width="220" height="160" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'; const cardEl=this.closest('.ppe-opt-card'); const zb=cardEl && cardEl.querySelector('.ppe-opt-zoom-btn'); if(zb) zb.style.display='none';">
+                     <div class="ppe-svg-stub" style="display:none;">${svgHtml}</div>`
+                  : `<div class="ppe-svg-stub">${svgHtml}</div>`
+              }
+            </div>
+            <div class="ppe-opt-label">${esc(opt.label)}</div>
+          </button>
+          ${
+            stepHasPhotos
+              ? `<button type="button" class="ppe-opt-zoom-btn" title="Увеличить фото СИЗ" aria-label="Увеличить фото">
+                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                 </button>`
+              : ""
+          }
         `;
-        const zoomBtn = btn.querySelector(".ppe-opt-zoom-btn");
+        const selectBtn = card.querySelector(".ppe-opt-select");
+        const zoomBtn = card.querySelector(".ppe-opt-zoom-btn");
         if (zoomBtn) {
           zoomBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            e.preventDefault();
             zoomImage.src = imgPath;
             zoomImage.alt = opt.label;
             zoomCaption.textContent = opt.label;
             imageZoomDialog.showModal();
           });
         }
-        btn.addEventListener("click", () => {
-          const allBtns = grid.querySelectorAll(".ppe-opt-card");
-          allBtns.forEach((b) => (b.disabled = true));
-          if (opt.correct) {
-            btn.classList.add("correct");
-            solvedCount++;
-            if (scoreEl) scoreEl.textContent = `${solvedCount} / ${tasks.length}`;
-            fb.className = "ppe-task-feedback ok";
-            fb.innerHTML = `<strong>&#10003; Правильно:</strong> ${esc(opt.note)}`;
-          } else {
-            btn.classList.add("wrong");
-            allBtns.forEach((b, bIdx) => {
-              if (indexedOpts[bIdx].correct) b.classList.add("correct");
-            });
-            fb.className = "ppe-task-feedback err";
-            fb.innerHTML = `<strong>&#10060; Ошибка:</strong> ${esc(opt.note)}`;
-          }
-          fb.hidden = false;
-          nextRow.hidden = false;
-        });
-        grid.appendChild(btn);
+        if (selectBtn) {
+          selectBtn.addEventListener("click", () => {
+            const allCards = grid.querySelectorAll(".ppe-opt-card");
+            const allBtns = grid.querySelectorAll(".ppe-opt-select");
+            allBtns.forEach((b) => (b.disabled = true));
+            if (opt.correct) {
+              card.classList.add("correct");
+              solvedCount++;
+              if (scoreEl) scoreEl.textContent = `${solvedCount} / ${tasks.length}`;
+              fb.className = "ppe-task-feedback ok";
+              fb.innerHTML = `<strong>&#10003; Правильно:</strong> ${esc(opt.note)}`;
+            } else {
+              card.classList.add("wrong");
+              allCards.forEach((cEl, bIdx) => {
+                if (indexedOpts[bIdx].correct) cEl.classList.add("correct");
+              });
+              fb.className = "ppe-task-feedback err";
+              fb.innerHTML = `<strong>&#10060; Ошибка:</strong> ${esc(opt.note)}`;
+            }
+            fb.hidden = false;
+            nextRow.hidden = false;
+          });
+        }
+        grid.appendChild(card);
       });
 
       const bottomSlot = document.createElement("div");
@@ -2058,7 +2099,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=62`;
+        const imgPath = `media/ppe/${key}.webp?v=127`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -2103,7 +2144,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Аварии / ЧС (6 подробных кейсов — аккордеон + кликабельные телефоны)
   function linkifyEmergencyPhones(text) {
-    return String(text || "").replace(/\b(\d{2}-\d{2}-\d{2})\b/g, '<a class="emerg-tel-link" href="tel:$1">$1</a>');
+    return String(text || "").replace(/\b(\d{2})-(\d{2})-(\d{2})\b/g, '<a class="emerg-tel-link" href="tel:+78202$1$2$3">$1-$2-$3</a>');
   }
 
   function renderEmergencyCases() {
@@ -3045,6 +3086,15 @@ document.addEventListener("DOMContentLoaded", () => {
   let teamFilterSpec = "all";
   let teamFilterStatus = "all";
   let teamSearchQuery = "";
+  let teamFilterOwnerKey = "";
+
+  // Сбрасываем фильтры таблицы работников при смене аккаунта или роли
+  function resetTeamFilters(ownerKey = "") {
+    teamFilterSpec = "all";
+    teamFilterStatus = "all";
+    teamSearchQuery = "";
+    teamFilterOwnerKey = ownerKey;
+  }
 
   function renderTeamWorkersRows(scopedWorkers) {
     const wrap = document.getElementById("teamWorkersRows");
@@ -3161,6 +3211,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const allWorkers = loadAccounts().filter((w) => getAccountRole(w) === "worker");
+    const ownerKey = adminActive ? "admin" : acc ? `${acc.id}:${role}` : "guest";
+    if (teamFilterOwnerKey !== ownerKey) {
+      resetTeamFilters(ownerKey);
+    }
     const isMaster = role === "master" && Boolean(acc);
     if (isMaster) teamFilterSpec = acc.profId;
     const scopedWorkers = isMaster ? allWorkers.filter((w) => w.profId === acc.profId) : allWorkers;
@@ -3314,7 +3368,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function openMasterModal(preferredTab = "guide") {
-    if (currentProfession && fiveMinProfSelect) fiveMinProfSelect.value = currentProfession.id;
+    const acc = typeof getActiveAccount === "function" ? getActiveAccount() : null;
+    const targetProfId = currentProfession ? currentProfession.id : acc && acc.profId ? acc.profId : "";
+    if (targetProfId && fiveMinProfSelect) fiveMinProfSelect.value = targetProfId;
     renderFiveMinBriefing();
     renderAllJournal();
     switchMasterTab(preferredTab === "journal" ? "journal" : "guide");
@@ -3398,7 +3454,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <span style="font-size:0.84rem; font-weight:700;">Заметили нарушение или опасную зону?</span>
         <button type="button" id="sosOpenHazardBtn" class="btn btn-primary-sm">Сообщить об опасности &rarr;</button>
       </div>
-      <h4 style="margin:0 0 8px; color:var(--accent);">Экстренные телефоны</h4>
+      <h4 class="sos-emerg-head">Экстренные телефоны</h4>
       <div class="sos-hint-banner">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         <span><strong>На телефоне можно позвонить сразу:</strong> просто нажмите на нужный номер ниже - откроется набор вызова.</span>
@@ -3419,6 +3475,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   openSosBtn.addEventListener("click", openSosModal);
   openSosFromTabBtn.addEventListener("click", openSosModal);
+  const mbnSosBtn = document.getElementById("mbnSosBtn");
+  if (mbnSosBtn) mbnSosBtn.addEventListener("click", openSosModal);
   closeSosBtn.addEventListener("click", () => sosDialog.close());
   sosDialog.addEventListener("click", (e) => {
     if (e.target === sosDialog) sosDialog.close();
@@ -4412,8 +4470,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (devLogoutBtn) {
       devLogoutBtn.addEventListener("click", () => {
         setAdminSession(false);
+        resetTeamFilters("");
         refreshAllAfterAccountChange();
-        openAccountModal("login");
+        dialog.close();
       });
     }
 
@@ -4901,6 +4960,7 @@ document.addEventListener("DOMContentLoaded", () => {
     logoutBtn.addEventListener("click", () => {
       setActiveAccountId(null);
       setAdminSession(false);
+      resetTeamFilters("");
       refreshAllAfterAccountChange();
       dialog.close();
     });
@@ -4918,6 +4978,7 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.setItem(ACC_PROGRESS_KEY, JSON.stringify(map));
       } catch {}
       setActiveAccountId(null);
+      resetTeamFilters("");
       refreshAllAfterAccountChange();
       dialog.close();
     });
@@ -4980,6 +5041,25 @@ document.addEventListener("DOMContentLoaded", () => {
   const globalSearchInput = document.getElementById("globalSearchInput");
   const globalSearchResults = document.getElementById("globalSearchResults");
 
+  // Переход из глобального поиска во вкладку «Знаки и бирки LOTO»
+  function openSafetySectionTab(tab = "signs", preferredProfId = null) {
+    const targetProf = preferredProfId
+      ? data.professions.find((p) => p.id === preferredProfId)
+      : null;
+    if (targetProf && (!currentProfession || currentProfession.id !== targetProf.id)) {
+      openProfession(targetProf, "safety", true);
+    } else if (currentProfession) {
+      switchSection("safety", true);
+    } else {
+      const acc = typeof getActiveAccount === "function" ? getActiveAccount() : null;
+      const fallbackProf = (acc && data.professions.find((p) => p.id === acc.profId)) || data.professions[0];
+      if (fallbackProf) openProfession(fallbackProf, "safety", true);
+    }
+    if (typeof switchSafetyTab === "function") {
+      switchSafetyTab(tab === "loto" ? "loto" : "signs");
+    }
+  }
+
   function buildSearchIndex() {
     const entries = [];
     data.professions.forEach((p) => {
@@ -4997,11 +5077,11 @@ document.addEventListener("DOMContentLoaded", () => {
           action: () => openProfession(p, "ppe")
         });
       });
-      (p.ppeDetails || []).forEach((d) => {
+      (p.ppeConsequences || []).forEach((d) => {
         entries.push({
           badge: `${p.title} · СИЗ`,
           title: d.item,
-          text: `${d.why} Без СИЗ: ${d.riskWithout}`,
+          text: d.consequence,
           action: () => openProfession(p, "ppe")
         });
       });
@@ -5029,11 +5109,11 @@ document.addEventListener("DOMContentLoaded", () => {
           action: () => openProfession(p, "mistakes")
         });
       });
-      (p.emergencyCases || []).forEach((ec) => {
+      (p.emergencies || []).forEach((ec) => {
         entries.push({
           badge: `${p.title} · Аварии и ЧС`,
           title: ec.title,
-          text: ec.steps.join(" "),
+          text: `${ec.cause ? `${ec.cause} ` : ""}${(ec.steps || []).join(" ")}`,
           action: () => openProfession(p, "emergency")
         });
       });
@@ -5079,7 +5159,7 @@ document.addEventListener("DOMContentLoaded", () => {
           badge: "Знаки и трубы цеха",
           title: p.name,
           text: `${p.meaning}. ${p.rule}`,
-          action: () => openSafetyRulesModal("signs")
+          action: () => openSafetySectionTab("signs")
         });
       });
       (data.safetyStandards.signals || []).forEach((s) => {
@@ -5087,7 +5167,7 @@ document.addEventListener("DOMContentLoaded", () => {
           badge: "Сигналы в цеху",
           title: s.title,
           text: s.action,
-          action: () => openSafetyRulesModal("signs")
+          action: () => openSafetySectionTab("signs")
         });
       });
       (data.safetyStandards.lotoSteps || []).forEach((st) => {
@@ -5095,7 +5175,7 @@ document.addEventListener("DOMContentLoaded", () => {
           badge: "Бирочная система",
           title: `Шаг ${st.num}: ${st.title}`,
           text: st.desc,
-          action: () => openSafetyRulesModal("loto")
+          action: () => openSafetySectionTab("loto")
         });
       });
       (data.safetyStandards.lotoProfExamples || []).forEach((ex) => {
@@ -5103,7 +5183,7 @@ document.addEventListener("DOMContentLoaded", () => {
           badge: "Бирочная система",
           title: ex.title,
           text: ex.detail,
-          action: () => openSafetyRulesModal("loto")
+          action: () => openSafetySectionTab("loto", ex.profId || null)
         });
       });
       (data.safetyStandards.stopRightCases || []).forEach((c) => {
@@ -5144,11 +5224,20 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    (data.sosGuide.firstAid || []).forEach((fa) => {
+    ((data.sosGuide && data.sosGuide.cards) || []).forEach((fa) => {
       entries.push({
         badge: "SOS · Первая помощь",
         title: fa.title,
-        text: fa.text,
+        text: (fa.steps || []).join(" "),
+        action: () => openSosModal()
+      });
+    });
+
+    ((data.sosGuide && data.sosGuide.phones) || []).forEach((ph) => {
+      entries.push({
+        badge: "SOS · Экстренный телефон",
+        title: ph.name,
+        text: ph.number,
         action: () => openSosModal()
       });
     });
@@ -5193,7 +5282,7 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.innerHTML = `
         <div class="global-search-top">
           <span class="global-search-title">${highlightMatch(m.title, rawQuery.trim())}</span>
-          <span class="global-search-badge">${m.badge}</span>
+          <span class="global-search-badge">${esc(m.badge)}</span>
         </div>
         <div class="global-search-snippet">${highlightMatch(m.text, rawQuery.trim())}</div>
       `;

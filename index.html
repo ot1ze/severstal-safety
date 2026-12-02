@@ -9,14 +9,14 @@
   <meta property="og:title" content="Инструктажи по ОТ — ПАО «Северсталь»">
   <meta property="og:description" content="Шпаргалка по охране труда: главные риски, СИЗ, чек-лист перед сменой, тест из 18 заданий и плакат с QR-кодом. Работает офлайн.">
   <title>Инструктажи по ОТ - ПАО «Северсталь»</title>
-  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=61">
-  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=61">
+  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=127">
+  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=127">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#002f6c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=125">
+  <link rel="stylesheet" href="css/style.css?v=127">
 </head>
 <body>
   <!-- Глобальный интерактивный Canvas-фон (главная + профессии, отключается в настройках) -->
@@ -102,7 +102,7 @@
         </div>
 
         <div>
-          <h1 class="about-hero-title">Зачем нужен этот портал и как он помогает в работе?</h1>
+          <h2 class="about-hero-title">Зачем нужен этот портал и как он помогает в работе?</h2>
           <p class="about-hero-lead" style="margin-top: 10px;">
             Обычные инструкции по охране труда - это сотни страниц сложного текста. Наш тестовый веб-портал превращает их в понятную шпаргалку: за пару минут вы видите главные опасности своей специальности, обязательные СИЗ, реальные ошибки на производстве и точный порядок действий при аварии.
           </p>
@@ -523,8 +523,7 @@
             </div>
 
             <div id="videoPlayerWrap" class="video-wrap" hidden>
-              <video id="briefingVideo" class="briefing-video" controls playsinline preload="metadata" poster="media/scenes/steelmaker.webp">
-                <source src="" type="video/mp4">
+              <video id="briefingVideo" class="briefing-video" controls playsinline preload="none" poster="media/scenes/steelmaker.webp">
                 Ваш браузер не поддерживает воспроизведение видео.
               </video>
             </div>
@@ -751,6 +750,10 @@
 
       <!-- Фиксированная нижняя панель быстрого доступа на телефоне (внутри профессии) -->
       <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Быстрые разделы" hidden>
+        <button type="button" id="mbnSosBtn" class="mbn-btn mbn-sos-btn" title="Экстренная помощь SOS">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>SOS</span>
+        </button>
         <button type="button" class="mbn-btn" data-section="ppe">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span>СИЗ</span>
@@ -790,8 +793,8 @@
       <button type="button" id="closeQuickVideoBtn" class="btn-close" aria-label="Закрыть">&times;</button>
     </div>
     <div class="dialog-body">
-      <video id="quickVideoPlayer" class="briefing-video" controls playsinline preload="metadata" poster="media/scenes/steelmaker.webp" style="border-radius: 8px;">
-        <source src="media/videos/vvodny.mp4?v=61" type="video/mp4">
+      <video id="quickVideoPlayer" class="briefing-video" controls playsinline preload="none" poster="media/scenes/steelmaker.webp" style="border-radius: 8px;">
+        <source src="media/videos/vvodny.mp4?v=127" type="video/mp4">
       </video>
     </div>
   </dialog>
@@ -1300,7 +1303,7 @@
     </div>
   </dialog>
 
-  <script src="js/data.js?v=125"></script>
-  <script src="js/app.js?v=125"></script>
+  <script src="js/data.js?v=127"></script>
+  <script src="js/app.js?v=127"></script>
 </body>
 </html>
