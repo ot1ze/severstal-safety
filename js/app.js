@@ -1775,7 +1775,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (currentBriefing.id === "vvodny") {
       briefingStatusPill.textContent = "Видеоролик доступен";
-      const videoSrc = "media/videos/vvodny.mp4?v=133";
+      const videoSrc = "media/videos/vvodny.mp4?v=134";
       const posterSrc = `media/scenes/${currentProfession.id}.webp`;
       if (briefingVideo.getAttribute("poster") !== posterSrc) {
         briefingVideo.setAttribute("poster", posterSrc);
@@ -1831,7 +1831,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let stepIdx = 0;
     let solvedCount = 0;
-    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=133`;
+    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=134`;
     const hasPhotos = currentProfession.id === "steelmaker";
 
     // Новая попытка: снимаем прошлый зачёт, чтобы статус в профиле честно обнулился
@@ -1936,8 +1936,8 @@ document.addEventListener("DOMContentLoaded", () => {
       indexedOpts.forEach((opt) => {
         const imgPath = stepHasPhotos
           ? opt.img
-            ? `${opt.img}?v=133`
-            : `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=133`
+            ? `${opt.img}?v=134`
+            : `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=134`
           : "";
         const svgHtml = getPpeSvgStub(opt.label);
         const card = document.createElement("div");
@@ -2090,7 +2090,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=133`;
+        const imgPath = `media/ppe/${key}.webp?v=134`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -6232,23 +6232,33 @@ document.addEventListener("DOMContentLoaded", () => {
     }));
   }
 
+  // Фон мягкий и низкоконтрастный, поэтому рисуем его в CSS-пикселях (1×), без удвоения под HiDPI:
+  // на экранах 2× это вчетверо меньше пикселей и в разы дешевле растеризация сетки и частиц.
   function resizeBgCanvas() {
     if (!siteBgCanvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     bgW = window.innerWidth;
     bgH = window.innerHeight;
-    siteBgCanvas.width = Math.floor(bgW * dpr);
-    siteBgCanvas.height = Math.floor(bgH * dpr);
-    const ctx = siteBgCanvas.getContext("2d");
-    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    siteBgCanvas.width = bgW;
+    siteBgCanvas.height = bgH;
     if (!bgParticles.length) initBgParticles();
   }
 
-  function drawBgFrame() {
+  // Частицы дрейфуют медленно: 30 кадров в секунду визуально неотличимы от 60,
+  // но вдвое снижают постоянную нагрузку на процессор и графику слабых ноутбуков.
+  const BG_FRAME_INTERVAL = 32;
+  let bgLastFrameTs = 0;
+
+  function drawBgFrame(ts) {
     if (!siteBgCanvas || !bgFxEnabled || document.documentElement.classList.contains("workshop-mode")) {
       bgAnimId = null;
       return;
     }
+    const now = typeof ts === "number" ? ts : performance.now();
+    if (now - bgLastFrameTs < BG_FRAME_INTERVAL) {
+      bgAnimId = requestAnimationFrame(drawBgFrame);
+      return;
+    }
+    bgLastFrameTs = now;
     const ctx = siteBgCanvas.getContext("2d");
     if (!ctx) return;
 
