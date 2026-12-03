@@ -9703,3 +9703,26 @@ html.dark-theme:not(.workshop-mode) .hazard-offline-notice {
   border-color: rgba(251, 191, 36, 0.5);
   color: #fde68a;
 }
+
+/* Панель «О проекте и технологиях» (кнопка в футере) */
+.about-tech-body { padding-top: 12px; }
+.about-tech-lead { margin: 0 0 12px; font-size: 0.9rem; line-height: 1.5; opacity: 0.85; }
+.about-tech-sec { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+.about-tech-sec > summary { list-style: none; cursor: pointer; padding: 11px 14px; font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
+.about-tech-sec > summary::-webkit-details-marker { display: none; }
+.about-tech-sec > summary::after { content: "\25BE"; margin-left: auto; opacity: 0.6; font-size: 0.8rem; transition: transform 0.15s; }
+.about-tech-sec[open] > summary { border-bottom: 1px solid var(--border); }
+.about-tech-sec[open] > summary::after { transform: rotate(180deg); }
+.about-tech-sec ul { margin: 0; padding: 10px 16px 14px 20px; }
+.about-tech-sec li { margin: 0 0 8px; font-size: 0.9rem; line-height: 1.5; }
+.about-tech-sec li:last-child { margin-bottom: 0; }
+.badge { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; flex: none; }
+.badge.b-ok { background: #dcfce7; color: #166534; }
+.badge.b-demo { background: #fef3c7; color: #92400e; }
+.badge.b-info { background: #dbeafe; color: #1e40af; }
+html.dark-theme:not(.workshop-mode) .about-tech-sec { border-color: #24324a; }
+html.dark-theme:not(.workshop-mode) .about-tech-sec[open] > summary { border-bottom-color: #24324a; }
+@media (max-width: 600px) {
+  .about-tech-sec > summary { font-size: 0.9rem; }
+  .about-tech-sec ul { padding-left: 18px; }
+}

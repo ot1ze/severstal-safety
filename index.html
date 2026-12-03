@@ -9,8 +9,8 @@
   <meta property="og:title" content="Инструктажи по ОТ — ПАО «Северсталь»">
   <meta property="og:description" content="Шпаргалка по охране труда: главные риски, СИЗ, чек-лист перед сменой, тест из 18 заданий и плакат с QR-кодом. Работает офлайн.">
   <title>Инструктажи по ОТ - ПАО «Северсталь»</title>
-  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=136">
-  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=136">
+  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=137">
+  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=137">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#002f6c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,8 +21,8 @@
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="css/style.css?v=136">
-  <link rel="stylesheet" href="css/components.css?v=136">
+  <link rel="stylesheet" href="css/style.css?v=137">
+  <link rel="stylesheet" href="css/components.css?v=137">
   <script>
     // Мгновенная преднастройка до первой отрисовки: тема, режим цеха, отключение авто-скролла и скрытие главной при ?prof=
     (function () {
@@ -798,9 +798,65 @@
     <div class="container">
       Учебный проектный прототип (ЧГУ) для ПАО «Северсталь» • Обратная связь:
       <a href="mailto:mevostriakov@chsu.ru">mevostriakov@chsu.ru</a> •
+      <button type="button" id="footerAboutTechBtn" class="link-btn">О проекте и технологиях</button> •
       <button type="button" id="footerFeedbackBtn" class="link-btn">Оценить проект</button>
     </div>
   </footer>
+
+  <!-- Модальное окно «О проекте и технологиях» -->
+  <dialog id="aboutTechDialog" class="dialog dialog-wide">
+    <div class="dialog-header">
+      <h3>О проекте и технологиях</h3>
+      <button type="button" id="closeAboutTechBtn" class="btn-close" aria-label="Закрыть">&times;</button>
+    </div>
+    <div class="dialog-body about-tech-body">
+      <p class="about-tech-lead">Учебный демонстрационный прототип «Цифровая медиатека инструктажей по ОТ» (студенческий проект ЧГУ для ПАО «Северсталь»). Здесь собрано то, что не видно на основном интерфейсе: офлайн-режим, безопасность и стек технологий.</p>
+
+      <details class="about-tech-sec" open>
+        <summary><span class="badge b-ok">готово</span> Офлайн-режим и установка (PWA)</summary>
+        <ul>
+          <li>Работает как приложение на телефоне. Установите на главный экран без App Store и Google Play (кнопка «Добавить приложение» в Настройках).</li>
+          <li>После первого открытия интерфейс, тексты инструкций, иллюстрации СИЗ, чек-листы, тесты, SOS и QR сохраняются в памяти и доступны без интернета. Это важно в цеху, где связь нестабильна.</li>
+          <li>Тяжёлые видео и PDF не кэшируются автоматически, чтобы не занимать память устройства, но любую инструкцию можно сохранить офлайн отдельной кнопкой.</li>
+          <li>Сигналы «Охота на риски», отправленные без связи, становятся в очередь и уходят мастеру и ОТиПБ автоматически, как только интернет вернётся.</li>
+        </ul>
+      </details>
+
+      <details class="about-tech-sec">
+        <summary><span class="badge b-demo">демо-контур</span> Безопасность и архитектура (честно)</summary>
+        <ul>
+          <li>Это учебный прототип, а не промышленная система.</li>
+          <li>Вход по табельному номеру и паролю. Пароль хранится необратимым хешем (SHA-256), а не в открытом виде. Данные учебные и обезличены.</li>
+          <li>Хостинг: статика на GitHub Pages, база и синхронизация через Supabase (PostgreSQL и REST) на бесплатных тарифах с публичным ключом.</li>
+          <li>Осознанно не поднимались из-за высоких трудозатрат и отсутствия корпоративной инфраструктуры: промышленная авторизация (SSO, Active Directory), собственный защищённый сервер, ограничение доступа на уровне базы данных (RLS), аудит и резервные копии.</li>
+          <li>При передаче в ПАО «Северсталь» проект переносится на внутренние серверы предприятия и подключается к корпоративной авторизации без переделки интерфейса.</li>
+        </ul>
+      </details>
+
+      <details class="about-tech-sec">
+        <summary><span class="badge b-info">стек</span> Из чего собран портал</summary>
+        <ul>
+          <li>Фронтенд: чистые HTML, CSS и JavaScript без тяжёлых фреймворков, поэтому быстро работает даже на слабых устройствах.</li>
+          <li>PWA и Service Worker: офлайн-режим и установка на главный экран.</li>
+          <li>Supabase (PostgreSQL): аккаунты, прогресс обучения и сигналы об опасностях, синхронизация между устройствами.</li>
+          <li>GitHub Pages: бесплатный хостинг и автопубликация.</li>
+        </ul>
+      </details>
+
+      <details class="about-tech-sec">
+        <summary><span class="badge b-info">подсказки</span> Что не видно с первого взгляда</summary>
+        <ul>
+          <li>Поиск по всему порталу: Ctrl+K или иконка лупы в шапке.</li>
+          <li>В разделе профессии кнопка ссылки копирует прямую ссылку на раздел, чтобы отправить коллеге.</li>
+          <li>«Гид по сайту» и «Гид по профессии»: интерактивные подсказки для новичков.</li>
+          <li>«Методичка и 5-минутка» у мастера собирает готовый план планёрки по профессии.</li>
+          <li>«Электронный журнал» формирует демо-протокол прохождения инструктажа.</li>
+          <li>Тест «Стоп-право»: 4 реальных кейса на право отказаться от опасной работы.</li>
+          <li>Тёмная тема и режим «В цеху» (максимальный контраст при ярком свете).</li>
+        </ul>
+      </details>
+    </div>
+  </dialog>
 
   <!-- Модальное окно быстрого просмотра Вводного видео с главной -->
   <dialog id="quickVideoDialog" class="dialog dialog-pdf">
@@ -810,7 +866,7 @@
     </div>
     <div class="dialog-body">
       <video id="quickVideoPlayer" class="briefing-video" controls playsinline preload="none" poster="media/scenes/steelmaker.webp" style="border-radius: 8px;">
-        <source src="media/videos/vvodny.mp4?v=136" type="video/mp4">
+        <source src="media/videos/vvodny.mp4?v=137" type="video/mp4">
       </video>
     </div>
   </dialog>
@@ -1326,8 +1382,8 @@
     </div>
   </dialog>
 
-  <script src="js/utils.js?v=136"></script>
-  <script src="js/data.js?v=136"></script>
-  <script src="js/app.js?v=136"></script>
+  <script src="js/utils.js?v=137"></script>
+  <script src="js/data.js?v=137"></script>
+  <script src="js/app.js?v=137"></script>
 </body>
 </html>
