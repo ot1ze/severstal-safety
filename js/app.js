@@ -713,8 +713,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   aboutShowBtn.addEventListener("click", () => {
     openAboutPanelAnimated();
-    document.documentElement.classList.remove("boot-prof");
-    window.scrollTo({ top: 0, behavior: pushHistory ? "smooth" : "instant" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
   aboutHideBtn.addEventListener("click", closeAboutPanelAnimated);
@@ -1583,7 +1582,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Возврат на главную (визуально)
-  function showHomeScreen() {
+  function showHomeScreen(pushHistory = false) {
     briefingVideo.pause();
     professionScreen.hidden = true;
     homeScreen.hidden = false;
@@ -1609,7 +1608,7 @@ document.addEventListener("DOMContentLoaded", () => {
         history.pushState({ screen: "home" }, "", window.location.pathname);
       } catch {}
     }
-    showHomeScreen();
+    showHomeScreen(pushHistory);
   }
 
   backToHomeBtn.addEventListener("click", () => goHome(true));
@@ -1776,7 +1775,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (currentBriefing.id === "vvodny") {
       briefingStatusPill.textContent = "Видеоролик доступен";
-      const videoSrc = "media/videos/vvodny.mp4?v=130";
+      const videoSrc = "media/videos/vvodny.mp4?v=133";
       const posterSrc = `media/scenes/${currentProfession.id}.webp`;
       if (briefingVideo.getAttribute("poster") !== posterSrc) {
         briefingVideo.setAttribute("poster", posterSrc);
@@ -1832,7 +1831,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let stepIdx = 0;
     let solvedCount = 0;
-    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=130`;
+    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=133`;
     const hasPhotos = currentProfession.id === "steelmaker";
 
     // Новая попытка: снимаем прошлый зачёт, чтобы статус в профиле честно обнулился
@@ -1937,8 +1936,8 @@ document.addEventListener("DOMContentLoaded", () => {
       indexedOpts.forEach((opt) => {
         const imgPath = stepHasPhotos
           ? opt.img
-            ? `${opt.img}?v=130`
-            : `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=130`
+            ? `${opt.img}?v=133`
+            : `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=133`
           : "";
         const svgHtml = getPpeSvgStub(opt.label);
         const card = document.createElement("div");
@@ -2091,7 +2090,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=130`;
+        const imgPath = `media/ppe/${key}.webp?v=133`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -3541,8 +3540,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   openSosBtn.addEventListener("click", openSosModal);
   openSosFromTabBtn.addEventListener("click", openSosModal);
-  const mbnSosBtn = document.getElementById("mbnSosBtn");
-  if (mbnSosBtn) mbnSosBtn.addEventListener("click", openSosModal);
   closeSosBtn.addEventListener("click", () => sosDialog.close());
   sosDialog.addEventListener("click", (e) => {
     if (e.target === sosDialog) sosDialog.close();

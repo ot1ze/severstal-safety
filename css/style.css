@@ -5911,19 +5911,11 @@ html.dark-theme:not(.workshop-mode) .global-search-item mark {
     bottom: 0;
     z-index: 85;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     background: #ffffff;
     border-top: 1px solid #cbd5e1;
     box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
     padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .mbn-sos-btn {
-    color: var(--sos-red);
-  }
-
-  html.dark-theme:not(.workshop-mode) .mbn-sos-btn {
-    color: #fca5a5 !important;
   }
 
   .mbn-btn {
