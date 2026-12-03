@@ -1760,9 +1760,9 @@ body {
 }
 
 .header {
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  /* Без «стеклянного» blur: в Chrome с открытыми вкладками он дороже всего интерфейса,
+     а на фоне 94% белого визуально почти не читается */
+  background: rgba(255, 255, 255, 0.94);
 }
 
 @keyframes fadeSlideUp {
@@ -2052,8 +2052,7 @@ html.boot-prof #homeScreen {
 .drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.5);
-  backdrop-filter: blur(3px);
+  background: rgba(15, 23, 42, 0.55);
   z-index: 90;
 }
 
