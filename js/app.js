@@ -1775,7 +1775,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (currentBriefing.id === "vvodny") {
       briefingStatusPill.textContent = "Видеоролик доступен";
-      const videoSrc = "media/videos/vvodny.mp4?v=135";
+      const videoSrc = "media/videos/vvodny.mp4?v=136";
       const posterSrc = `media/scenes/${currentProfession.id}.webp`;
       if (briefingVideo.getAttribute("poster") !== posterSrc) {
         briefingVideo.setAttribute("poster", posterSrc);
@@ -1831,7 +1831,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let stepIdx = 0;
     let solvedCount = 0;
-    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=135`;
+    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=136`;
     const hasPhotos = currentProfession.id === "steelmaker";
 
     // Новая попытка: снимаем прошлый зачёт, чтобы статус в профиле честно обнулился
@@ -1936,8 +1936,8 @@ document.addEventListener("DOMContentLoaded", () => {
       indexedOpts.forEach((opt) => {
         const imgPath = stepHasPhotos
           ? opt.img
-            ? `${opt.img}?v=135`
-            : `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=135`
+            ? `${opt.img}?v=136`
+            : `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=136`
           : "";
         const svgHtml = getPpeSvgStub(opt.label);
         const card = document.createElement("div");
@@ -2090,7 +2090,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=135`;
+        const imgPath = `media/ppe/${key}.webp?v=136`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -6363,11 +6363,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const isDark = document.documentElement.classList.contains("dark-theme");
     const isWorkshop = document.documentElement.classList.contains("workshop-mode");
     const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // На телефонах и планшетах анимацию не видно за карточками — не тратим батарею и кадры
+    const isNarrow = window.matchMedia && window.matchMedia("(max-width: 820px)").matches;
     const key = currentProfession ? currentProfession.id : "home";
     const map = isDark ? SITE_BG_DARK : SITE_BG_LIGHT;
     bgTheme = map[key] || map.home;
 
-    if (!bgFxEnabled || isWorkshop || reduced) {
+    if (!bgFxEnabled || isWorkshop || reduced || isNarrow) {
       if (bgAnimId) {
         cancelAnimationFrame(bgAnimId);
         bgAnimId = null;
@@ -6445,7 +6447,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   window.addEventListener("resize", () => {
-    if (bgFxEnabled) resizeBgCanvas();
+    // Пересчитываем и ширину canvas, и допустимость анимации (поворот телефона, изменение окна)
+    if (bgFxEnabled) refreshSiteBg();
   });
   window.addEventListener(
     "mousemove",

@@ -5174,6 +5174,13 @@ html.workshop-mode .site-full-bg {
   cursor: pointer;
 }
 
+/* На телефонах и планшетах фоновая анимация отключена сама — переключатель не нужен */
+@media (max-width: 820px) {
+  .setting-row-bgfx {
+    display: none;
+  }
+}
+
 .setting-info {
   display: flex;
   flex-direction: column;
