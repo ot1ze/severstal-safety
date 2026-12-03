@@ -9010,7 +9010,9 @@ html.dark-theme:not(.workshop-mode) .glossary-tab-search {
     top: auto;
   }
   .sidebar-nav {
-    top: 158px;
+    top: 168px;
+    max-height: calc(100vh - 184px);
+    overflow-y: auto;
   }
 }
 
