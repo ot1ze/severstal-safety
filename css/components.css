@@ -144,3 +144,23 @@ html.dark-theme:not(.workshop-mode) .sign-thumb-btn {
     flex-shrink: 0;
   }
 }
+
+
+/* Мобильный комфорт: убираем прокрутку фона за модалкой и задержку/подсветку тапа (H2) */
+.dialog,
+.sidebar-nav {
+  overscroll-behavior: contain;
+}
+
+.btn,
+.side-btn,
+.mbn-btn,
+.prof-card,
+.risk-chip,
+.briefing-btn,
+.quiz-option,
+.sign-thumb-btn,
+summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}

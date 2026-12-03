@@ -32,6 +32,7 @@ body {
   line-height: 1.55;
   min-height: 100vh;
   min-height: 100dvh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   -webkit-font-smoothing: antialiased;
@@ -9336,6 +9337,7 @@ html.dark-theme:not(.workshop-mode) .loto-hero-card {
   .sidebar-nav {
     height: 100vh;
     height: 100dvh;
+    height: 100dvh;
     padding: 14px 12px calc(18px + env(safe-area-inset-bottom, 0px));
   }
 
@@ -9426,6 +9428,7 @@ html.dark-theme:not(.workshop-mode) .loto-hero-card {
 
   dialog.dialog {
     max-height: 92vh;
+    max-height: 92dvh;
     max-height: 92dvh;
   }
 }
@@ -9710,7 +9713,7 @@ html.dark-theme:not(.workshop-mode) .hazard-offline-notice {
 .about-tech-body { padding-top: 12px; }
 .about-tech-lead { margin: 0 0 12px; font-size: 0.9rem; line-height: 1.5; opacity: 0.85; }
 .about-tech-sec { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
-.about-tech-sec > summary { list-style: none; cursor: pointer; padding: 11px 14px; font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
+.about-tech-sec > summary { list-style: none; cursor: pointer; padding: 11px 14px; min-height: 44px; box-sizing: border-box; font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
 .about-tech-sec > summary::-webkit-details-marker { display: none; }
 .about-tech-sec > summary::after { content: "\25BE"; margin-left: auto; opacity: 0.6; font-size: 0.8rem; transition: transform 0.15s; }
 .about-tech-sec[open] > summary { border-bottom: 1px solid var(--border); }

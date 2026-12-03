@@ -1775,7 +1775,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (currentBriefing.id === "vvodny") {
       briefingStatusPill.textContent = "Видеоролик доступен";
-      const videoSrc = "media/videos/vvodny.mp4?v=140";
+      const videoSrc = "media/videos/vvodny.mp4?v=141";
       const posterSrc = `media/scenes/${currentProfession.id}.webp`;
       if (briefingVideo.getAttribute("poster") !== posterSrc) {
         briefingVideo.setAttribute("poster", posterSrc);
@@ -1831,7 +1831,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let stepIdx = 0;
     let solvedCount = 0;
-    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=140`;
+    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=141`;
     const hasPhotos = currentProfession.id === "steelmaker";
 
     // Новая попытка: снимаем прошлый зачёт, чтобы статус в профиле честно обнулился
@@ -1936,8 +1936,8 @@ document.addEventListener("DOMContentLoaded", () => {
       indexedOpts.forEach((opt) => {
         const imgPath = stepHasPhotos
           ? opt.img
-            ? `${opt.img}?v=140`
-            : `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=140`
+            ? `${opt.img}?v=141`
+            : `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=141`
           : "";
         const svgHtml = getPpeSvgStub(opt.label);
         const card = document.createElement("div");
@@ -2090,7 +2090,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=140`;
+        const imgPath = `media/ppe/${key}.webp?v=141`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -5517,8 +5517,8 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="sign-card">
               ${
                 sg.img
-                  ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=140" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
-                      <img src="${sg.img}?v=140" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
+                  ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=141" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
+                      <img src="${sg.img}?v=141" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
                       <span class="sign-zoom-badge" aria-hidden="true">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                       </span>
@@ -6275,9 +6275,13 @@ document.addEventListener("DOMContentLoaded", () => {
       bgAnimId = null;
       return;
     }
+    // Если вкладка скрыта или окно не в фокусе — полностью останавливаем цикл до возврата пользователя
+    if (document.hidden || !document.hasFocus()) {
+      bgAnimId = null;
+      return;
+    }
     const now = typeof ts === "number" ? ts : performance.now();
-    // Окно не в фокусе (переключились на другое приложение или вкладку) — не тратим кадры
-    if (now - bgLastFrameTs < BG_FRAME_INTERVAL || !document.hasFocus()) {
+    if (now - bgLastFrameTs < BG_FRAME_INTERVAL) {
       bgAnimId = requestAnimationFrame(drawBgFrame);
       return;
     }
@@ -6349,15 +6353,19 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.fill();
     }
 
-    // 4. Тонкие связующие линии между близкими частицами и курсором
+    // 4. Тонкие связующие линии между близкими частицами и курсором (сначала быстрый квадрат расстояния)
     const linkDist = bgW < 700 ? 95 : 125;
+    const linkDistSq = linkDist * linkDist;
     ctx.lineWidth = 1;
     for (let i = 0; i < bgParticles.length; i++) {
       const a = bgParticles[i];
       for (let j = i + 1; j < bgParticles.length; j++) {
         const b = bgParticles[j];
-        const d = Math.hypot(a._dx - b._dx, a._dy - b._dy);
-        if (d < linkDist) {
+        const dx = a._dx - b._dx;
+        const dy = a._dy - b._dy;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < linkDistSq) {
+          const d = Math.sqrt(dSq);
           ctx.strokeStyle = `rgba(${bgTheme.primary}, ${((1 - d / linkDist) * 0.22).toFixed(3)})`;
           ctx.beginPath();
           ctx.moveTo(a._dx, a._dy);
@@ -6366,8 +6374,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
       if (bgMouse.active) {
-        const dm = Math.hypot(a._dx - bgMouse.x, a._dy - bgMouse.y);
-        if (dm < 150) {
+        const mdx = a._dx - bgMouse.x;
+        const mdy = a._dy - bgMouse.y;
+        const dmSq = mdx * mdx + mdy * mdy;
+        if (dmSq < 22500) {
+          const dm = Math.sqrt(dmSq);
           ctx.strokeStyle = `rgba(${bgTheme.secondary}, ${((1 - dm / 150) * 0.35).toFixed(3)})`;
           ctx.beginPath();
           ctx.moveTo(a._dx, a._dy);
@@ -6471,6 +6482,12 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("resize", () => {
     // Пересчитываем и ширину canvas, и допустимость анимации (поворот телефона, изменение окна)
     if (bgFxEnabled) refreshSiteBg();
+  });
+  window.addEventListener("focus", () => {
+    if (bgFxEnabled) refreshSiteBg();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && bgFxEnabled) refreshSiteBg();
   });
   window.addEventListener(
     "mousemove",
