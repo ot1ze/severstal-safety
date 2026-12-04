@@ -1027,3 +1027,31 @@ html.workshop-mode .quiz-topic-stat {
     color: #0f172a !important;
   }
 }
+
+/* v163: Плотный фон шапки (без просвечивания текста при прокрутке) и подпись на плакате */
+.header {
+  background: rgba(255, 255, 255, 0.99);
+}
+
+html.dark-theme:not(.workshop-mode) .header {
+  background: rgba(15, 23, 42, 0.99);
+}
+
+html.workshop-mode .header {
+  background: #ffffff;
+}
+
+.poster-more-note {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--muted);
+}
+
+html.dark-theme:not(.workshop-mode) .poster-more-note {
+  color: #94a3b8;
+}
+
+html.workshop-mode .poster-more-note {
+  color: #0f172a;
+}

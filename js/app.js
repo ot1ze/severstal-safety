@@ -1505,7 +1505,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (note || checklist.length) {
         kbbBox.hidden = false;
         kbbBox.innerHTML = `
-          <div class="kbb-info-title">Комплексная бригада безопасности (КББ)</div>
+          <div class="kbb-info-title">Критические барьеры безопасности (КББ)</div>
           ${note ? `<p class="kbb-info-note">${esc(note)}</p>` : ""}
           ${checklist.length ? `<ul class="kbb-checklist">${checklist.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>` : ""}
         `;
@@ -1534,7 +1534,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (currentBriefing.id === "vvodny") {
       briefingStatusPill.textContent = "Видеоролик доступен";
-      const videoSrc = "media/videos/vvodny.mp4?v=162";
+      const videoSrc = "media/videos/vvodny.mp4?v=163";
       const posterSrc = `media/scenes/${currentProfession.id}.webp`;
       if (briefingVideo.getAttribute("poster") !== posterSrc) {
         briefingVideo.setAttribute("poster", posterSrc);
@@ -1624,7 +1624,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=162`;
+        const imgPath = `media/ppe/${key}.webp?v=163`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -1942,12 +1942,15 @@ document.addEventListener("DOMContentLoaded", () => {
     posterContainer.className = `poster-sheet poster-format-${fmtLower}`;
     syncPosterPageRule(posterFormat);
 
-    // В зависимости от формата подбираем объём текста (A5 - краткая выжимка, A3/A4 - полный состав)
-    const maxItems = posterFormat === "A5" ? 3 : 10;
+    // В зависимости от формата подбираем объём текста, чтобы плакат ровно помещался на 1 лист
+    // A5 — краткая карманная выжимка (3), A4 — сбалансированный лист (4), A3 — расширенный цеховой (6)
+    const maxItems = posterFormat === "A5" ? 3 : posterFormat === "A3" ? 6 : 4;
     const risks = currentProfession.risks.slice(0, maxItems);
     const ppe = currentProfession.ppe.slice(0, maxItems);
     const forbidden = currentProfession.forbidden.slice(0, maxItems);
     const emergency = currentProfession.emergency.slice(0, maxItems);
+    const extraRisks = Math.max(0, currentProfession.risks.length - risks.length);
+    const extraForbidden = Math.max(0, currentProfession.forbidden.length - forbidden.length);
     const checklist = posterFormat === "A5"
       ? currentProfession.checklist.slice(0, 2)
       : currentProfession.checklist;
@@ -1969,19 +1972,21 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="poster-grid">
         <div class="poster-box poster-box-risk">
           <h5><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Главные опасности</h5>
-          <ul>${risks.map((r) => `<li>${r}</li>`).join("")}</ul>
+          <ul>${risks.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+          ${extraRisks > 0 ? `<div class="poster-more-note">И ещё ${extraRisks} в полном разделе на портале (по QR-коду)</div>` : ""}
         </div>
         <div class="poster-box poster-box-ppe">
           <h5><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Обязательные СИЗ</h5>
-          <ul>${ppe.map((p) => `<li>${p}</li>`).join("")}</ul>
+          <ul>${ppe.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
         </div>
         <div class="poster-box poster-box-forbidden">
           <h5><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>Запрещено (ИОТ)</h5>
-          <ul>${forbidden.map((f) => `<li>${f}</li>`).join("")}</ul>
+          <ul>${forbidden.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+          ${extraForbidden > 0 ? `<div class="poster-more-note">И ещё ${extraForbidden} в полном разделе на портале (по QR-коду)</div>` : ""}
         </div>
         <div class="poster-box poster-box-emergency">
           <h5><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Действия при ЧС</h5>
-          <ol>${emergency.map((e) => `<li>${e}</li>`).join("")}</ol>
+          <ol>${emergency.map((e) => `<li>${esc(e)}</li>`).join("")}</ol>
         </div>
       </div>
       <div class="poster-footer-qr">
