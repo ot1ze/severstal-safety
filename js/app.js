@@ -535,6 +535,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const printPosterBtn = document.getElementById("printPosterBtn");
   const ppeTabCards = document.getElementById("ppeTabCards");
   const emergencyCasesList = document.getElementById("emergencyCasesList");
+  const emergSubtitle = document.getElementById("emergSubtitle");
+  const toggleAllEmergBtn = document.getElementById("toggleAllEmergBtn");
+  const sidebarEmergLabel = document.getElementById("sidebarEmergLabel");
+  const headerProfChip = document.getElementById("headerProfChip");
+  const profHeaderCard = document.querySelector(".prof-header-card");
   const checklistItems = document.getElementById("checklistItems");
   const checklistProgress = document.getElementById("checklistProgress");
   const sidebarCheckBadge = document.getElementById("sidebarCheckBadge");
@@ -1211,6 +1216,10 @@ document.addEventListener("DOMContentLoaded", () => {
     profHeaderSceneImg.src = `media/professions/${prof.id}.webp`;
     profHeaderSceneImg.alt = `${cleanTitle} - схема рабочего места`;
     profTitle.textContent = cleanTitle;
+    if (headerProfChip) {
+      headerProfChip.textContent = cleanTitle;
+      headerProfChip.hidden = true;
+    }
     if (profRankBadge) {
       profRankBadge.textContent = profRank;
       profRankBadge.hidden = !profRank;
@@ -1272,6 +1281,10 @@ document.addEventListener("DOMContentLoaded", () => {
     profOnboardingSlot.hidden = true;
     restartProfOnboardingBtn.hidden = true;
     currentProfession = null;
+    if (headerProfChip) {
+      headerProfChip.hidden = true;
+      headerProfChip.textContent = "";
+    }
     if (typeof refreshSiteBg === "function") refreshSiteBg();
     renderProfessions(profSearchInput.value);
     renderOnboardingState();
@@ -1453,7 +1466,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (currentBriefing.id === "vvodny") {
       briefingStatusPill.textContent = "Видеоролик доступен";
-      const videoSrc = "media/videos/vvodny.mp4?v=153";
+      const videoSrc = "media/videos/vvodny.mp4?v=154";
       const posterSrc = `media/scenes/${currentProfession.id}.webp`;
       if (briefingVideo.getAttribute("poster") !== posterSrc) {
         briefingVideo.setAttribute("poster", posterSrc);
@@ -1542,7 +1555,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=153`;
+        const imgPath = `media/ppe/${key}.webp?v=154`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -1585,19 +1598,85 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target === imageZoomDialog) imageZoomDialog.close();
   });
 
-  // Аварии / ЧС (6 подробных кейсов — аккордеон + кликабельные телефоны)
+  // Компактный чип текущей профессии в шапке при прокрутке мимо карточки профессии (v154)
+  if (headerProfChip) {
+    headerProfChip.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  if (headerProfChip && profHeaderCard && typeof IntersectionObserver === "function") {
+    const profHeaderObserver = new IntersectionObserver(
+      (entries) => {
+        if (!currentProfession || professionScreen.hidden) {
+          headerProfChip.hidden = true;
+          return;
+        }
+        const entry = entries[0];
+        // Показываем чип только когда карточка профессии уехала вверх за шапку сайта
+        const scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 80;
+        headerProfChip.hidden = !scrolledPast;
+      },
+      { rootMargin: "-76px 0px 0px 0px", threshold: 0 }
+    );
+    profHeaderObserver.observe(profHeaderCard);
+  }
+
+  // Аварии / ЧС (динамическое число сценариев, 1-колоночный аккордеон, «Раскрыть все / Свернуть все»)
   function linkifyEmergencyPhones(text) {
-    return String(text || "").replace(/\b(\d{2})-(\d{2})-(\d{2})\b/g, '<a class="emerg-tel-link" href="tel:+78202$1$2$3">$1-$2-$3</a>');
+    return esc(text).replace(/\b(\d{2})-(\d{2})-(\d{2})\b/g, '<a class="emerg-tel-link" href="tel:+78202$1$2$3">$1-$2-$3</a>');
+  }
+
+  function syncToggleAllEmergBtn() {
+    if (!toggleAllEmergBtn || !emergencyCasesList) return;
+    const cards = Array.from(emergencyCasesList.querySelectorAll(".emerg-case-card"));
+    toggleAllEmergBtn.hidden = cards.length === 0;
+    const allOpen = cards.length > 0 && cards.every((card) => card.classList.contains("is-open"));
+    toggleAllEmergBtn.textContent = allOpen ? "Свернуть все" : "Раскрыть все";
+    toggleAllEmergBtn.setAttribute("aria-pressed", allOpen ? "true" : "false");
+  }
+
+  if (toggleAllEmergBtn && emergencyCasesList) {
+    toggleAllEmergBtn.addEventListener("click", () => {
+      const cards = Array.from(emergencyCasesList.querySelectorAll(".emerg-case-card"));
+      if (!cards.length) return;
+      const allOpen = cards.every((card) => card.classList.contains("is-open"));
+      const nextOpen = !allOpen;
+      cards.forEach((card) => {
+        card.classList.toggle("is-open", nextOpen);
+        const btn = card.querySelector(".emerg-case-toggle");
+        if (btn) btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+      });
+      syncToggleAllEmergBtn();
+    });
   }
 
   function renderEmergencyCases() {
     const cases = currentProfession.emergencies || [];
+    const emergCount = cases.length;
+
+    // Обновляем счётчик ЧС в боковом меню, мобильной панели и подзаголовке раздела
+    const emergLabel = `Аварии и ЧС (${emergCount})`;
+    if (sidebarEmergLabel) sidebarEmergLabel.textContent = emergLabel;
+    if (currentSection === "emergency" && mobileCurrentSectionLabel) {
+      mobileCurrentSectionLabel.textContent = emergLabel;
+    }
+    if (emergSubtitle) {
+      const situationWord = plural(
+        emergCount,
+        "наиболее вероятная нештатная ситуация",
+        "наиболее вероятные нештатные ситуации",
+        "наиболее вероятных нештатных ситуаций"
+      );
+      emergSubtitle.textContent = `Базовый порядок действий из ИОТ и ${emergCount} ${situationWord}.`;
+    }
+
     emergencyCasesList.innerHTML = cases
       .map(
         (c, idx) => `
       <div class="emerg-case-card${idx === 0 ? " is-open" : ""}">
         <button type="button" class="emerg-case-toggle" aria-expanded="${idx === 0 ? "true" : "false"}">
-          <span class="emerg-case-title">${c.title}</span>
+          <span class="emerg-case-title">${esc(c.title)}</span>
           <span class="emerg-case-chevron" aria-hidden="true">&#9660;</span>
         </button>
         <div class="emerg-case-body">
@@ -1616,8 +1695,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const nextOpen = !card.classList.contains("is-open");
         card.classList.toggle("is-open", nextOpen);
         btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+        syncToggleAllEmergBtn();
       });
     });
+
+    syncToggleAllEmergBtn();
   }
 
   // Режим «Перед сменой» + чек-лист (выделение критичных пунктов и таймер смены)

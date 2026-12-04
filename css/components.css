@@ -360,9 +360,117 @@ html.workshop-mode .hazard-union-badge {
   }
 }
 
+/* Компактный чип текущей профессии в верхней шапке (v154) */
+.header-prof-chip {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 240px;
+  margin-right: auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #bfdbfe;
+  background: #e0ebff;
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.header-prof-chip[hidden] {
+  display: none;
+}
+
+.header-prof-chip:hover {
+  background: #dbeafe;
+  border-color: var(--primary);
+}
+
+html.dark-theme:not(.workshop-mode) .header-prof-chip {
+  background: #1e3a5f;
+  border-color: #2f405c;
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .header-prof-chip:hover {
+  background: #254875;
+  border-color: #60a5fa;
+}
+
+html.workshop-mode .header-prof-chip {
+  background: #ffffff;
+  border: 2px solid #0f172a;
+  color: #0f172a;
+}
+
+html.workshop-mode .header-prof-chip:hover {
+  background: #f1f5f9;
+}
+
+@media (max-width: 820px) {
+  .header-prof-chip {
+    display: none !important;
+  }
+}
+
+/* Вкладка «Аварии и ЧС»: 1-колоночный аккордеон без пустых дыр + кнопки управления (v154) */
+.emerg-head-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.emerg-head-actions .btn {
+  min-height: 44px;
+}
+
+#emergencyCasesList.emerg-cases-grid {
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+#emergencyCasesList .emerg-case-toggle {
+  min-height: 44px;
+}
+
+html.workshop-mode #emergencyCasesList .emerg-case-card {
+  background: #ffffff;
+  border: 2px solid #0f172a;
+  border-top: 4px solid var(--accent);
+}
+
+html.workshop-mode #emergencyCasesList .emerg-case-title {
+  color: #0f172a;
+}
+
+html.workshop-mode #emergencyCasesList .emerg-case-cause {
+  background: #fef2f2;
+  color: #7f1d1d;
+  border: 1px solid #0f172a;
+}
+
+@media (max-width: 480px) {
+  .emerg-head-actions {
+    width: 100%;
+  }
+
+  .emerg-head-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
 /* Защита печати протокола и плаката от обрезки и инверсии в Тёмной теме (v149) */
 @media print {
   #aboutTopStrip,
+  #headerProfChip,
   .feedback-banner,
   .onb-pointer,
   .onboarding-archive-bar {

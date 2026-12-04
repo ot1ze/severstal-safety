@@ -573,26 +573,17 @@ html.dark-theme:not(.workshop-mode) .glossary-tab-search {
   border-color: rgba(148, 163, 184, 0.32);
 }
 
-/* Липкая плашка названия профессии только на широких экранах ПК (на телефоне не мешает) */
+/* Естественная прокрутка карточки профессии на ПК и просторный липкий сайдбар */
 @media (min-width: 821px) {
   html {
-    scroll-padding-top: 190px;
+    scroll-padding-top: 84px;
   }
   .drawer-backdrop {
     display: none !important;
   }
-  .prof-header-card {
-    position: sticky;
-    top: 72px;
-    z-index: 9;
-  }
-  .prof-header-card:has(.prof-header-details-wrap.open) {
-    position: relative;
-    top: auto;
-  }
   .sidebar-nav {
-    top: 168px;
-    max-height: calc(100vh - 184px);
+    top: 80px;
+    max-height: calc(100vh - 96px);
     overflow-y: auto;
   }
 }
