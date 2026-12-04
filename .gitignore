@@ -3,6 +3,7 @@ cloudflared.exe
 *.bat
 *.ps1
 *.md
+!README.md
 config.yml
 # Исходники и служебные файлы, не входящие в сборку сайта
 проект/
