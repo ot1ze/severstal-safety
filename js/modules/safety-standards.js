@@ -11,10 +11,11 @@
     openHazardModal,
     shuffleQuestionOptions
   }) {
-    const openSafetyFromRisksBtn = document.getElementById("openSafetyFromRisksBtn");
     const safetyTabBtns = Array.from(document.querySelectorAll("#secPanelSafety .safety-tab-btn"));
     const safetyTabSigns = document.getElementById("safetyTabSigns");
     const safetyTabLoto = document.getElementById("safetyTabLoto");
+    const riskTabBtns = Array.from(document.querySelectorAll("#secPanelRisks .risk-tab-btn"));
+    const riskTabMain = document.getElementById("riskTabMain");
     const safetyTabBpszh = document.getElementById("safetyTabBpszh");
     const stopRightQuizBody = document.getElementById("stopRightQuizBody");
     const imageZoomDialog = document.getElementById("imageZoomDialog");
@@ -65,8 +66,8 @@
               <div class="sign-card">
                 ${
                   sg.img
-                    ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=152" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
-                        <img src="${sg.img}?v=152" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
+                    ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=153" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
+                        <img src="${sg.img}?v=153" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
                         <span class="sign-zoom-badge" aria-hidden="true">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                         </span>
@@ -254,7 +255,17 @@
       });
       if (safetyTabSigns) safetyTabSigns.hidden = tab !== "signs";
       if (safetyTabLoto) safetyTabLoto.hidden = tab !== "loto";
-      if (safetyTabBpszh) safetyTabBpszh.hidden = tab !== "bpszh";
+    }
+
+    function switchRisksTab(tab) {
+      const target = tab === "bpszh" ? "bpszh" : "risks";
+      riskTabBtns.forEach((b) => {
+        const active = b.dataset.rtab === target;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      if (riskTabMain) riskTabMain.hidden = target !== "risks";
+      if (safetyTabBpszh) safetyTabBpszh.hidden = target !== "bpszh";
     }
 
     renderStopRightCases();
@@ -263,13 +274,10 @@
     safetyTabBtns.forEach((b) => {
       b.addEventListener("click", () => switchSafetyTab(b.dataset.stab));
     });
-    if (openSafetyFromRisksBtn) {
-      openSafetyFromRisksBtn.addEventListener("click", () => {
-        switchSection("safety", true);
-        switchSafetyTab("loto");
-      });
-    }
+    riskTabBtns.forEach((b) => {
+      b.addEventListener("click", () => switchRisksTab(b.dataset.rtab));
+    });
 
-    return { renderSafetyRulesContent, renderStopRightCases, switchSafetyTab };
+    return { renderSafetyRulesContent, renderStopRightCases, switchSafetyTab, switchRisksTab };
   };
 })();

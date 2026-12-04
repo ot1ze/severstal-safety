@@ -9,8 +9,8 @@
   <meta property="og:title" content="Инструктажи по ОТ: ПАО «Северсталь»">
   <meta property="og:description" content="Шпаргалка по охране труда: главные риски, СИЗ, чек-лист перед сменой, тест из 18 заданий и плакат с QR-кодом. Работает офлайн.">
   <title>Инструктажи по ОТ: ПАО «Северсталь»</title>
-  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=152">
-  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=152">
+  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=153">
+  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=153">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#002f6c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,12 +21,12 @@
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="css/01-base-layout.css?v=152">
-  <link rel="stylesheet" href="css/02-profession-features.css?v=152">
-  <link rel="stylesheet" href="css/03-workshop-mode.css?v=152">
-  <link rel="stylesheet" href="css/04-dark-theme-mobile.css?v=152">
-  <link rel="stylesheet" href="css/05-roles-and-polish.css?v=152">
-  <link rel="stylesheet" href="css/components.css?v=152">
+  <link rel="stylesheet" href="css/01-base-layout.css?v=153">
+  <link rel="stylesheet" href="css/02-profession-features.css?v=153">
+  <link rel="stylesheet" href="css/03-workshop-mode.css?v=153">
+  <link rel="stylesheet" href="css/04-dark-theme-mobile.css?v=153">
+  <link rel="stylesheet" href="css/05-roles-and-polish.css?v=153">
+  <link rel="stylesheet" href="css/components.css?v=153">
   <script>
     // Мгновенная преднастройка до первой отрисовки: тема, режим цеха, отключение авто-скролла и скрытие главной при ?prof=
     (function () {
@@ -452,7 +452,11 @@
             </button>
             <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="risks">
               <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
-              <span>Риски и запреты ИОТ</span>
+              <span>Риски, запреты и БПСЖ</span>
+            </button>
+            <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="safety">
+              <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 15h8"/></svg></span>
+              <span>Знаки и бирки (LOTO)</span>
             </button>
             <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="mistakes">
               <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
@@ -488,10 +492,6 @@
             <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="docs">
               <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
               <span>Официальные ИОТ</span>
-            </button>
-            <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="safety">
-              <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 15h8"/></svg></span>
-              <span>Знаки и бирки</span>
             </button>
             <button type="button" class="side-btn" role="tab" aria-selected="false" data-section="glossary">
               <span class="side-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
@@ -579,25 +579,31 @@
             <div id="ppeTrainerBox" class="ppe-trainer-wrap"></div>
           </div>
 
-          <!-- РАЗДЕЛ 3: Ключевые риски и Запреты ИОТ -->
+          <!-- РАЗДЕЛ 3: Ключевые риски, запреты ИОТ и БПСЖ -->
           <div id="secPanelRisks" class="stage-panel" role="tabpanel" hidden>
             <div class="stage-head">
-              <h3>Ключевые риски и категорические запреты ИОТ</h3>
+              <h3>Ключевые риски, запреты ИОТ и БПСЖ</h3>
               <div class="risk-head-tools">
-                <button type="button" id="openSafetyFromRisksBtn" class="btn btn-secondary btn-sm">Знаки и бирочная система</button>
                 <button type="button" id="openHazardFromRisksBtn" class="btn btn-primary-sm">Сообщить об опасности</button>
               </div>
             </div>
-            <div class="info-grid">
-              <div class="info-block info-risk">
-                <h4>Главные риски профессии</h4>
-                <ul id="risksList"></ul>
-              </div>
-              <div class="info-block info-forbidden">
-                <h4>Категорически запрещено (из ИОТ)</h4>
-                <ul id="forbiddenList"></ul>
+            <div class="safety-tabs" role="tablist" aria-label="Риски и кардинальные правила">
+              <button type="button" class="safety-tab-btn risk-tab-btn active" data-rtab="risks" role="tab" aria-selected="true">Риски и запреты ИОТ</button>
+              <button type="button" class="safety-tab-btn risk-tab-btn" data-rtab="bpszh" role="tab" aria-selected="false">Кардинальные правила (БПСЖ)</button>
+            </div>
+            <div id="riskTabMain" class="risk-tab-pane">
+              <div class="info-grid">
+                <div class="info-block info-risk">
+                  <h4>Главные риски профессии</h4>
+                  <ul id="risksList"></ul>
+                </div>
+                <div class="info-block info-forbidden">
+                  <h4>Категорически запрещено (из ИОТ)</h4>
+                  <ul id="forbiddenList"></ul>
+                </div>
               </div>
             </div>
+            <div id="safetyTabBpszh" class="risk-tab-pane" hidden></div>
           </div>
 
           <!-- РАЗДЕЛ 4: Популярные ошибки -->
@@ -738,22 +744,20 @@
             </div>
           </div>
 
-          <!-- РАЗДЕЛ 10: Знаки цеха, бирочная система и БПСЖ (внутри вкладки) -->
+          <!-- РАЗДЕЛ 10: Знаки цеха и бирочная система (LOTO) -->
           <div id="secPanelSafety" class="stage-panel" role="tabpanel" hidden>
             <div class="stage-head">
               <div>
-                <h3>Знаки цеха, бирочная система (LOTO) и БПСЖ</h3>
-                <p class="muted" style="margin: 2px 0 0;">Цветовая маркировка трубопроводов, звуковые сигналы, 5 шагов блокировки и Базовые правила, спасающие жизнь.</p>
+                <h3>Знаки цеха и бирочная система (LOTO)</h3>
+                <p class="muted" style="margin: 2px 0 0;">Цветовая маркировка трубопроводов, звуковые сигналы, знаки безопасности и 5 шагов блокировки.</p>
               </div>
             </div>
-            <div class="safety-tabs" role="tablist" aria-label="Разделы промышленной безопасности">
+            <div class="safety-tabs" role="tablist" aria-label="Знаки и бирочная система">
               <button type="button" class="safety-tab-btn active" data-stab="signs" role="tab" aria-selected="true">Знаки и сигналы</button>
               <button type="button" class="safety-tab-btn" data-stab="loto" role="tab" aria-selected="false">Бирочная система и допуск</button>
-              <button type="button" class="safety-tab-btn" data-stab="bpszh" role="tab" aria-selected="false">Кардинальные правила (БПСЖ)</button>
             </div>
             <div id="safetyTabSigns" class="safety-tab-pane"></div>
             <div id="safetyTabLoto" class="safety-tab-pane" hidden></div>
-            <div id="safetyTabBpszh" class="safety-tab-pane" hidden></div>
           </div>
 
           <!-- РАЗДЕЛ 11: Глоссарий терминов (внутри вкладки) -->
@@ -858,7 +862,7 @@
     </div>
     <div class="dialog-body">
       <video id="quickVideoPlayer" class="briefing-video" controls playsinline preload="none" style="border-radius: 8px;">
-        <source src="media/videos/about_site.mp4?v=152" type="video/mp4">
+        <source src="media/videos/about_site.mp4?v=153" type="video/mp4">
       </video>
     </div>
   </dialog>
@@ -1384,24 +1388,24 @@
     </div>
   </dialog>
 
-  <script src="js/utils.js?v=152"></script>
-  <script src="js/data/base.js?v=152"></script>
-  <script src="js/data/steelmaker.js?v=152"></script>
-  <script src="js/data/roller.js?v=152"></script>
-  <script src="js/data/mechanic.js?v=152"></script>
-  <script src="js/data/blast_furnace.js?v=152"></script>
-  <script src="js/data/electrician.js?v=152"></script>
-  <script src="js/data/belaz.js?v=152"></script>
-  <script src="js/data/standards.js?v=152"></script>
-  <script src="js/modules/bg-theme.js?v=152"></script>
-  <script src="js/modules/global-search.js?v=152"></script>
-  <script src="js/modules/safety-standards.js?v=152"></script>
-  <script src="js/modules/onboarding.js?v=152"></script>
-  <script src="js/modules/ppe-trainer.js?v=152"></script>
-  <script src="js/modules/quiz.js?v=152"></script>
-  <script src="js/modules/glossary-sos.js?v=152"></script>
-  <script src="js/modules/master-team.js?v=152"></script>
-  <script src="js/modules/hazards.js?v=152"></script>
-  <script src="js/app.js?v=152"></script>
+  <script src="js/utils.js?v=153"></script>
+  <script src="js/data/base.js?v=153"></script>
+  <script src="js/data/steelmaker.js?v=153"></script>
+  <script src="js/data/roller.js?v=153"></script>
+  <script src="js/data/mechanic.js?v=153"></script>
+  <script src="js/data/blast_furnace.js?v=153"></script>
+  <script src="js/data/electrician.js?v=153"></script>
+  <script src="js/data/belaz.js?v=153"></script>
+  <script src="js/data/standards.js?v=153"></script>
+  <script src="js/modules/bg-theme.js?v=153"></script>
+  <script src="js/modules/global-search.js?v=153"></script>
+  <script src="js/modules/safety-standards.js?v=153"></script>
+  <script src="js/modules/onboarding.js?v=153"></script>
+  <script src="js/modules/ppe-trainer.js?v=153"></script>
+  <script src="js/modules/quiz.js?v=153"></script>
+  <script src="js/modules/glossary-sos.js?v=153"></script>
+  <script src="js/modules/master-team.js?v=153"></script>
+  <script src="js/modules/hazards.js?v=153"></script>
+  <script src="js/app.js?v=153"></script>
 </body>
 </html>

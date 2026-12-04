@@ -1379,7 +1379,7 @@ document.addEventListener("DOMContentLoaded", () => {
       sectionPanels[key].hidden = !active;
       sectionPanels[key].classList.toggle("active", active);
     });
-    if (target === "safety" && typeof renderSafetyRulesContent === "function") {
+    if ((target === "safety" || target === "risks") && typeof renderSafetyRulesContent === "function") {
       renderSafetyRulesContent();
     }
     if (target === "glossary" && typeof renderGlossaryTab === "function") {
@@ -1453,7 +1453,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (currentBriefing.id === "vvodny") {
       briefingStatusPill.textContent = "Видеоролик доступен";
-      const videoSrc = "media/videos/vvodny.mp4?v=152";
+      const videoSrc = "media/videos/vvodny.mp4?v=153";
       const posterSrc = `media/scenes/${currentProfession.id}.webp`;
       if (briefingVideo.getAttribute("poster") !== posterSrc) {
         briefingVideo.setAttribute("poster", posterSrc);
@@ -1542,7 +1542,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=152`;
+        const imgPath = `media/ppe/${key}.webp?v=153`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -3718,22 +3718,26 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Переход из глобального поиска во вкладку «Знаки и бирки LOTO»
+  // Переход из глобального поиска во вкладку «Знаки и бирки LOTO» или «Риски и БПСЖ»
   function openSafetySectionTab(tab = "signs", preferredProfId = null) {
+    const isBpszh = tab === "bpszh";
+    const targetSec = isBpszh ? "risks" : "safety";
     const targetProf = preferredProfId
       ? data.professions.find((p) => p.id === preferredProfId)
       : null;
     if (targetProf && (!currentProfession || currentProfession.id !== targetProf.id)) {
-      openProfession(targetProf, "safety", true);
+      openProfession(targetProf, targetSec, true);
     } else if (currentProfession) {
-      switchSection("safety", true);
+      switchSection(targetSec, true);
     } else {
       const acc = typeof getActiveAccount === "function" ? getActiveAccount() : null;
       const fallbackProf = (acc && data.professions.find((p) => p.id === acc.profId)) || data.professions[0];
-      if (fallbackProf) openProfession(fallbackProf, "safety", true);
+      if (fallbackProf) openProfession(fallbackProf, targetSec, true);
     }
-    if (typeof switchSafetyTab === "function") {
-      switchSafetyTab(tab === "loto" || tab === "bpszh" ? tab : "signs");
+    if (isBpszh) {
+      if (typeof switchRisksTab === "function") switchRisksTab("bpszh");
+    } else if (typeof switchSafetyTab === "function") {
+      switchSafetyTab(tab === "loto" ? "loto" : "signs");
     }
   }
 
@@ -3814,7 +3818,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Модуль «Знаки, LOTO, БПСЖ и Стоп-право» вынесен в js/modules/safety-standards.js
-  var { renderSafetyRulesContent, renderStopRightCases, switchSafetyTab } = window.OTModules.initSafetyStandards({
+  var { renderSafetyRulesContent, renderStopRightCases, switchSafetyTab, switchRisksTab } = window.OTModules.initSafetyStandards({
     data,
     esc,
     getCurrentProfession: () => currentProfession,
