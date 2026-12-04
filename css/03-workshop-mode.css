@@ -723,20 +723,21 @@ html.workshop-mode .hazard-card {
   }
 }
 
-/* Глобальный полноэкранный интерактивный фон (главная + профессии) */
+/* Лаконичный корпоративный фон (инженерная сетка + мягкие акценты ПАО «Северсталь», 0% нагрузки на CPU/GPU) */
 .site-full-bg {
   position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(160deg, #edf2f8 0%, #e4ebf4 55%, #dde6f2 100%);
-}
-
-.site-full-bg canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
+  background-color: #e9eff7;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(0, 47, 108, 0.09) 0%, rgba(0, 47, 108, 0) 46%),
+    radial-gradient(circle at 88% 88%, rgba(197, 59, 64, 0.06) 0%, rgba(197, 59, 64, 0) 44%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+    linear-gradient(160deg, #f2f6fb 0%, #e7eef7 55%, #dee7f3 100%);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px, 100% 100%;
 }
 
 .main-content,

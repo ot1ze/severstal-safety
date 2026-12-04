@@ -1453,7 +1453,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (currentBriefing.id === "vvodny") {
       briefingStatusPill.textContent = "Видеоролик доступен";
-      const videoSrc = "media/videos/vvodny.mp4?v=151";
+      const videoSrc = "media/videos/vvodny.mp4?v=152";
       const posterSrc = `media/scenes/${currentProfession.id}.webp`;
       if (briefingVideo.getAttribute("poster") !== posterSrc) {
         briefingVideo.setAttribute("poster", posterSrc);
@@ -1542,7 +1542,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=151`;
+        const imgPath = `media/ppe/${key}.webp?v=152`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
