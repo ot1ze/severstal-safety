@@ -467,6 +467,333 @@ html.workshop-mode #emergencyCasesList .emerg-case-cause {
   }
 }
 
+/* Смертельные риски профессии, плашка КББ, ответственность БПСЖ и 10 рисков ЧерМК (v155) */
+.fatal-risks-strip {
+  margin-bottom: 12px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+}
+
+.fatal-risks-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.fatal-risks-strip-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #991b1b;
+}
+
+.fatal-risks-all-btn {
+  min-height: 44px;
+}
+
+.fatal-risk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fatal-risk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #fca5a5;
+  background: #ffffff;
+  color: #7f1d1d;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.fatal-chip-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.kbb-info-box {
+  margin-bottom: 12px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid var(--primary);
+  background: #eff6ff;
+}
+
+.kbb-info-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.kbb-info-note {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.kbb-checklist {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 0.82rem;
+  line-height: 1.42;
+}
+
+.kbb-checklist li {
+  margin-bottom: 3px;
+}
+
+.bpszh-resp-card {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #fde68a;
+  border-left: 4px solid #d97706;
+  background: #fffbeb;
+}
+
+.bpszh-resp-title {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #92400e;
+}
+
+.bpszh-resp-stop {
+  margin: 0 0 6px;
+  font-size: 0.84rem;
+  line-height: 1.42;
+  color: #78350f;
+}
+
+.bpszh-resp-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: #78350f;
+}
+
+.bpszh-resp-list li {
+  margin-bottom: 3px;
+}
+
+.fatal-top10-section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.fatal-top10-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.fatal-top10-hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.fatal-top10-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fatal-top10-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 13px;
+  background: #f8fafc;
+}
+
+.fatal-top10-item.is-current {
+  border-color: var(--accent);
+  border-left: 4px solid var(--accent);
+  background: #fef2f2;
+  box-shadow: 0 2px 8px rgba(197, 59, 64, 0.08);
+}
+
+.fatal-top10-item-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 5px;
+}
+
+.fatal-top10-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #64748b;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fatal-top10-item.is-current .fatal-top10-num {
+  background: var(--accent);
+}
+
+.fatal-top10-title {
+  font-size: 0.86rem;
+  color: var(--primary);
+}
+
+.fatal-current-badge {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.fatal-top10-rule {
+  margin: 0;
+  font-size: 0.81rem;
+  line-height: 1.42;
+  color: var(--text);
+}
+
+html.dark-theme:not(.workshop-mode) .fatal-risks-strip {
+  background: rgba(127, 29, 29, 0.22);
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+html.dark-theme:not(.workshop-mode) .fatal-risks-strip-title {
+  color: #fca5a5;
+}
+
+html.dark-theme:not(.workshop-mode) .fatal-risk-chip {
+  background: #131c2e;
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+}
+
+html.dark-theme:not(.workshop-mode) .kbb-info-box {
+  background: #131c2e;
+  border-color: #2f405c;
+  border-left-color: #60a5fa;
+}
+
+html.dark-theme:not(.workshop-mode) .kbb-info-title {
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .kbb-info-note,
+html.dark-theme:not(.workshop-mode) .kbb-checklist {
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .bpszh-resp-card {
+  background: rgba(120, 53, 15, 0.28);
+  border-color: rgba(251, 191, 36, 0.42);
+}
+
+html.dark-theme:not(.workshop-mode) .bpszh-resp-title {
+  color: #fcd34d;
+}
+
+html.dark-theme:not(.workshop-mode) .bpszh-resp-stop,
+html.dark-theme:not(.workshop-mode) .bpszh-resp-list {
+  color: #fde68a;
+}
+
+html.dark-theme:not(.workshop-mode) .fatal-top10-item {
+  background: #131c2e;
+  border-color: #24324a;
+}
+
+html.dark-theme:not(.workshop-mode) .fatal-top10-item.is-current {
+  background: rgba(127, 29, 29, 0.24);
+  border-color: rgba(248, 113, 113, 0.55);
+  border-left-color: #f87171;
+}
+
+html.dark-theme:not(.workshop-mode) .fatal-top10-title {
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .fatal-top10-rule {
+  color: #cbd5e1;
+}
+
+html.workshop-mode .fatal-risks-strip,
+html.workshop-mode .kbb-info-box,
+html.workshop-mode .bpszh-resp-card,
+html.workshop-mode .fatal-top10-item {
+  background: #ffffff;
+  border: 2px solid #0f172a;
+}
+
+html.workshop-mode .fatal-risks-strip-title,
+html.workshop-mode .kbb-info-title,
+html.workshop-mode .kbb-info-note,
+html.workshop-mode .kbb-checklist,
+html.workshop-mode .bpszh-resp-title,
+html.workshop-mode .bpszh-resp-stop,
+html.workshop-mode .bpszh-resp-list,
+html.workshop-mode .fatal-top10-title,
+html.workshop-mode .fatal-top10-rule {
+  color: #0f172a;
+}
+
+html.workshop-mode .fatal-risk-chip {
+  background: #ffffff;
+  border: 2px solid #0f172a;
+  color: #0f172a;
+}
+
+html.workshop-mode .fatal-top10-item.is-current {
+  background: #fef2f2;
+  border: 2px solid #991b1b;
+  border-left-width: 5px;
+}
+
+@media (max-width: 720px) {
+  .fatal-top10-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .fatal-risks-all-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 /* Защита печати протокола и плаката от обрезки и инверсии в Тёмной теме (v149) */
 @media print {
   #aboutTopStrip,

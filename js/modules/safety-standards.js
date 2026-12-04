@@ -66,8 +66,8 @@
               <div class="sign-card">
                 ${
                   sg.img
-                    ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=154" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
-                        <img src="${sg.img}?v=154" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
+                    ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=155" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
+                        <img src="${sg.img}?v=155" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
                         <span class="sign-zoom-badge" aria-hidden="true">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                         </span>
@@ -136,6 +136,9 @@
       }
 
       if (safetyTabBpszh && st.bpszhRules) {
+        const fatalList = Array.isArray(st.fatalRisksTop10) ? st.fatalRisksTop10 : [];
+        const curFatalIds = curProf && Array.isArray(curProf.fatalRiskIds) ? curProf.fatalRiskIds : null;
+
         safetyTabBpszh.innerHTML = `
           <h4 class="safety-subhead">6 Базовых правил, спасающих жизнь (БПСЖ) — ПАО «Северсталь»</h4>
           <div class="bpszh-grid">
@@ -155,6 +158,17 @@
               )
               .join("")}
           </div>
+          <div class="bpszh-resp-card">
+            <h4 class="bpszh-resp-title">Ответственность за нарушение БПСЖ (из ИОТ ПАО «Северсталь»)</h4>
+            <p class="bpszh-resp-stop">
+              Если соблюдение хотя бы одного правила БПСЖ невозможно, работник <strong>обязан прекратить работу</strong> и немедленно сообщить руководителю.
+            </p>
+            <ul class="bpszh-resp-list">
+              <li><strong>1-е нарушение БПСЖ:</strong> дисциплинарное взыскание (замечание).</li>
+              <li><strong>2-е нарушение БПСЖ:</strong> дисциплинарное взыскание (выговор).</li>
+              <li><strong>3-е нарушение БПСЖ:</strong> рассмотрение на управляющем комитете по безопасности производства подразделения.</li>
+            </ul>
+          </div>
           <div class="bpszh-stop-banner">
             <div>
               <strong>Право на отказ от опасной работы («Стоп-право»)</strong>
@@ -167,6 +181,37 @@
               <button type="button" id="bpszhReportHazardBtn" class="btn btn-secondary btn-sm">Сообщить об опасности</button>
             </div>
           </div>
+          ${
+            fatalList.length
+              ? `
+          <div class="fatal-top10-section">
+            <div class="fatal-top10-head">
+              <h4 class="safety-subhead" style="margin:0;">10 смертельных рисков ПАО «Северсталь» (из ИОТ)</h4>
+              ${curProf ? `<span class="fatal-top10-hint">Подсвечены риски для: <strong>${esc(curProf.title)}</strong></span>` : ""}
+            </div>
+            <div class="fatal-top10-grid">
+              ${fatalList
+                .map((r) => {
+                  const isCurrent = Boolean(
+                    curId && (curFatalIds ? curFatalIds.includes(r.id) : Array.isArray(r.profs) && r.profs.includes(curId))
+                  );
+                  return `
+                <div class="fatal-top10-item${isCurrent ? " is-current" : ""}">
+                  <div class="fatal-top10-item-top">
+                    <span class="fatal-top10-num">${esc(r.num)}</span>
+                    <strong class="fatal-top10-title">${esc(r.title)}</strong>
+                    ${isCurrent ? '<span class="fatal-current-badge">Ваша профессия</span>' : ""}
+                  </div>
+                  <p class="fatal-top10-rule">${esc(r.rule)}</p>
+                </div>
+              `;
+                })
+                .join("")}
+            </div>
+          </div>
+          `
+              : ""
+          }
         `;
         const goStopBtn = safetyTabBpszh.querySelector("#bpszhGoStopBtn");
         if (goStopBtn) {

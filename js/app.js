@@ -1448,6 +1448,65 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Полоска смертельных рисков профессии и плашка КББ во вкладке «Риски и запреты ИОТ» (v155)
+  function renderProfFatalAndKbb() {
+    const fatalBox = document.getElementById("profFatalRisksBox");
+    const kbbBox = document.getElementById("profKbbBox");
+    if (!currentProfession) return;
+
+    if (fatalBox) {
+      const allFatal = (data.safetyStandards && data.safetyStandards.fatalRisksTop10) || [];
+      const profIds = Array.isArray(currentProfession.fatalRiskIds) ? currentProfession.fatalRiskIds : null;
+      const profFatal = allFatal.filter((r) =>
+        profIds ? profIds.includes(r.id) : Array.isArray(r.profs) && r.profs.includes(currentProfession.id)
+      );
+
+      if (profFatal.length) {
+        fatalBox.hidden = false;
+        fatalBox.innerHTML = `
+          <div class="fatal-risks-strip-head">
+            <span class="fatal-risks-strip-title">Смертельные риски этой профессии (из ИОТ):</span>
+            <button type="button" id="openAllFatalRisksBtn" class="btn btn-secondary btn-sm fatal-risks-all-btn">Все 10 рисков ЧерМК &rarr;</button>
+          </div>
+          <div class="fatal-risk-chips">
+            ${profFatal
+              .map(
+                (r) =>
+                  `<span class="fatal-risk-chip" title="${esc(r.rule)}"><span class="fatal-chip-num">${esc(r.num)}</span>${esc(r.title)}</span>`
+              )
+              .join("")}
+          </div>
+        `;
+        const allBtn = fatalBox.querySelector("#openAllFatalRisksBtn");
+        if (allBtn) {
+          allBtn.addEventListener("click", () => {
+            const bpszhBtn = document.querySelector('#secPanelRisks .risk-tab-btn[data-rtab="bpszh"]');
+            if (bpszhBtn) bpszhBtn.click();
+          });
+        }
+      } else {
+        fatalBox.hidden = true;
+        fatalBox.innerHTML = "";
+      }
+    }
+
+    if (kbbBox) {
+      const note = currentProfession.kbbNote;
+      const checklist = Array.isArray(currentProfession.kbbChecklist) ? currentProfession.kbbChecklist : [];
+      if (note || checklist.length) {
+        kbbBox.hidden = false;
+        kbbBox.innerHTML = `
+          <div class="kbb-info-title">Комплексная бригада безопасности (КББ)</div>
+          ${note ? `<p class="kbb-info-note">${esc(note)}</p>` : ""}
+          ${checklist.length ? `<ul class="kbb-checklist">${checklist.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>` : ""}
+        `;
+      } else {
+        kbbBox.hidden = true;
+        kbbBox.innerHTML = "";
+      }
+    }
+  }
+
   // 5. Заполнение контента выбранного инструктажа
   const briefingContentWrap = document.getElementById("briefingContentWrap");
   function renderBriefingContent() {
@@ -1466,7 +1525,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (currentBriefing.id === "vvodny") {
       briefingStatusPill.textContent = "Видеоролик доступен";
-      const videoSrc = "media/videos/vvodny.mp4?v=154";
+      const videoSrc = "media/videos/vvodny.mp4?v=155";
       const posterSrc = `media/scenes/${currentProfession.id}.webp`;
       if (briefingVideo.getAttribute("poster") !== posterSrc) {
         briefingVideo.setAttribute("poster", posterSrc);
@@ -1489,6 +1548,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("risksList").innerHTML = currentProfession.risks.map((r) => `<li>${r}</li>`).join("");
     document.getElementById("forbiddenList").innerHTML = currentProfession.forbidden.map((f) => `<li>${f}</li>`).join("");
+    renderProfFatalAndKbb();
     document.getElementById("emergencyList").innerHTML = currentProfession.emergency.map((e) => `<li>${e}</li>`).join("");
 
     document.getElementById("mistakesList").innerHTML = currentProfession.mistakes
@@ -1555,7 +1615,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=154`;
+        const imgPath = `media/ppe/${key}.webp?v=155`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
