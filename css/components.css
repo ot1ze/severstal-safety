@@ -164,3 +164,65 @@ summary {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Тренажёр СИЗ: поддержка 3 тем и удобный тач на 360px (v146) */
+.trainer-scene-stage .ppe-opt-select {
+  min-height: 44px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-opt-zoom-btn {
+  background: rgba(15, 23, 42, 0.9);
+  border-color: #334155;
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-opt-zoom-btn:hover {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .trainer-scene-stage .ppe-opt-card.correct {
+  background: #0f2e1f;
+  border-color: #22c55e;
+}
+
+html.dark-theme:not(.workshop-mode) .trainer-scene-stage .ppe-opt-card.wrong {
+  background: #33161a;
+  border-color: #ef4444;
+}
+
+html.workshop-mode .trainer-scene-stage {
+  border: 2px solid #0f172a;
+  box-shadow: none;
+}
+
+html.workshop-mode .trainer-question-pill,
+html.workshop-mode .trainer-summary-card,
+html.workshop-mode .trainer-scene-stage .ppe-opt-card {
+  background: #ffffff;
+  border: 2px solid #0f172a;
+  box-shadow: none;
+}
+
+html.workshop-mode .trainer-scene-stage .ppe-opt-card.correct {
+  background: #dcfce7;
+  border-color: #166534;
+}
+
+html.workshop-mode .trainer-scene-stage .ppe-opt-card.wrong {
+  background: #fee2e2;
+  border-color: #991b1b;
+}
+
+@media (max-width: 420px) {
+  .trainer-scene-overlay {
+    padding: 10px;
+  }
+
+  .trainer-scene-stage .ppe-opt-photo {
+    height: 132px;
+  }
+}

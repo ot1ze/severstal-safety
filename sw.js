@@ -2,18 +2,18 @@
 // Кэширует интерфейс, данные инструкций, картинки СИЗ и QR-коды.
 // Тяжёлые видео и PDF не кэшируются заранее, чтобы не перегружать память телефона.
 
-const CACHE_NAME = "severstal-ot-v145";
+const CACHE_NAME = "severstal-ot-v146";
 const DOCS_CACHE_NAME = "severstal-ot-docs-v1";
 
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./css/style.css?v=145",
-  "./css/components.css?v=145",
-  "./js/utils.js?v=145",
-  "./js/data.js?v=145",
-  "./js/app.js?v=145",
+  "./css/style.css?v=146",
+  "./css/components.css?v=146",
+  "./js/utils.js?v=146",
+  "./js/data.js?v=146",
+  "./js/app.js?v=146",
   "./media/brand/logo_color.png",
   "./media/brand/logo_white.png",
   "./media/brand/symbol_red.png",
@@ -81,7 +81,22 @@ const CORE_ASSETS = [
   "./media/ppe_trainer/steelmaker_2_3.webp",
   "./media/ppe_trainer/steelmaker_3_1.webp",
   "./media/ppe_trainer/steelmaker_3_2.webp",
-  "./media/ppe_trainer/steelmaker_3_3.webp"
+  "./media/ppe_trainer/steelmaker_3_3.webp",
+  "./media/ppe_trainer/roller_1_1.webp",
+  "./media/ppe_trainer/roller_1_3.webp",
+  "./media/ppe_trainer/roller_2_1.webp",
+  "./media/ppe_trainer/roller_3_1.webp",
+  "./media/ppe_trainer/roller_3_2.webp",
+  "./media/ppe_trainer/mechanic_1_1.webp",
+  "./media/ppe_trainer/mechanic_1_2.webp",
+  "./media/ppe_trainer/mechanic_1_3.webp",
+  "./media/ppe_trainer/mechanic_2_1.webp",
+  "./media/ppe_trainer/mechanic_2_2.webp",
+  "./media/ppe_trainer/mechanic_3_1.webp",
+  "./media/ppe_trainer/mechanic_3_2.webp",
+  "./media/ppe_trainer/blast_furnace_1_1.webp",
+  "./media/ppe_trainer/blast_furnace_2_1.webp",
+  "./media/ppe_trainer/blast_furnace_3_1.webp"
 ];
 
 self.addEventListener("install", (event) => {
