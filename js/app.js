@@ -750,21 +750,24 @@ document.addEventListener("DOMContentLoaded", () => {
       targetSelector: ".header-actions",
       pointerText: "↑ Шапка: SOS, поиск, настройки и профиль",
       title: "1. Верхнее меню: SOS, поиск, настройки и профиль",
-      desc: "Здесь под рукой: SOS (экстренные телефоны + форма «Сообщить об опасности» с прикреплением до 10 фото), быстрый поиск (Ctrl+K), Настройки ⚙ (тёмная тема, режим «В цеху», фон) и Личный кабинет (Работник, Мастер, ОТиПБ или Админ).",
+      desc: "Здесь под рукой: SOS (экстренные телефоны и форма «Сообщить об опасности» с фото), быстрый поиск (Ctrl+K), Настройки (светлая, тёмная и цеховая темы, фон) и Личный кабинет с быстрым демо-входом для гостей.",
       hint: "Подсвечено верхнее меню ↑"
     },
     {
-      targetSelector: "#heroDashboard",
+      getTarget: () => {
+        const d = document.getElementById("heroDashboard");
+        return d && !d.hidden ? d : document.getElementById("heroGuestBox");
+      },
       pointerText: "↓ Статус, контроль и сигналы",
       title: "2. Персональная панель по вашей роли",
-      desc: "У Работника — готовность (Тренажёр СИЗ, Экзамен на 30 дней, ежедневный Чек-лист). У Мастера, ОТиПБ и Админа — список работников, которым нужно обучение (или ≤ 7 дней), лента сигналов об опасностях с фото, Методичка и Электронный журнал.",
+      desc: "После входа здесь виден статус по вашей роли. У Работника: тренажёр СИЗ, экзамен на 30 дней и чек-лист смены. У Мастера и ОТиПБ: контроль допусков бригады, лента сигналов с фото, Методичка и Электронный журнал.",
       hint: "Подсвечена главная панель ↓"
     },
     {
       targetSelector: "#riskFilterBar",
       pointerText: "↓ Фильтры рисков",
       title: "3. Быстрый отбор по ключевым рискам",
-      desc: "Нажимайте на нужный риск (расплав, газ CO, электроток, высота) или вводите название цеха/ИОТ в строку поиска справа.",
+      desc: "Нажимайте на нужный риск (расплав, газ CO, электроток, высота) или вводите название цеха, профессии или номер ИОТ в строку поиска справа.",
       hint: "Подсвечена панель фильтров ↓"
     },
     {
@@ -778,7 +781,7 @@ document.addEventListener("DOMContentLoaded", () => {
       targetSelector: ".feedback-banner",
       pointerText: "↓ Оценка и информация о проекте",
       title: "5. Оценка, обратная связь и технологии",
-      desc: "После работы с порталом вы можете поставить оценку от 1 до 5★ и оставить предложение. А внизу страницы рядом с оценкой есть кнопка «О проекте и технологиях» — там рассказано про офлайн-работу и защиту данных.",
+      desc: "После работы с порталом можно поставить оценку от 1 до 5★ и оставить предложение. Внизу страницы рядом с оценкой есть кнопка «О проекте и технологиях» с описанием офлайн-режима и защиты данных.",
       hint: "Подсвечен блок оценки и футер ↓"
     }
   ];
@@ -895,7 +898,7 @@ document.addEventListener("DOMContentLoaded", () => {
     onbPrevBtn.hidden = onbStepIndex === 0;
     onbNextBtn.textContent = onbStepIndex === total - 1 ? "Всё понятно, завершить ✓" : "Далее →";
 
-    const targetEl = document.querySelector(step.targetSelector);
+    const targetEl = typeof step.getTarget === "function" ? step.getTarget() : document.querySelector(step.targetSelector);
     if (targetEl && !targetEl.hidden) {
       onbHighlightedEl = targetEl;
       activePointerLabel = step.pointerText;
@@ -956,7 +959,7 @@ document.addEventListener("DOMContentLoaded", () => {
       getTarget: () => document.querySelector(".prof-header-card"),
       pointerText: "↓ Шапка профессии",
       title: "1. Профессия, разряд и справка по ИОТ",
-      desc: "Здесь отображается выбранная специальность, разряд и кнопка «? О профессии и ИОТ». На широких экранах ПК эта строка остаётся закреплённой сверху при прокрутке.",
+      desc: "Здесь указана выбранная специальность, разряд, кнопка «О профессии и ИОТ» и схема рабочего места (нажмите на неё, чтобы приблизить). На компьютере эта строка остаётся закреплённой сверху при прокрутке.",
       hint: "Подсвечена шапка профессии ↓"
     },
     {
@@ -966,7 +969,7 @@ document.addEventListener("DOMContentLoaded", () => {
       },
       pointerText: "↓ 5 видов инструктажа (в «Видео»)",
       title: "2. Виды инструктажа по ГОСТ 12.0.004",
-      desc: "Во вкладке «Видео-инструктаж» собраны 5 программ (Вводный с видеороликом, Первичный, Повторный, Внеплановый, Целевой) и кнопки «Когда и кто проводит» и «Главный акцент».",
+      desc: "Во вкладке «Видео-инструктаж» собраны 5 программ (Вводный с видеороликом, Первичный, Повторный, Внеплановый, Целевой), а также кнопки «Когда и кто проводит» и «Главный акцент».",
       hint: "Подсвечена панель инструктажей ↓"
     },
     {
@@ -974,14 +977,14 @@ document.addEventListener("DOMContentLoaded", () => {
         window.innerWidth <= 820 ? document.getElementById("mobileBottomNav") || document.querySelector(".mobile-drawer-bar") : document.getElementById("sidebarNav"),
       pointerText: "↓ Меню всех разделов",
       title: "3. Меню разделов: Изучить, Проверить и Материалы",
-      desc: "«Изучить»: Видео, СИЗ, Риски (и кнопка «Сообщить об опасности» с фото), Популярные ошибки, Аварии и ЧС (6). «Проверить себя»: Тренажёр СИЗ, ежедневный Чек-лист и Тест (18 + «Стоп-право»). «Материалы»: Плакат, Официальные ИОТ (можно «Открыть во весь экран» или «Сохранить офлайн»), Знаки (увеличиваются по лупе), бирки LOTO, Кардинальные правила (БПСЖ) и Глоссарий. На телефоне снизу закреплены 5 быстрых вкладок, а кнопка SOS всегда в шапке.",
+      desc: "«Изучить»: Видео, СИЗ, Риски (и кнопка «Сообщить об опасности»), Ошибки и Аварии (6). «Проверить себя»: Тренажёр СИЗ, Чек-лист смены и Тест (18 заданий + кейсы «Стоп-право»). «Материалы»: Плакат A3/A4/A5, Официальные ИОТ (просмотр и сохранение офлайн), 9 знаков безопасности по ГОСТ, бирки LOTO, БПСЖ и Глоссарий. На телефоне снизу закреплены 5 быстрых вкладок.",
       hint: "Подсвечено меню разделов ↓"
     },
     {
       getTarget: () => document.querySelector(".content-stage"),
       pointerText: "↓ Рабочая область",
       title: "4. Тренировка, ежедневный чек-лист и экзамен на 30 дней",
-      desc: "Картинки СИЗ и знаки увеличиваются по клику. Чек-лист смены сбрасывается каждый день. В зачёт профиля и допуска идёт «Режим экзамена» (действует 30 дней), а в «Режиме обучения» после ответа сразу показывается пояснение со ссылкой на ИОТ.",
+      desc: "Картинки СИЗ и знаки увеличиваются по клику. Чек-лист смены обновляется каждый день. В зачёт допуска идёт «Режим экзамена» (действует 30 дней), а в «Режиме обучения» сразу виден разбор со ссылкой на ИОТ.",
       hint: "Подсвечена рабочая область ↓"
     },
     {
@@ -1784,7 +1787,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (currentBriefing.id === "vvodny") {
       briefingStatusPill.textContent = "Видеоролик доступен";
-      const videoSrc = "media/videos/vvodny.mp4?v=148";
+      const videoSrc = "media/videos/vvodny.mp4?v=149";
       const posterSrc = `media/scenes/${currentProfession.id}.webp`;
       if (briefingVideo.getAttribute("poster") !== posterSrc) {
         briefingVideo.setAttribute("poster", posterSrc);
@@ -1840,7 +1843,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let stepIdx = 0;
     let solvedCount = 0;
-    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=148`;
+    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=149`;
 
     // Новая попытка: снимаем прошлый зачёт, чтобы статус в профиле честно обнулился
     function resetTrainerAttempt() {
@@ -1941,9 +1944,9 @@ document.addEventListener("DOMContentLoaded", () => {
       indexedOpts.forEach((opt) => {
         // Показываем фото для всех вариантов, у которых задано поле img (или для Сталевара по индексу)
         const imgPath = opt.img
-          ? `${opt.img}?v=148`
+          ? `${opt.img}?v=149`
           : currentProfession.id === "steelmaker"
-            ? `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=148`
+            ? `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=149`
             : "";
         const optHasPhoto = Boolean(imgPath);
         const svgHtml = getPpeSvgStub(opt.label);
@@ -2097,7 +2100,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=148`;
+        const imgPath = `media/ppe/${key}.webp?v=149`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -3628,7 +3631,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       histWrap.hidden = false;
       histList.innerHTML = items
-        .map((it) => `<li><strong>${esc(it.id)}</strong> • ${esc(it.date)} - ${esc(it.worker)} (${esc(it.prof)}) - ${esc(it.result)}</li>`)
+        .map((it) => `<li><strong>${esc(it.id)}</strong> • ${esc(it.date)} • ${esc(it.worker)} (${esc(it.prof)}): ${esc(it.result)}</li>`)
         .join("");
     }
 
@@ -5583,8 +5586,8 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="sign-card">
               ${
                 sg.img
-                  ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=148" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
-                      <img src="${sg.img}?v=148" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
+                  ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=149" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
+                      <img src="${sg.img}?v=149" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
                       <span class="sign-zoom-badge" aria-hidden="true">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                       </span>

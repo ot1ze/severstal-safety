@@ -359,3 +359,47 @@ html.workshop-mode .hazard-union-badge {
     grid-template-columns: 1fr;
   }
 }
+
+/* Защита печати протокола и плаката от обрезки и инверсии в Тёмной теме (v149) */
+@media print {
+  #aboutTopStrip,
+  .feedback-banner,
+  .onb-pointer,
+  .onboarding-archive-bar {
+    display: none !important;
+  }
+
+  #protocolDialog[open] {
+    border: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  #protocolDialog[open] .dialog-body {
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  #protocolDialog[open] .protocol-sheet,
+  .poster-sheet,
+  .poster-sheet .poster-box {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+  }
+
+  .poster-sheet .poster-box,
+  .poster-sheet .poster-box li,
+  .poster-sheet .poster-box p,
+  #protocolDialog[open] .protocol-table td {
+    color: #0f172a !important;
+  }
+
+  .poster-sheet .poster-footer-qr {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+  }
+}
