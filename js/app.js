@@ -315,10 +315,27 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch {}
   }
 
+  // Локальные демо-профили для быстрого ознакомления на съезде (без паролей, работают и офлайн)
+  const DEMO_PROF_KEY = "severstal_demo_prof_v1";
+  const DEMO_ACCOUNTS = [
+    { id: "demo_worker", fullName: "Соколов Дмитрий Сергеевич", tabNum: "Демо-01", profId: "steelmaker", role: "worker", approved: true, canAccessDocs: true, isDemo: true },
+    { id: "demo_master", fullName: "Кузнецов Андрей Николаевич", tabNum: "Демо-02", profId: "steelmaker", role: "master", approved: true, canAccessDocs: true, isDemo: true },
+    { id: "demo_ot", fullName: "Морозова Елена Викторовна", tabNum: "Демо-03", profId: "steelmaker", role: "ot", approved: true, canAccessDocs: true, isDemo: true }
+  ];
+
   function getActiveAccount() {
     try {
       const id = localStorage.getItem(ACTIVE_ACC_KEY);
       if (!id) return null;
+      const demo = DEMO_ACCOUNTS.find((d) => d.id === id);
+      if (demo) {
+        let savedProf = demo.profId;
+        try {
+          const p = localStorage.getItem(DEMO_PROF_KEY);
+          if (p && data.professions.some((item) => item.id === p)) savedProf = p;
+        } catch {}
+        return { ...demo, profId: savedProf };
+      }
       return loadAccounts().find((a) => a.id === id) || null;
     } catch {
       return null;
@@ -373,6 +390,7 @@ document.addEventListener("DOMContentLoaded", () => {
       map[acc.id] = payload;
       localStorage.setItem(ACC_PROGRESS_KEY, JSON.stringify(map));
     } catch {}
+    if (acc.isDemo) return;
     sbFetch(`worker_accounts?id=eq.${encodeURIComponent(acc.id)}`, {
       method: "PATCH",
       body: JSON.stringify({ progress: payload })
@@ -1766,7 +1784,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (currentBriefing.id === "vvodny") {
       briefingStatusPill.textContent = "Видеоролик доступен";
-      const videoSrc = "media/videos/vvodny.mp4?v=147";
+      const videoSrc = "media/videos/vvodny.mp4?v=148";
       const posterSrc = `media/scenes/${currentProfession.id}.webp`;
       if (briefingVideo.getAttribute("poster") !== posterSrc) {
         briefingVideo.setAttribute("poster", posterSrc);
@@ -1822,7 +1840,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let stepIdx = 0;
     let solvedCount = 0;
-    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=147`;
+    const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=148`;
 
     // Новая попытка: снимаем прошлый зачёт, чтобы статус в профиле честно обнулился
     function resetTrainerAttempt() {
@@ -1923,9 +1941,9 @@ document.addEventListener("DOMContentLoaded", () => {
       indexedOpts.forEach((opt) => {
         // Показываем фото для всех вариантов, у которых задано поле img (или для Сталевара по индексу)
         const imgPath = opt.img
-          ? `${opt.img}?v=147`
+          ? `${opt.img}?v=148`
           : currentProfession.id === "steelmaker"
-            ? `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=147`
+            ? `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=148`
             : "";
         const optHasPhoto = Boolean(imgPath);
         const svgHtml = getPpeSvgStub(opt.label);
@@ -2079,7 +2097,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=147`;
+        const imgPath = `media/ppe/${key}.webp?v=148`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -3697,6 +3715,22 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     genBtn.addEventListener("click", () => buildProtocol(true));
     printBtn.addEventListener("click", () => window.print());
+    // Кнопки быстрого демо-входа (Работник / Мастер / ОТиПБ) для зала
+    dialog.querySelectorAll(".acc-demo-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const demoId = btn.dataset.demoId;
+        const demoAcc = DEMO_ACCOUNTS.find((d) => d.id === demoId);
+        if (!demoAcc) return;
+        setAdminSession(false);
+        setActiveAccountId(demoAcc.id);
+        if (loginError) loginError.hidden = true;
+        if (regError) regError.hidden = true;
+        resetTeamFilters("");
+        refreshAllAfterAccountChange();
+        dialog.close();
+      });
+    });
+
     closeBtn.addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", (e) => {
       if (e.target === dialog) dialog.close();
@@ -3726,6 +3760,22 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       }
     });
+    // Кнопки быстрого демо-входа (Работник / Мастер / ОТиПБ) для зала
+    dialog.querySelectorAll(".acc-demo-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const demoId = btn.dataset.demoId;
+        const demoAcc = DEMO_ACCOUNTS.find((d) => d.id === demoId);
+        if (!demoAcc) return;
+        setAdminSession(false);
+        setActiveAccountId(demoAcc.id);
+        if (loginError) loginError.hidden = true;
+        if (regError) regError.hidden = true;
+        resetTeamFilters("");
+        refreshAllAfterAccountChange();
+        dialog.close();
+      });
+    });
+
     closeBtn.addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", (e) => {
       if (e.target === dialog) dialog.close();
@@ -4694,6 +4744,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (changeProfWrap) changeProfWrap.hidden = role === "ot";
       if (goMyProfBtn) goMyProfBtn.hidden = role === "ot";
+      if (deleteBtn) deleteBtn.hidden = Boolean(acc && acc.isDemo);
       if (teamMonitorBtn) {
         teamMonitorBtn.hidden = !(approved && (role === "master" || role === "ot"));
         teamMonitorBtn.textContent = role === "ot" ? "Контроль ОТиПБ" : "Мои работники";
@@ -4998,6 +5049,16 @@ document.addEventListener("DOMContentLoaded", () => {
     saveProfBtn.addEventListener("click", () => {
       const acc = getActiveAccount();
       if (!acc) return;
+      if (acc.isDemo) {
+        try {
+          localStorage.setItem(DEMO_PROF_KEY, changeProfSelect.value);
+        } catch {}
+        const updatedDemo = getActiveAccount();
+        if (updatedDemo) renderProfileView(updatedDemo);
+        saveProfMsg.hidden = false;
+        refreshAllAfterAccountChange();
+        return;
+      }
       const accounts = loadAccounts();
       const target = accounts.find((a) => a.id === acc.id);
       if (!target) return;
@@ -5033,6 +5094,22 @@ document.addEventListener("DOMContentLoaded", () => {
       resetTeamFilters("");
       refreshAllAfterAccountChange();
       dialog.close();
+    });
+
+    // Кнопки быстрого демо-входа (Работник / Мастер / ОТиПБ) для зала
+    dialog.querySelectorAll(".acc-demo-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const demoId = btn.dataset.demoId;
+        const demoAcc = DEMO_ACCOUNTS.find((d) => d.id === demoId);
+        if (!demoAcc) return;
+        setAdminSession(false);
+        setActiveAccountId(demoAcc.id);
+        if (loginError) loginError.hidden = true;
+        if (regError) regError.hidden = true;
+        resetTeamFilters("");
+        refreshAllAfterAccountChange();
+        dialog.close();
+      });
     });
 
     closeBtn.addEventListener("click", () => dialog.close());
@@ -5506,8 +5583,8 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="sign-card">
               ${
                 sg.img
-                  ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=147" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
-                      <img src="${sg.img}?v=147" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
+                  ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=148" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
+                      <img src="${sg.img}?v=148" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
                       <span class="sign-zoom-badge" aria-hidden="true">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                       </span>
@@ -5842,6 +5919,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <span class="hazard-status-pill">${item.resolved ? "Устранено" : item.urgent ? "Критично • Стоп-право" : "Новый сигнал"}</span>
       </div>
       <div class="hazard-type-line">${esc(item.type)}</div>
+      ${item.unionCopy ? '<div class="hazard-union-badge">Копия: уполномоченный по ОТ (профсоюз)</div>' : ""}
       <div class="hazard-desc-txt">${esc(item.desc)}</div>
       ${
         photos.length
@@ -6124,6 +6202,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!desc) return;
       const acc = getActiveAccount();
       const matchedProf = data.professions.find((p) => hazardAreaSelect && hazardAreaSelect.value.includes(p.department));
+      const hazardUnionCheck = document.getElementById("hazardUnionCheck");
       const list = loadHazardReports();
       list.unshift({
         id: "hz_" + Date.now(),
@@ -6133,6 +6212,7 @@ document.addEventListener("DOMContentLoaded", () => {
         desc,
         photos: [...pendingHazardPhotos],
         urgent: Boolean(hazardUrgentCheck && hazardUrgentCheck.checked),
+        unionCopy: Boolean(hazardUnionCheck && hazardUnionCheck.checked),
         resolved: false,
         author: acc ? formatShortWorkerName(acc.fullName) : "Работник (гость)",
         date: new Date().toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
@@ -6141,6 +6221,7 @@ document.addEventListener("DOMContentLoaded", () => {
       syncHazardsToCloud(list);
       hazardDescInput.value = "";
       if (hazardUrgentCheck) hazardUrgentCheck.checked = false;
+      if (hazardUnionCheck) hazardUnionCheck.checked = false;
       clearHazardPhoto();
       renderHazardReports();
       renderHeroHazardsFeed();
@@ -6152,13 +6233,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const list = loadHazardReports();
       if (!list.length) return;
       const rows = [
-        ["Дата", "Участок / Цех", "Категория риска", "Описание", "Критичность", "Статус", "Автор", "Фото (шт.)"],
+        ["Дата", "Участок / Цех", "Категория риска", "Описание", "Критичность", "Уполномоченный ОТ (профсоюз)", "Статус", "Автор", "Фото (шт.)"],
         ...list.map((it) => [
           it.date || "",
           it.area || "",
           it.type || "",
           it.desc || "",
           it.urgent ? "Критично (Стоп-право)" : "Обычный",
+          it.unionCopy ? "Да" : "Нет",
           it.resolved ? "Устранено" : "Открыт",
           it.author || "",
           String(getHazardItemPhotos(it).length)

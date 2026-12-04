@@ -9,8 +9,8 @@
   <meta property="og:title" content="Инструктажи по ОТ — ПАО «Северсталь»">
   <meta property="og:description" content="Шпаргалка по охране труда: главные риски, СИЗ, чек-лист перед сменой, тест из 18 заданий и плакат с QR-кодом. Работает офлайн.">
   <title>Инструктажи по ОТ - ПАО «Северсталь»</title>
-  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=147">
-  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=147">
+  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=148">
+  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=148">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#002f6c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,8 +21,8 @@
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="css/style.css?v=147">
-  <link rel="stylesheet" href="css/components.css?v=147">
+  <link rel="stylesheet" href="css/style.css?v=148">
+  <link rel="stylesheet" href="css/components.css?v=148">
   <script>
     // Мгновенная преднастройка до первой отрисовки: тема, режим цеха, отключение авто-скролла и скрытие главной при ?prof=
     (function () {
@@ -856,7 +856,7 @@
     </div>
     <div class="dialog-body">
       <video id="quickVideoPlayer" class="briefing-video" controls playsinline preload="metadata" style="border-radius: 8px;">
-        <source src="media/videos/about_site.mp4?v=147" type="video/mp4">
+        <source src="media/videos/about_site.mp4?v=148" type="video/mp4">
       </video>
     </div>
   </dialog>
@@ -1110,6 +1110,16 @@
             Войти в личный кабинет
           </button>
         </form>
+
+        <div id="accDemoLoginBox" class="acc-demo-box">
+          <div class="acc-demo-title">Быстрый демо-вход для ознакомления</div>
+          <div class="acc-demo-hint">Вход в 1 клик без регистрации и пароля для проверки ролей портала:</div>
+          <div class="acc-demo-btns">
+            <button type="button" class="btn btn-secondary btn-sm acc-demo-btn" data-demo-id="demo_worker">Работник</button>
+            <button type="button" class="btn btn-secondary btn-sm acc-demo-btn" data-demo-id="demo_master">Мастер</button>
+            <button type="button" class="btn btn-secondary btn-sm acc-demo-btn" data-demo-id="demo_ot">ОТиПБ</button>
+          </div>
+        </div>
       </div>
 
       <!-- Состояние 2: Пользователь вошёл -->
@@ -1314,10 +1324,17 @@
           </button>
           <div id="hazardPhotoPreviewWrap" class="hazard-photo-grid" hidden></div>
         </div>
+        <div class="hazard-union-box">
+          <label class="hazard-urgent-check">
+            <input type="checkbox" id="hazardUnionCheck">
+            <span>Направить копию уполномоченному по ОТ (профсоюз)</span>
+          </label>
+          <p class="hazard-union-note">Сигналы используются для устранения опасностей на участке, а не для наказания работников.</p>
+        </div>
         <div class="hazard-form-actions">
           <label class="hazard-urgent-check">
             <input type="checkbox" id="hazardUrgentCheck">
-            <span>Критично — работы приостановлены («Стоп-право»)</span>
+            <span>Критично, работы приостановлены («Стоп-право»)</span>
           </label>
           <button type="submit" id="hazardSubmitBtn" class="btn btn-primary-sm">Отправить сигнал</button>
         </div>
@@ -1372,8 +1389,8 @@
     </div>
   </dialog>
 
-  <script src="js/utils.js?v=147"></script>
-  <script src="js/data.js?v=147"></script>
-  <script src="js/app.js?v=147"></script>
+  <script src="js/utils.js?v=148"></script>
+  <script src="js/data.js?v=148"></script>
+  <script src="js/app.js?v=148"></script>
 </body>
 </html>
