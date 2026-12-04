@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 716 960" width="716" height="960" role="img" aria-label="Запрещается пользоваться открытым огнём и курить">
+  <rect width="716" height="960" fill="#e5e7eb"/>
+  <rect x="40" y="36" width="636" height="888" rx="34" fill="#ffffff" stroke="#dc0b15" stroke-width="14"/>
+  <!-- Отверстия крепления -->
+  <circle cx="76" cy="72" r="10" fill="#cbd5e1"/>
+  <circle cx="640" cy="72" r="10" fill="#cbd5e1"/>
+  <circle cx="76" cy="888" r="10" fill="#cbd5e1"/>
+  <circle cx="640" cy="888" r="10" fill="#cbd5e1"/>
+  <!-- Красная шапка -->
+  <rect x="64" y="60" width="588" height="142" rx="20" fill="#dc0b15"/>
+  <text x="358" y="150" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="900" letter-spacing="1">ЗАПРЕЩЕНО</text>
+
+  <!-- Внутренние пиктограммы по ГОСТ: сигарета и пламя внутри запрещающего круга -->
+  <g transform="translate(358, 455)">
+    <!-- Огонь -->
+    <path d="M-86 92 C-122 60 -126 6 -92 -38 C-78 -56 -70 -82 -76 -108 C-46 -88 -34 -56 -36 -28 C-24 -44 -16 -64 -16 -84 C12 -52 24 -8 10 38 C2 64 -24 88 -54 96 Z" fill="#111827"/>
+    <path d="M-64 90 C-82 72 -84 44 -66 22 C-58 12 -54 -4 -56 -16 C-38 -2 -34 22 -36 42 C-28 32 -24 22 -24 10 C-10 30 -8 58 -24 80 Z" fill="#ffffff"/>
+    <!-- Сигарета -->
+    <rect x="-15" y="42" width="128" height="28" rx="4" fill="#111827"/>
+    <rect x="75" y="42" width="38" height="28" rx="3" fill="#4b5563"/>
+    <line x1="72" y1="42" x2="72" y2="70" stroke="#ffffff" stroke-width="5"/>
+    <!-- Дым -->
+    <path d="M126 30 C138 14 124 -4 138 -20" fill="none" stroke="#111827" stroke-width="10" stroke-linecap="round"/>
+    <path d="M148 34 C162 12 146 -12 162 -32" fill="none" stroke="#111827" stroke-width="8" stroke-linecap="round"/>
+    <!-- Красное кольцо и диагональная полоса -->
+    <circle cx="0" cy="0" r="196" fill="none" stroke="#dc0b15" stroke-width="34"/>
+    <line x1="-138" y1="-138" x2="138" y2="138" stroke="#dc0b15" stroke-width="34" stroke-linecap="butt"/>
+  </g>
+
+  <!-- Подпись -->
+  <text x="358" y="758" text-anchor="middle" fill="#111827" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="900">ОТКРЫТЫЙ ОГОНЬ</text>
+  <text x="358" y="822" text-anchor="middle" fill="#111827" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="900">И КУРЕНИЕ</text>
+</svg>

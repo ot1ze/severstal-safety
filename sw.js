@@ -2,18 +2,18 @@
 // Кэширует интерфейс, данные инструкций, картинки СИЗ и QR-коды.
 // Тяжёлые видео и PDF не кэшируются заранее, чтобы не перегружать память телефона.
 
-const CACHE_NAME = "severstal-ot-v146";
+const CACHE_NAME = "severstal-ot-v147";
 const DOCS_CACHE_NAME = "severstal-ot-docs-v1";
 
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./css/style.css?v=146",
-  "./css/components.css?v=146",
-  "./js/utils.js?v=146",
-  "./js/data.js?v=146",
-  "./js/app.js?v=146",
+  "./css/style.css?v=147",
+  "./css/components.css?v=147",
+  "./js/utils.js?v=147",
+  "./js/data.js?v=147",
+  "./js/app.js?v=147",
   "./media/brand/logo_color.png",
   "./media/brand/logo_white.png",
   "./media/brand/symbol_red.png",
@@ -73,6 +73,12 @@ const CORE_ASSETS = [
   "./media/signs/sign_stop_people.webp",
   "./media/signs/sign_danger_zone.webp",
   "./media/signs/sign_ppe_required.webp",
+  "./media/signs/sign_no_fire.svg",
+  "./media/signs/sign_electric_shock.svg",
+  "./media/signs/sign_crane_transport.svg",
+  "./media/signs/sign_ear_protection.svg",
+  "./media/signs/sign_exit.svg",
+  "./media/signs/sign_first_aid.svg",
   "./media/ppe_trainer/steelmaker_1_1.webp",
   "./media/ppe_trainer/steelmaker_1_2.webp",
   "./media/ppe_trainer/steelmaker_1_3.webp",

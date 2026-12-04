@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 716 960" width="716" height="960" role="img" aria-label="Аптечка первой помощи и медпункт">
+  <rect width="716" height="960" fill="#e5e7eb"/>
+  <rect x="40" y="36" width="636" height="888" rx="34" fill="#ffffff" stroke="#008749" stroke-width="14"/>
+  <!-- Отверстия крепления -->
+  <circle cx="76" cy="72" r="10" fill="#cbd5e1"/>
+  <circle cx="640" cy="72" r="10" fill="#cbd5e1"/>
+  <circle cx="76" cy="888" r="10" fill="#cbd5e1"/>
+  <circle cx="640" cy="888" r="10" fill="#cbd5e1"/>
+  <!-- Зелёная шапка -->
+  <rect x="64" y="60" width="588" height="142" rx="20" fill="#008749"/>
+  <text x="358" y="150" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="900" letter-spacing="1">ПЕРВАЯ ПОМОЩЬ</text>
+
+  <!-- Зелёный квадрат ГОСТ с белым крестом -->
+  <rect x="148" y="246" width="420" height="404" rx="26" fill="#008749"/>
+  <rect x="314" y="314" width="88" height="268" rx="10" fill="#ffffff"/>
+  <rect x="224" y="404" width="268" height="88" rx="10" fill="#ffffff"/>
+
+  <text x="358" y="746" text-anchor="middle" fill="#008749" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="900">АПТЕЧКА ПЕРВОЙ</text>
+  <text x="358" y="808" text-anchor="middle" fill="#008749" font-family="Arial, Helvetica, sans-serif" font-size="42" font-weight="900">ПОМОЩИ / МЕДПУНКТ</text>
+</svg>

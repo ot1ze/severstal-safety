@@ -226,3 +226,26 @@ html.workshop-mode .trainer-scene-stage .ppe-opt-card.wrong {
     height: 132px;
   }
 }
+
+/* Знаки безопасности: зелёный бейдж ГОСТ, режим «В цеху» и Тёмная тема (v147) */
+.signal-badge.safe {
+  background: #15803d;
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .sign-card-text {
+  color: #cbd5e1;
+}
+
+html.workshop-mode .sign-card {
+  background: #ffffff;
+  border: 2px solid #0f172a;
+}
+
+html.workshop-mode .sign-thumb-btn {
+  border: 2px solid #0f172a;
+}
+
+html.workshop-mode .sign-card-text {
+  color: #0f172a;
+}
