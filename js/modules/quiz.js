@@ -1,6 +1,18 @@
-// Модуль: тестирование (Обучение, Экзамен 18 заданий, Стоп-право) и разбор ошибок
+// Модуль: тестирование (Обучение по блокам, Экзамен, Стоп-право) и разбор ошибок
 (function () {
   window.OTModules = window.OTModules || {};
+
+  // 7 тематических блоков теста с квотами для формирования сбалансированного билета
+  const QUIZ_TOPICS = {
+    video:     { label: "Видео-инструктаж и допуск", short: "Видео и допуск", sec: "video",     secLabel: "Открыть «Видео-инструктаж»",       quota: 2 },
+    ppe:       { label: "Обязательные СИЗ",          short: "СИЗ",            sec: "ppe",       secLabel: "Открыть «Обязательные СИЗ»",       quota: 2 },
+    risks:     { label: "Риски, запреты и БПСЖ",     short: "Риски и БПСЖ",   sec: "risks",     secLabel: "Открыть «Риски, запреты и БПСЖ»",  quota: 4 },
+    signs:     { label: "Знаки, сигналы и LOTO",     short: "Знаки и LOTO",   sec: "safety",    secLabel: "Открыть «Знаки и бирки (LOTO)»",   quota: 2 },
+    mistakes:  { label: "Популярные ошибки",         short: "Ошибки",         sec: "mistakes",  secLabel: "Открыть «Популярные ошибки»",      quota: 3 },
+    emergency: { label: "Аварии и ЧС",               short: "Аварии и ЧС",    sec: "emergency", secLabel: "Открыть «Аварии и ЧС»",            quota: 4 },
+    cases:     { label: "Ситуационный кейс",         short: "Кейсы",          sec: "risks",     secLabel: "Повторить требования ИОТ",         quota: 3 }
+  };
+  const QUIZ_TOPIC_ORDER = Object.keys(QUIZ_TOPICS);
 
   window.OTModules.initQuiz = function initQuiz({
     data,
@@ -15,7 +27,16 @@
   }) {
     const quizContainer = document.getElementById("quizContainer");
     const resetQuizBtn = document.getElementById("resetQuizBtn");
+    const quizPanelTitle = document.getElementById("quizPanelTitle");
     let lastQuizResult = null;
+
+    function getQuestionRefInfo(item) {
+      const topicMeta = item && item.topic ? QUIZ_TOPICS[item.topic] : null;
+      if (topicMeta) {
+        return { sec: topicMeta.sec, label: topicMeta.secLabel };
+      }
+      return guessQuizSection(item ? item.question : "");
+    }
 
     function guessQuizSection(questionText) {
       const t = (questionText || "").toLowerCase();
@@ -58,20 +79,67 @@
       return arr;
     }
 
+    // Формирует сбалансированный билет по 7 тематическим блокам (или перемешивает всё, если topic не задан)
+    function buildQuizTicket(questions) {
+      const list = Array.isArray(questions) ? questions : [];
+      const hasTopics = list.some((q) => q && q.topic && QUIZ_TOPICS[q.topic]);
+      if (!hasTopics) return shuffleArray(list);
+
+      const grouped = {};
+      const untagged = [];
+      QUIZ_TOPIC_ORDER.forEach((key) => {
+        grouped[key] = [];
+      });
+
+      list.forEach((q) => {
+        if (q && q.topic && grouped[q.topic]) {
+          grouped[q.topic].push(q);
+        } else {
+          untagged.push(q);
+        }
+      });
+
+      const ticket = [];
+      QUIZ_TOPIC_ORDER.forEach((key) => {
+        const quota = QUIZ_TOPICS[key].quota;
+        const picked = shuffleArray(grouped[key]).slice(0, quota);
+        ticket.push(...picked);
+      });
+
+      if (untagged.length) {
+        ticket.push(...shuffleArray(untagged));
+      }
+
+      return shuffleArray(ticket);
+    }
+
     function renderQuiz(questions, isRetryWrong = false, forcedMode = null) {
       if (!quizContainer) return;
       quizContainer.innerHTML = "";
       lastQuizResult = null;
       if (!questions || !questions.length) return;
 
+      if (quizPanelTitle && !isRetryWrong) {
+        const ticketPreview = buildQuizTicket(questions);
+        quizPanelTitle.textContent = `Проверка знаний (${ticketPreview.length} заданий)`;
+      }
+
       if (!forcedMode && !isRetryWrong) {
         const stopCases = (data.safetyStandards && data.safetyStandards.stopRightCases) || [];
+        const ticketQuestions = buildQuizTicket(questions);
+        const topicCounts = {};
+        QUIZ_TOPIC_ORDER.forEach((key) => {
+          topicCounts[key] = questions.filter((q) => q && q.topic === key).length;
+        });
+        const hasTopicChips = QUIZ_TOPIC_ORDER.some((key) => topicCounts[key] > 0);
+        let selectedLearnTopic = "all";
+
         const picker = document.createElement("div");
         picker.className = "quiz-mode-picker";
         picker.innerHTML = `
           <div class="quiz-mode-intro">
             <strong>Выберите режим проверки знаний</strong>
-            <span>${questions.length} заданий — порядок вопросов и вариантов ответа каждый раз перемешивается.</span>
+            <span>${ticketQuestions.length} заданий в билете — порядок вопросов и вариантов ответа каждый раз перемешивается.</span>
           </div>
           <div class="quiz-mode-grid quiz-mode-grid-3">
             <button type="button" class="quiz-mode-card quiz-mode-learn" data-mode="learn">
@@ -83,7 +151,7 @@
             <button type="button" class="quiz-mode-card quiz-mode-exam" data-mode="exam">
               <span class="quiz-mode-badge quiz-mode-badge-exam">Экзамен</span>
               <strong>Режим экзамена</strong>
-              <p>Без подсказок во время прохождения. Баллы и разбор ошибок — в самом конце.</p>
+              <p>Полный билет (${ticketQuestions.length} заданий) без подсказок. Баллы и разбор ошибок — в самом конце.</p>
               <span class="quiz-mode-cta">Сдать экзамен &rarr;</span>
             </button>
             ${
@@ -91,13 +159,37 @@
                 ? `<button type="button" class="quiz-mode-card quiz-mode-stop" data-mode="stop">
                     <span class="quiz-mode-badge quiz-mode-badge-stop">Стоп-право · ${stopCases.length}</span>
                     <strong>Стоп-право (${stopCases.length} кейса)</strong>
-                    <p>Право на отказ от опасной работы: разбор 4 реальных ситуаций ПАО «Северсталь».</p>
+                    <p>Право на отказ от опасной работы: разбор ${stopCases.length} реальных ситуаций ПАО «Северсталь».</p>
                     <span class="quiz-mode-cta">Разобрать кейсы &rarr;</span>
                   </button>`
                 : ""
             }
           </div>
+          ${
+            hasTopicChips
+              ? `<div class="quiz-topic-picker">
+                  <div class="quiz-topic-picker-label">Для «Режима обучения» можно выбрать конкретный блок:</div>
+                  <div class="quiz-topic-chips" role="group" aria-label="Тематические блоки для обучения">
+                    <button type="button" class="quiz-topic-chip active" data-topic="all">Все блоки (${ticketQuestions.length})</button>
+                    ${QUIZ_TOPIC_ORDER.filter((key) => topicCounts[key] > 0)
+                      .map(
+                        (key) =>
+                          `<button type="button" class="quiz-topic-chip" data-topic="${key}">${esc(QUIZ_TOPICS[key].short)} (${topicCounts[key]})</button>`
+                      )
+                      .join("")}
+                  </div>
+                </div>`
+              : ""
+          }
         `;
+
+        picker.querySelectorAll(".quiz-topic-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            selectedLearnTopic = chip.dataset.topic || "all";
+            picker.querySelectorAll(".quiz-topic-chip").forEach((c) => c.classList.toggle("active", c === chip));
+          });
+        });
+
         picker.querySelectorAll(".quiz-mode-card").forEach((btn) => {
           btn.addEventListener("click", () => {
             if (btn.dataset.mode === "stop") {
@@ -110,8 +202,11 @@
                 isStopRight: true
               }));
               startQuizSession(stopQ, "stop", false);
+            } else if (btn.dataset.mode === "learn" && selectedLearnTopic !== "all") {
+              const topicPool = questions.filter((q) => q && q.topic === selectedLearnTopic);
+              startQuizSession(topicPool.length ? topicPool : ticketQuestions, "learn", false, selectedLearnTopic);
             } else {
-              startQuizSession(questions, btn.dataset.mode, false);
+              startQuizSession(buildQuizTicket(questions), btn.dataset.mode, false);
             }
           });
         });
@@ -119,21 +214,29 @@
         return;
       }
 
-      startQuizSession(questions, forcedMode || "learn", isRetryWrong);
+      startQuizSession(isRetryWrong ? questions : buildQuizTicket(questions), forcedMode || "learn", isRetryWrong);
     }
 
-    function startQuizSession(rawQuestions, mode = "learn", isRetryWrong = false) {
+    function startQuizSession(rawQuestions, mode = "learn", isRetryWrong = false, practiceTopic = null) {
       if (!quizContainer) return;
       quizContainer.innerHTML = "";
       const isStopMode = mode === "stop";
       if (!isStopMode) lastQuizResult = null;
       const isExam = mode === "exam";
-      const modeTitle = isStopMode ? "Блиц: Стоп-право" : isExam ? "Режим экзамена" : "Режим обучения";
+      const topicMetaMode = practiceTopic && QUIZ_TOPICS[practiceTopic] ? QUIZ_TOPICS[practiceTopic] : null;
+      const modeTitle = isStopMode
+        ? "Блиц: Стоп-право"
+        : isExam
+          ? "Режим экзамена"
+          : topicMetaMode
+            ? `Обучение: ${topicMetaMode.short}`
+            : "Режим обучения";
 
       const prepared = shuffleArray(rawQuestions).map((q) => {
         const shuffled = shuffleQuestionOptions(q.options, q.correctIndex);
         return {
           raw: q,
+          topic: q.topic || null,
           question: q.question,
           isCase: Boolean(q.isCase),
           explanation: q.explanation,
@@ -150,17 +253,25 @@
         const item = prepared[currentIdx];
         const total = prepared.length;
         const pct = Math.round((currentIdx / total) * 100);
+        const topicMeta = item.topic ? QUIZ_TOPICS[item.topic] : null;
+        let topicBadgeHtml = "";
+        if (topicMeta) {
+          const badgeText = item.topic === "cases" ? topicMeta.label : `Блок: ${topicMeta.label}`;
+          topicBadgeHtml = `<div class="quiz-topic-badge topic-${esc(item.topic)}">${esc(badgeText)}</div>`;
+        } else if (item.isCase) {
+          topicBadgeHtml = `<div class="quiz-case-badge" style="margin-top: 10px;">Ситуационный кейс</div>`;
+        }
 
         quizContainer.innerHTML = `
           <div class="quiz-step-card">
             <div class="quiz-step-top">
               <span class="quiz-step-counter mono">Вопрос ${currentIdx + 1} из ${total}</span>
-              <span class="quiz-step-mode-pill ${isExam ? "is-exam" : "is-learn"}">${modeTitle}</span>
+              <span class="quiz-step-mode-pill ${isExam ? "is-exam" : "is-learn"}">${esc(modeTitle)}</span>
             </div>
             <div class="quiz-progress-track" aria-hidden="true">
               <div class="quiz-progress-fill" style="width: ${pct}%;"></div>
             </div>
-            ${item.isCase ? '<div class="quiz-case-badge" style="margin-top: 10px;">Ситуационный кейс</div>' : ""}
+            ${topicBadgeHtml}
             <h4 class="quiz-step-question">${currentIdx + 1}. ${esc(item.question)}</h4>
             <div class="quiz-step-options" role="radiogroup" aria-label="Варианты ответа"></div>
             <div class="quiz-case-explain" hidden></div>
@@ -213,7 +324,7 @@
               const repBtn = explainBox.querySelector(".stop-report-hazard-btn");
               if (repBtn) repBtn.addEventListener("click", openHazardModal);
             } else {
-              const refInfo = guessQuizSection(item.question);
+              const refInfo = getQuestionRefInfo(item);
               explainBox.innerHTML = `
                 <div><strong>${isCorrect ? "Верно!" : "Ошибка."}</strong> ${
                   item.explanation
@@ -297,15 +408,40 @@
             ? "Для зачёта исправьте все оставшиеся ошибки или пройдите тест заново."
             : `Для зачёта нужно минимум ${passThreshold} правильных ответа.`;
 
+        const topicBreakdown = QUIZ_TOPIC_ORDER.map((key) => {
+          const items = userAnswers.filter((a) => a.item && a.item.topic === key);
+          if (!items.length) return null;
+          const okCount = items.filter((a) => a.isCorrect).length;
+          return {
+            key,
+            label: QUIZ_TOPICS[key].short,
+            ok: okCount,
+            total: items.length,
+            isPerfect: okCount === items.length
+          };
+        }).filter(Boolean);
+
+        const topicBreakdownHtml = topicBreakdown.length
+          ? `<div class="quiz-topic-summary">
+              ${topicBreakdown
+                .map(
+                  (tb) =>
+                    `<span class="quiz-topic-stat ${tb.isPerfect ? "is-ok" : "is-warn"}">${esc(tb.label)}: ${tb.ok}/${tb.total} ${tb.isPerfect ? "\u2713" : "— повторить"}</span>`
+                )
+                .join("")}
+            </div>`
+          : "";
+
         quizContainer.innerHTML = `
           <div class="quiz-summary-wrap">
             <div class="quiz-score ${passed ? "is-passed" : "is-failed"}">
               <div class="quiz-score-top">
-                <span class="quiz-step-mode-pill ${isExam ? "is-exam" : "is-learn"}">${modeTitle}</span>
+                <span class="quiz-step-mode-pill ${isExam ? "is-exam" : "is-learn"}">${esc(modeTitle)}</span>
                 <span class="quiz-score-badge">${resultBadgeText}</span>
               </div>
               <div class="quiz-score-main">${modeLabel}<strong>${score} из ${total}</strong> (${pct}%).</div>
               <div class="quiz-score-hint">${resultHint}</div>
+              ${topicBreakdownHtml}
               <div class="quiz-score-actions">
                 ${
                   wrongItems.length > 0
@@ -329,7 +465,7 @@
         const errList = quizContainer.querySelector(".quiz-errors-list");
         if (errList) {
           wrongItems.forEach(({ item, chosenIdx }, idx) => {
-            const refInfo = guessQuizSection(item.question);
+            const refInfo = getQuestionRefInfo(item);
             const card = document.createElement("div");
             card.className = "quiz-error-card";
             card.innerHTML = `
@@ -384,6 +520,7 @@
     return {
       renderQuiz,
       startQuizSession,
+      buildQuizTicket,
       shuffleQuestionOptions,
       getLastQuizResult: () => lastQuizResult
     };

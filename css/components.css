@@ -794,6 +794,195 @@ html.workshop-mode .fatal-top10-item.is-current {
   }
 }
 
+/* Тематические блоки теста: чипы выбора блока, бейдж над вопросом и сводка в итогах (v156) */
+.quiz-topic-picker {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
+.quiz-topic-picker-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.quiz-topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.quiz-topic-chip {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.quiz-topic-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.quiz-topic-chip.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.quiz-topic-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  background: #e0ebff;
+  color: #1e40af;
+}
+
+.quiz-topic-badge.topic-ppe {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.quiz-topic-badge.topic-risks,
+.quiz-topic-badge.topic-emergency {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.quiz-topic-badge.topic-signs {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.quiz-topic-badge.topic-mistakes {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.quiz-topic-badge.topic-cases {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.quiz-topic-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.quiz-topic-stat {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.quiz-topic-stat.is-ok {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.quiz-topic-stat.is-warn {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-topic-chip {
+  background: #1b273d;
+  border-color: #2f405c;
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-topic-chip.active {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-topic-badge {
+  background: #1e3a5f;
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-topic-badge.topic-ppe {
+  background: rgba(22, 163, 74, 0.24);
+  color: #86efac;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-topic-badge.topic-risks,
+html.dark-theme:not(.workshop-mode) .quiz-topic-badge.topic-emergency {
+  background: rgba(220, 38, 38, 0.24);
+  color: #fca5a5;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-topic-badge.topic-signs,
+html.dark-theme:not(.workshop-mode) .quiz-topic-badge.topic-mistakes {
+  background: rgba(217, 119, 6, 0.25);
+  color: #fcd34d;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-topic-badge.topic-cases {
+  background: rgba(124, 58, 237, 0.25);
+  color: #c4b5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-topic-stat.is-ok {
+  background: rgba(22, 163, 74, 0.22);
+  border-color: rgba(74, 222, 128, 0.45);
+  color: #bbf7d0;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-topic-stat.is-warn {
+  background: rgba(180, 83, 9, 0.28);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+}
+
+html.workshop-mode .quiz-topic-chip {
+  background: #ffffff;
+  border: 2px solid #0f172a;
+  color: #0f172a;
+}
+
+html.workshop-mode .quiz-topic-chip.active {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+html.workshop-mode .quiz-topic-badge,
+html.workshop-mode .quiz-topic-stat {
+  border: 2px solid #0f172a;
+  color: #0f172a;
+}
+
+@media (max-width: 480px) {
+  .quiz-topic-chip {
+    flex: 1 1 calc(50% - 7px);
+    text-align: center;
+    justify-content: center;
+  }
+}
+
 /* Защита печати протокола и плаката от обрезки и инверсии в Тёмной теме (v149) */
 @media print {
   #aboutTopStrip,

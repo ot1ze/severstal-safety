@@ -544,6 +544,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const checklistProgress = document.getElementById("checklistProgress");
   const sidebarCheckBadge = document.getElementById("sidebarCheckBadge");
   const sidebarTrainerBadge = document.getElementById("sidebarTrainerBadge");
+  const sidebarQuizLabel = document.getElementById("sidebarQuizLabel");
   const sidebarQuizBadge = document.getElementById("sidebarQuizBadge");
   const mobileBottomNav = document.getElementById("mobileBottomNav");
   const mbnMenuBtn = document.getElementById("mbnMenuBtn");
@@ -651,8 +652,16 @@ document.addEventListener("DOMContentLoaded", () => {
       sidebarTrainerBadge.classList.toggle("side-badge-ok", trainerPassed);
       sidebarTrainerBadge.classList.toggle("side-badge-warn", !trainerPassed);
     }
+    const qTotal = (currentProfession.quiz || []).length;
+    if (sidebarQuizLabel) {
+      const quizLabel = `Тест (${qTotal}) и журнал`;
+      sidebarQuizLabel.textContent = quizLabel;
+      if (currentSection === "quiz" && mobileCurrentSectionLabel) {
+        mobileCurrentSectionLabel.textContent = quizLabel;
+      }
+    }
     if (sidebarQuizBadge) {
-      sidebarQuizBadge.textContent = quizPassed ? "✓ Сдан" : examInfo.expired ? "Просрочен" : `0/${currentProfession.quiz.length}`;
+      sidebarQuizBadge.textContent = quizPassed ? "✓ Сдан" : examInfo.expired ? "Просрочен" : `0/${qTotal}`;
       sidebarQuizBadge.classList.toggle("side-badge-ok", quizPassed);
       sidebarQuizBadge.classList.toggle("side-badge-warn", !quizPassed);
     }
@@ -1525,7 +1534,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (currentBriefing.id === "vvodny") {
       briefingStatusPill.textContent = "Видеоролик доступен";
-      const videoSrc = "media/videos/vvodny.mp4?v=155";
+      const videoSrc = "media/videos/vvodny.mp4?v=156";
       const posterSrc = `media/scenes/${currentProfession.id}.webp`;
       if (briefingVideo.getAttribute("poster") !== posterSrc) {
         briefingVideo.setAttribute("poster", posterSrc);
@@ -1615,7 +1624,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=155`;
+        const imgPath = `media/ppe/${key}.webp?v=156`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -2258,7 +2267,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const items = getJournalHistory();
     if (!items.length) {
       journalAllBody.innerHTML =
-        '<p class="muted">Записей пока нет. Откройте любую профессию &rarr; «Тест (18) и журнал» &rarr; «Сформировать протокол».</p>';
+        '<p class="muted">Записей пока нет. Откройте любую профессию &rarr; «Тест и журнал» &rarr; «Сформировать протокол».</p>';
       return;
     }
     journalAllBody.innerHTML = `
