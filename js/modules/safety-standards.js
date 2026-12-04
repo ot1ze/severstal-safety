@@ -1,0 +1,275 @@
+// Модуль: знаки безопасности (с зумом), бирочная система LOTO, 6 правил БПСЖ и «Стоп-право»
+(function () {
+  window.OTModules = window.OTModules || {};
+
+  window.OTModules.initSafetyStandards = function initSafetyStandards({
+    data,
+    esc,
+    getCurrentProfession,
+    switchSection,
+    startQuizSession,
+    openHazardModal,
+    shuffleQuestionOptions
+  }) {
+    const openSafetyFromRisksBtn = document.getElementById("openSafetyFromRisksBtn");
+    const safetyTabBtns = Array.from(document.querySelectorAll("#secPanelSafety .safety-tab-btn"));
+    const safetyTabSigns = document.getElementById("safetyTabSigns");
+    const safetyTabLoto = document.getElementById("safetyTabLoto");
+    const safetyTabBpszh = document.getElementById("safetyTabBpszh");
+    const stopRightQuizBody = document.getElementById("stopRightQuizBody");
+    const imageZoomDialog = document.getElementById("imageZoomDialog");
+    const zoomImage = document.getElementById("zoomImage");
+    const zoomCaption = document.getElementById("zoomCaption");
+
+    function renderSafetyRulesContent() {
+      const st = data.safetyStandards;
+      if (!st) return;
+
+      if (safetyTabSigns) {
+        safetyTabSigns.innerHTML = `
+          <h4 class="safety-subhead">Цветовая маркировка трубопроводов (ГОСТ)</h4>
+          <div class="pipe-grid">
+            ${st.pipes
+              .map(
+                (p) => `
+              <div class="pipe-card" style="--pipe-color:${p.color};">
+                <strong>${p.name}</strong>
+                <div class="pipe-card-meaning">${p.meaning}</div>
+                <p>${p.rule}</p>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+          <h4 class="safety-subhead">Звуковые и световые сигналы в цеху</h4>
+          <div class="signal-list">
+            ${st.signals
+              .map(
+                (s) => `
+              <div class="signal-item">
+                <div class="signal-item-head">
+                  <span class="signal-badge">${s.badge}</span>
+                  <strong>${s.title}</strong>
+                </div>
+                <div class="muted" style="font-size:0.82rem;">${s.action}</div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+          <h4 class="safety-subhead">Ключевые знаки безопасности</h4>
+          <div class="signs-grid">
+            ${st.signs
+              .map(
+                (sg) => `
+              <div class="sign-card">
+                ${
+                  sg.img
+                    ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=151" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
+                        <img src="${sg.img}?v=151" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
+                        <span class="sign-zoom-badge" aria-hidden="true">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                        </span>
+                      </button>`
+                    : ""
+                }
+                <div class="sign-card-body">
+                  <div class="signal-item-head">
+                    <span class="signal-badge ${sg.kind}">${sg.code}</span>
+                    <strong>${sg.title}</strong>
+                  </div>
+                  <div class="muted sign-card-text">${sg.text}</div>
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        `;
+        safetyTabSigns.querySelectorAll(".sign-thumb-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (!imageZoomDialog || !zoomImage) return;
+            zoomImage.src = btn.dataset.signSrc || "";
+            zoomImage.alt = btn.dataset.signTitle || "Знак безопасности";
+            if (zoomCaption) zoomCaption.textContent = btn.dataset.signTitle || "Знак безопасности";
+            imageZoomDialog.showModal();
+          });
+        });
+      }
+
+      if (safetyTabLoto) {
+        const curProf = getCurrentProfession();
+        const curId = curProf ? curProf.id : "";
+        const sortedLoto = [...st.lotoProfExamples].sort((a, b) => (a.profId === curId ? -1 : b.profId === curId ? 1 : 0));
+        safetyTabLoto.innerHTML = `
+          <h4 class="safety-subhead">5 обязательных шагов бирочной системы и блокировки</h4>
+          <div class="loto-steps-list">
+            ${st.lotoSteps
+              .map(
+                (step) => `
+              <div class="loto-step-item">
+                <div class="loto-step-num">${step.num}</div>
+                <div>
+                  <strong style="font-size:0.88rem;">${step.title}</strong>
+                  <div class="muted" style="font-size:0.82rem;">${step.desc}</div>
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+          <h4 class="safety-subhead">Применение в наших 6 профессиях</h4>
+          <div class="loto-prof-grid">
+            ${sortedLoto
+              .map(
+                (ex) => `
+              <div class="loto-prof-item${ex.profId === curId ? " is-current" : ""}">
+                <strong class="loto-prof-title">${ex.title}${ex.profId === curId ? '<span class="loto-current-badge">Ваш участок</span>' : ""}</strong>
+                <div class="muted" style="font-size:0.82rem; margin-top:2px;">${ex.detail}</div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        `;
+      }
+
+      if (safetyTabBpszh && st.bpszhRules) {
+        safetyTabBpszh.innerHTML = `
+          <h4 class="safety-subhead">6 Базовых правил, спасающих жизнь (БПСЖ) — ПАО «Северсталь»</h4>
+          <div class="bpszh-grid">
+            ${st.bpszhRules
+              .map(
+                (b) => `
+              <div class="bpszh-card">
+                <div class="bpszh-card-top">
+                  <span class="bpszh-num">${esc(b.num)}</span>
+                  <span class="bpszh-tag">${esc(b.tag)}</span>
+                </div>
+                <strong>${esc(b.title)}</strong>
+                <p>${esc(b.rule)}</p>
+                <div class="bpszh-profs muted">Критично: ${esc(b.profs)}</div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+          <div class="bpszh-stop-banner">
+            <div>
+              <strong>Право на отказ от опасной работы («Стоп-право»)</strong>
+              <div class="muted" style="font-size:0.82rem; margin-top:2px;">
+                Если нарушено хотя бы одно из правил БПСЖ — вы обязаны остановить работу и доложить руководителю.
+              </div>
+            </div>
+            <div class="bpszh-stop-actions">
+              <button type="button" id="bpszhGoStopBtn" class="btn btn-primary-sm">Пройти 4 кейса «Стоп-право» &rarr;</button>
+              <button type="button" id="bpszhReportHazardBtn" class="btn btn-secondary btn-sm">Сообщить об опасности</button>
+            </div>
+          </div>
+        `;
+        const goStopBtn = safetyTabBpszh.querySelector("#bpszhGoStopBtn");
+        if (goStopBtn) {
+          goStopBtn.addEventListener("click", () => {
+            const stopCases = st.stopRightCases || [];
+            switchSection("quiz", true);
+            if (stopCases.length) {
+              const stopQ = stopCases.map((sc) => ({
+                question: `${sc.profTag ? `[${sc.profTag}] ` : ""}${sc.question}`,
+                options: sc.options,
+                correctIndex: sc.correctIndex,
+                explanation: sc.explanation,
+                isCase: true,
+                isStopRight: true
+              }));
+              startQuizSession(stopQ, "stop", false);
+            }
+          });
+        }
+        const repBtn = safetyTabBpszh.querySelector("#bpszhReportHazardBtn");
+        if (repBtn) {
+          repBtn.addEventListener("click", openHazardModal);
+        }
+      }
+    }
+
+    function renderStopRightCases() {
+      const st = data.safetyStandards;
+      if (!st || !stopRightQuizBody) return;
+      stopRightQuizBody.innerHTML = `
+        <p class="muted" style="font-size:0.84rem; margin-top:0;">
+          Работник ПАО «Северсталь» имеет право и обязан отказаться от выполнения работы при непосредственной угрозе жизни и здоровью. Проверьте себя на 4 ситуациях:
+        </p>
+        <div class="stop-cases-list" id="stopCasesWrap"></div>
+      `;
+      const wrap = stopRightQuizBody.querySelector("#stopCasesWrap");
+      st.stopRightCases.forEach((sc, idx) => {
+        const card = document.createElement("div");
+        card.className = "stop-case-card";
+        card.innerHTML = `
+          <span class="stop-case-tag">${sc.profTag}</span>
+          <p class="stop-case-q">${idx + 1}. ${sc.question}</p>
+        `;
+        const fb = document.createElement("div");
+        fb.className = "quiz-case-explain";
+        fb.hidden = true;
+
+        const shuffled = shuffleQuestionOptions(sc.options, sc.correctIndex);
+
+        shuffled.options.forEach((opt, optIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quiz-option";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => {
+            const all = card.querySelectorAll(".quiz-option");
+            all.forEach((b) => (b.disabled = true));
+            if (optIdx === shuffled.correctIndex) {
+              btn.classList.add("correct");
+            } else {
+              btn.classList.add("wrong");
+              all[shuffled.correctIndex].classList.add("correct");
+            }
+            fb.innerHTML = `
+              <div><strong>Разбор по «Стоп-праву»:</strong> ${sc.explanation}</div>
+              <button type="button" class="quiz-ref-btn stop-report-hazard-btn">Сообщить об опасности &rarr;</button>
+            `;
+            const repBtn = fb.querySelector(".stop-report-hazard-btn");
+            if (repBtn) {
+              repBtn.addEventListener("click", openHazardModal);
+            }
+            fb.hidden = false;
+          });
+          card.appendChild(btn);
+        });
+        card.appendChild(fb);
+        wrap.appendChild(card);
+      });
+    }
+
+    function switchSafetyTab(tab) {
+      safetyTabBtns.forEach((b) => {
+        const active = b.dataset.stab === tab;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      if (safetyTabSigns) safetyTabSigns.hidden = tab !== "signs";
+      if (safetyTabLoto) safetyTabLoto.hidden = tab !== "loto";
+      if (safetyTabBpszh) safetyTabBpszh.hidden = tab !== "bpszh";
+    }
+
+    renderStopRightCases();
+    renderSafetyRulesContent();
+
+    safetyTabBtns.forEach((b) => {
+      b.addEventListener("click", () => switchSafetyTab(b.dataset.stab));
+    });
+    if (openSafetyFromRisksBtn) {
+      openSafetyFromRisksBtn.addEventListener("click", () => {
+        switchSection("safety", true);
+        switchSafetyTab("loto");
+      });
+    }
+
+    return { renderSafetyRulesContent, renderStopRightCases, switchSafetyTab };
+  };
+})();

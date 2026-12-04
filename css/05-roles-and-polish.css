@@ -1,0 +1,1313 @@
+/* Тёмная тема для ролей, админки и контроля работников */
+html.dark-theme:not(.workshop-mode) .acc-role-hint,
+html.dark-theme:not(.workshop-mode) .acc-pending-banner,
+html.dark-theme:not(.workshop-mode) .admin-pending-box,
+html.dark-theme:not(.workshop-mode) .team-lock-card.is-waiting {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-pending-head,
+html.dark-theme:not(.workshop-mode) .team-lock-card.is-waiting h4 {
+  color: #fcd34d;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-pending-card {
+  background: #0f172a;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-role-badge.role-worker,
+html.dark-theme:not(.workshop-mode) .admin-badge.role-worker {
+  background: rgba(148, 163, 184, 0.2);
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-role-badge.role-master,
+html.dark-theme:not(.workshop-mode) .admin-badge.role-master {
+  background: rgba(59, 130, 246, 0.24);
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-role-badge.role-ot,
+html.dark-theme:not(.workshop-mode) .admin-badge.role-ot {
+  background: rgba(139, 92, 246, 0.26);
+  color: #c4b5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-badge.is-pending,
+html.dark-theme:not(.workshop-mode) .team-pill.is-warn {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+}
+
+html.dark-theme:not(.workshop-mode) .team-lock-card,
+html.dark-theme:not(.workshop-mode) .team-kpi-card,
+html.dark-theme:not(.workshop-mode) .team-metric-cell {
+  background: #172136;
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+html.dark-theme:not(.workshop-mode) .team-kpi-card.is-ok {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+html.dark-theme:not(.workshop-mode) .team-kpi-card.is-ok strong,
+html.dark-theme:not(.workshop-mode) .team-pill.is-ok,
+html.dark-theme:not(.workshop-mode) .team-admission-pill.is-ok {
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.2);
+}
+
+html.dark-theme:not(.workshop-mode) .team-kpi-card.is-ok span {
+  color: #bbf7d0;
+}
+
+html.dark-theme:not(.workshop-mode) .team-kpi-card.is-warn {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+html.dark-theme:not(.workshop-mode) .team-kpi-card.is-warn strong,
+html.dark-theme:not(.workshop-mode) .team-pill.is-bad,
+html.dark-theme:not(.workshop-mode) .team-admission-pill.is-bad {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.22);
+}
+
+html.dark-theme:not(.workshop-mode) .team-kpi-card.is-ok strong {
+  background: transparent;
+}
+
+html.dark-theme:not(.workshop-mode) .team-kpi-card.is-warn strong {
+  background: transparent;
+}
+
+html.dark-theme:not(.workshop-mode) .team-worker-card {
+  background: #0f172a;
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+/* Мобильная адаптация контроля работников и админки */
+@media (max-width: 600px) {
+  .team-kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .team-worker-metrics {
+    grid-template-columns: 1fr;
+  }
+  .team-filters-bar input,
+  .team-filters-bar select {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .team-worker-top {
+    flex-direction: column;
+  }
+  .admin-top-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+}
+
+/* =========================================================
+   v111: Тёмная тема для админ-панели + значки Админа и ОТиПБ в Дашборде
+   ========================================================= */
+.dash-emblem-admin {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.35), rgba(37, 99, 235, 0.55));
+  border-color: rgba(147, 197, 253, 0.55);
+  color: #ffffff;
+}
+
+.dash-emblem-ot {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.4), rgba(59, 130, 246, 0.55));
+  border-color: rgba(196, 181, 253, 0.55);
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-top-bar {
+  background: #172136;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #f1f5f9;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-global-pdf-box {
+  background: #172136;
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-section-bar {
+  color: #f1f5f9;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-acc-form {
+  background: #172136;
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-acc-form h4 {
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-acc-form input,
+html.dark-theme:not(.workshop-mode) .admin-acc-form select {
+  background: #0f172a;
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.32);
+}
+
+html.dark-theme:not(.workshop-mode) .admin-acc-card {
+  background: #172136;
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #f1f5f9;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-acc-card strong {
+  color: #f8fafc;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-acc-card.active-session {
+  border-color: #3b82f6;
+  background: #1e293b;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-kpi-card {
+  background: #172136;
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+html.dark-theme:not(.workshop-mode) .admin-kpi-val {
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-kpi-lbl {
+  color: #94a3b8;
+}
+
+html.dark-theme:not(.workshop-mode) #adminReviewsList .journal-table th {
+  background: #172136;
+  color: #e2e8f0;
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+html.dark-theme:not(.workshop-mode) #adminReviewsList .journal-table td {
+  color: #e2e8f0;
+  border-color: rgba(148, 163, 184, 0.16);
+}
+
+/* Редактирование и удаление отзывов в админ-панели */
+.admin-rev-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.admin-rev-edit-form {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-rev-edit-form h4 {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--primary);
+}
+
+.admin-rev-edit-form input,
+.admin-rev-edit-form select,
+.admin-rev-edit-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  font-family: inherit;
+  font-size: 0.85rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+html.dark-theme:not(.workshop-mode) .admin-rev-edit-form {
+  background: #172136;
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-rev-edit-form h4 {
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .admin-rev-edit-form input,
+html.dark-theme:not(.workshop-mode) .admin-rev-edit-form select,
+html.dark-theme:not(.workshop-mode) .admin-rev-edit-form textarea {
+  background: #0f172a;
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.32);
+}
+
+/* =========================================================
+   v114: Лента опасностей на главном экране, фото к сигналам,
+         вкладки Глоссария/Знаков, контраст в тёмной теме и липкая шапка на ПК
+   ========================================================= */
+.split-hero.is-manager-mode {
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  align-items: stretch;
+}
+
+@media (max-width: 900px) {
+  .split-hero.is-manager-mode {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dash-manager-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+@media (max-width: 500px) {
+  .dash-manager-tools {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Лента опасностей в левой части синей плашки для Мастера / ОТиПБ / Админа */
+.hero-hazards-panel {
+  background: rgba(15, 23, 42, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #ffffff;
+  min-width: 0;
+}
+
+.hero-hazards-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hero-hazards-sub {
+  font-size: 0.78rem;
+  color: rgba(226, 232, 240, 0.86);
+  margin-top: 2px;
+}
+
+.hero-hazards-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hero-hazards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+
+.hero-hazards-empty {
+  padding: 16px 12px;
+  border-radius: 10px;
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  background: rgba(15, 23, 42, 0.24);
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: rgba(226, 232, 240, 0.9);
+}
+
+.hazard-card.is-hero-card {
+  background: rgba(15, 23, 42, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+}
+
+.hazard-card.is-hero-card.urgent:not(.resolved) {
+  border-color: rgba(248, 113, 113, 0.7);
+  background: rgba(127, 29, 29, 0.42);
+}
+
+.hazard-card.is-hero-card.resolved {
+  opacity: 0.72;
+}
+
+.hazard-card.is-hero-card .hazard-card-top strong,
+.hazard-card.is-hero-card .hazard-desc-txt {
+  color: #f8fafc;
+}
+
+.hazard-card.is-hero-card .hazard-type-line {
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .hazard-card.is-hero-card.urgent:not(.resolved) {
+  background: rgba(127, 29, 29, 0.45) !important;
+  border-color: rgba(248, 113, 113, 0.72) !important;
+}
+
+html.workshop-mode .hazard-card.is-hero-card {
+  background: #ffffff !important;
+  border: 2px solid #0f172a !important;
+  color: #000000 !important;
+}
+
+html.workshop-mode .hazard-card.is-hero-card.urgent:not(.resolved) {
+  background: #fef2f2 !important;
+  border-color: #b91c1c !important;
+}
+
+html.workshop-mode .hazard-card.is-hero-card .hazard-card-top strong,
+html.workshop-mode .hazard-card.is-hero-card .hazard-desc-txt {
+  color: #0f172a !important;
+}
+
+html.workshop-mode .hazard-card.is-hero-card .hazard-type-line {
+  color: #002f6c !important;
+}
+
+html.workshop-mode .hazard-card.is-hero-card .muted {
+  color: #334155 !important;
+}
+
+html.workshop-mode .hazard-card.is-hero-card .btn-secondary {
+  background: #f1f5f9 !important;
+  border-color: #0f172a !important;
+  color: #0f172a !important;
+}
+
+.hazard-card.is-hero-card .muted {
+  color: #cbd5e1 !important;
+}
+
+.hazard-card.is-hero-card .btn-secondary {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+/* Фото к сообщению об опасности */
+.hazard-photo-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hazard-photo-preview-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.hazard-photo-preview {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.hazard-photo-clear {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.25);
+  background: #ffffff;
+  color: #dc2626;
+  font-weight: 800;
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hazard-type-line {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 3px;
+}
+
+.hazard-body-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hazard-desc-col {
+  min-width: 0;
+  flex: 1;
+}
+
+.hazard-desc-txt {
+  font-size: 0.83rem;
+  line-height: 1.4;
+}
+
+.hazard-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.hazard-card-btns {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.hazard-photo-thumb-btn {
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: transparent;
+  cursor: zoom-in;
+  flex-shrink: 0;
+}
+
+.hazard-photo-thumb {
+  width: 62px;
+  height: 62px;
+  object-fit: cover;
+  display: block;
+}
+
+/* Встроенная вкладка Глоссария */
+.glossary-tab-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-family: inherit;
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Контраст заголовков в светлой теме и тёмной теме (SOS, Ошибки, ЧС, Чек-лист, Знаки и бирки) */
+.sos-emerg-head {
+  margin: 0 0 8px;
+  color: var(--accent);
+}
+
+.sos-subhead {
+  margin: 12px 0 8px;
+  color: var(--primary);
+}
+
+.emerg-main-title {
+  color: var(--accent);
+}
+
+.checklist-main-title {
+  color: var(--primary);
+}
+
+.loto-prof-title {
+  font-size: 0.86rem;
+  color: var(--primary);
+}
+
+html.dark-theme:not(.workshop-mode) .sos-subhead,
+html.dark-theme:not(.workshop-mode) .checklist-main-title,
+html.dark-theme:not(.workshop-mode) .loto-prof-title,
+html.dark-theme:not(.workshop-mode) .pipe-card-meaning,
+html.dark-theme:not(.workshop-mode) .hazard-type-line,
+html.dark-theme:not(.workshop-mode) .safety-subhead {
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .sos-emerg-head,
+html.dark-theme:not(.workshop-mode) .emerg-main-title,
+html.dark-theme:not(.workshop-mode) .consequence-action {
+  color: #f87171 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .safety-tab-btn {
+  color: #cbd5e1;
+}
+
+html.dark-theme:not(.workshop-mode) .safety-tab-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .pipe-card strong,
+html.dark-theme:not(.workshop-mode) .signal-item strong,
+html.dark-theme:not(.workshop-mode) .loto-step-item strong {
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .glossary-tab-search {
+  background: #0f172a;
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.32);
+}
+
+/* Липкая плашка названия профессии только на широких экранах ПК (на телефоне не мешает) */
+@media (min-width: 821px) {
+  html {
+    scroll-padding-top: 190px;
+  }
+  .drawer-backdrop {
+    display: none !important;
+  }
+  .prof-header-card {
+    position: sticky;
+    top: 72px;
+    z-index: 9;
+  }
+  .prof-header-card:has(.prof-header-details-wrap.open) {
+    position: relative;
+    top: auto;
+  }
+  .sidebar-nav {
+    top: 168px;
+    max-height: calc(100vh - 184px);
+    overflow-y: auto;
+  }
+}
+
+/* =========================================================
+   v118: Квадратная кнопка до 10 фото, список работников <=7 дн.,
+         кнопки руководителя друг под другом одинаковой высоты
+   ========================================================= */
+.hero-manager-left {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-due-panel {
+  background: rgba(15, 23, 42, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #ffffff;
+  min-width: 0;
+}
+
+.hero-due-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 195px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+
+.hero-due-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.54);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.hero-due-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hero-due-main strong {
+  font-size: 0.84rem;
+  color: #f8fafc;
+}
+
+.hero-due-meta {
+  font-size: 0.72rem;
+  color: rgba(203, 213, 225, 0.9);
+}
+
+.hero-due-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 12px;
+  white-space: normal;
+  max-width: 100%;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.hero-due-pill.is-bad {
+  background: rgba(239, 68, 68, 0.26);
+  color: #fecaca;
+  border: 1px solid rgba(248, 113, 113, 0.5);
+}
+
+.hero-due-pill.is-warn {
+  background: rgba(245, 158, 11, 0.26);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.5);
+}
+
+.split-hero.is-manager-mode .hero-hazards-list {
+  max-height: 215px;
+}
+
+/* В режиме руководителя кнопки справа строятся ровно друг под другом и одинаковой высоты */
+.split-hero.is-manager-mode .dash-footer-actions,
+.split-hero.is-manager-mode .dash-manager-tools {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 0;
+}
+
+.split-hero.is-manager-mode .dash-footer-actions .btn,
+.split-hero.is-manager-mode .dash-manager-tools .btn {
+  width: 100%;
+  min-height: 40px;
+  height: 40px;
+  justify-content: center;
+  padding: 0 12px;
+}
+
+.split-hero.is-manager-mode .hero-dashboard {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  gap: 8px;
+}
+
+.split-hero.is-manager-mode .dash-footer-actions {
+  margin-top: 2px;
+}
+
+/* Компактный переключатель 1 / N для работника и сигнала на главной */
+.hero-pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.hero-pager-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.hero-pager-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.hero-pager-count {
+  font-size: 0.76rem;
+  color: rgba(226, 232, 240, 0.9);
+  min-width: 36px;
+  text-align: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Шапка и футер карточек руководителя: кнопки всегда сверху справа, низ — «Все работники» + стрелки */
+.hero-hazards-head {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.hero-head-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.hero-hazards-actions {
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+
+.hero-due-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.hero-due-list,
+.split-hero.is-manager-mode .hero-hazards-list {
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
+}
+
+@media (max-width: 520px) {
+  .hero-hazards-head {
+    flex-wrap: wrap;
+  }
+  .hero-hazards-actions {
+    margin-left: auto;
+  }
+}
+
+/* Круглая иконка обновления рядом со стрелками ‹ 1 / N › */
+.hero-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.hero-refresh-ico {
+  border-radius: 50%;
+}
+
+.hero-refresh-ico svg {
+  width: 14px;
+  height: 14px;
+}
+
+.hero-refresh-ico.is-spinning svg {
+  animation: spinRefresh 0.7s linear infinite;
+}
+
+@keyframes spinRefresh {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Квадратная кнопка прикрепления фото (64x64) и лента до 10 фото */
+.hazard-photo-add-tile {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  border: 1.5px dashed rgba(37, 99, 235, 0.55);
+  background: rgba(37, 99, 235, 0.06);
+  color: var(--primary);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
+}
+
+.hazard-photo-add-tile:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: rgba(37, 99, 235, 0.12);
+  transform: translateY(-1px);
+}
+
+.hazard-photo-add-tile:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hazard-photo-add-tile svg {
+  width: 24px;
+  height: 24px;
+}
+
+.hazard-photo-count {
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+html.dark-theme:not(.workshop-mode) .hazard-photo-add-tile {
+  border-color: rgba(147, 197, 253, 0.5);
+  background: rgba(59, 130, 246, 0.12);
+  color: #93c5fd;
+}
+
+.hazard-photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hazard-card-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.hazard-card-thumbs .hazard-photo-thumb {
+  width: 52px;
+  height: 52px;
+}
+
+/* =========================================================
+   v124: iOS/Android мобильная эргономика (16px input, dvh, safe-area, touch targets)
+   ========================================================= */
+.loto-hero-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: rgba(10, 70, 148, 0.06);
+  border: 1px solid rgba(10, 70, 148, 0.16);
+}
+
+.loto-hero-img {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 4px;
+}
+
+html.dark-theme:not(.workshop-mode) .loto-hero-card {
+  background: rgba(30, 58, 138, 0.25);
+  border-color: rgba(147, 197, 253, 0.24);
+}
+
+@media (max-width: 820px) {
+  .sidebar-nav {
+    height: 100vh;
+    height: 100dvh;
+    height: 100dvh;
+    padding: 14px 12px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .sidebar-close-btn {
+    width: 42px;
+    height: 42px;
+  }
+
+  .side-btn {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Предотвращаем принудительный авто-зум iOS Safari при фокусе на поля ввода */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .header-actions .btn,
+  #openAccountBtn {
+    height: 44px !important;
+    min-height: 44px !important;
+  }
+
+  .header-actions .btn-search-ico {
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    min-width: 44px !important;
+  }
+
+  .btn-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .ppe-opt-zoom-btn {
+    width: 44px !important;
+    height: 44px !important;
+    top: 14px;
+    right: 14px;
+  }
+
+  /* Все ключевые кнопки, чипы, поля ввода и пагинация >= 44px для пальца */
+  .risk-chip,
+  .prof-search-input,
+  .hero-pager-btn,
+  .about-top-strip .btn,
+  .btn-hero-primary,
+  .btn-hero-accent-sm,
+  .btn-hero-ghost-sm,
+  .btn-hero-light-sm,
+  .dash-next-step,
+  .prof-card-cta,
+  #accLogoutBtn,
+  .acc-actions-bar .btn,
+  .team-tools input,
+  .team-tools select,
+  .team-tools .btn,
+  .split-hero.is-manager-mode .dash-footer-actions .btn,
+  .split-hero.is-manager-mode .dash-manager-tools .btn {
+    min-height: 44px;
+  }
+
+  .hero-pager-btn {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .risk-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 13px;
+  }
+
+  .prof-card-help {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .checklist li {
+    min-height: 48px;
+  }
+
+  dialog.dialog {
+    max-height: 92vh;
+    max-height: 92dvh;
+    max-height: 92dvh;
+  }
+}
+
+/* Компактный первый экран на смартфоне: профессии видны выше */
+@media (max-width: 640px) {
+  .main-content {
+    padding-top: 10px;
+  }
+
+  .about-top-strip {
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    gap: 6px 8px;
+    font-size: 0.76rem;
+    line-height: 1.25;
+  }
+
+  .split-hero {
+    padding: 12px;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .severstal-motto {
+    font-size: 0.68rem;
+    padding: 3px 8px;
+    margin-bottom: 6px;
+  }
+
+  .split-hero h1 {
+    font-size: 1.16rem;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  .hero-lead {
+    font-size: 0.8rem;
+    line-height: 1.32;
+    margin-bottom: 8px;
+  }
+
+  .hero-cta-row {
+    margin-top: 6px;
+  }
+
+  .hero-dashboard,
+  .hero-guest-card {
+    padding: 11px 12px;
+    gap: 8px;
+  }
+
+  .hero-guest-text {
+    font-size: 0.8rem;
+    line-height: 1.32;
+    margin: 0;
+  }
+
+  .catalog-controls {
+    margin-bottom: 10px;
+  }
+
+  .section-head {
+    margin-bottom: 8px !important;
+    gap: 6px;
+  }
+
+  .section-head h2 {
+    font-size: 1.06rem;
+  }
+}
+
+/* =========================================================
+   v125: Аккордеон ЧС, tel-ссылки, подсветка LOTO и сброс чек-листа
+   ========================================================= */
+.emerg-case-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+#sosDialog .emerg-case-card {
+  padding: 13px 14px;
+}
+
+.emerg-case-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.emerg-case-chevron {
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  opacity: 0.7;
+  transition: transform 0.2s ease;
+}
+
+.emerg-case-card.is-open .emerg-case-chevron {
+  transform: rotate(180deg);
+}
+
+.emerg-case-body {
+  padding: 0 14px 12px;
+}
+
+.emerg-case-card:not(.is-open) .emerg-case-body {
+  display: none;
+}
+
+.emerg-tel-link {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(227, 6, 19, 0.12);
+  color: #e30613;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+html.dark-theme:not(.workshop-mode) .emerg-tel-link {
+  background: rgba(248, 113, 113, 0.18);
+  color: #fca5a5;
+}
+
+.loto-prof-item.is-current {
+  border-color: var(--primary);
+  background: rgba(10, 70, 148, 0.08);
+  box-shadow: 0 0 0 1px rgba(10, 70, 148, 0.25);
+}
+
+html.dark-theme:not(.workshop-mode) .loto-prof-item.is-current {
+  border-color: #60a5fa;
+  background: rgba(37, 99, 235, 0.2);
+}
+
+.loto-current-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--primary);
+  color: #fff;
+  vertical-align: middle;
+}
+
+/* =========================================================
+   v129: Кардинальные правила (БПСЖ), офлайн-PDF и очередь опасностей
+   ========================================================= */
+.bpszh-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.bpszh-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bpszh-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bpszh-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bpszh-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: rgba(0, 47, 108, 0.08);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.bpszh-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.42;
+}
+
+.bpszh-profs {
+  font-size: 0.76rem;
+}
+
+.bpszh-stop-banner {
+  background: rgba(197, 59, 64, 0.07);
+  border: 1px solid rgba(197, 59, 64, 0.28);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bpszh-stop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.doc-offline-btn.is-cached {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+
+.hazard-offline-notice {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+html.dark-theme:not(.workshop-mode) .bpszh-card {
+  background: #131c2e !important;
+  border-color: #24324a !important;
+  border-left-color: #f87171 !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .bpszh-tag {
+  background: rgba(147, 197, 253, 0.16);
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .bpszh-stop-banner {
+  background: rgba(127, 29, 29, 0.28);
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+html.dark-theme:not(.workshop-mode) .doc-offline-btn.is-cached {
+  background: rgba(22, 163, 74, 0.24) !important;
+  border-color: rgba(74, 222, 128, 0.48) !important;
+  color: #bbf7d0 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .hazard-offline-notice {
+  background: rgba(120, 53, 15, 0.35);
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #fde68a;
+}
+
+/* Панель «О проекте и технологиях» (кнопка в футере) */
+.about-tech-body { padding-top: 12px; }
+.about-tech-lead { margin: 0 0 12px; font-size: 0.9rem; line-height: 1.5; opacity: 0.85; }
+.about-tech-sec { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+.about-tech-sec > summary { list-style: none; cursor: pointer; padding: 11px 14px; min-height: 44px; box-sizing: border-box; font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
+.about-tech-sec > summary::-webkit-details-marker { display: none; }
+.about-tech-sec > summary::after { content: "\25BE"; margin-left: auto; opacity: 0.6; font-size: 0.8rem; transition: transform 0.15s; }
+.about-tech-sec[open] > summary { border-bottom: 1px solid var(--border); }
+.about-tech-sec[open] > summary::after { transform: rotate(180deg); }
+.about-tech-sec ul { margin: 0; padding: 10px 16px 14px 20px; }
+.about-tech-sec li { margin: 0 0 8px; font-size: 0.9rem; line-height: 1.5; }
+.about-tech-sec li:last-child { margin-bottom: 0; }
+.badge { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; flex: none; }
+.badge.b-ok { background: #dcfce7; color: #166534; }
+.badge.b-demo { background: #fef3c7; color: #92400e; }
+.badge.b-info { background: #dbeafe; color: #1e40af; }
+html.dark-theme:not(.workshop-mode) .about-tech-sec { border-color: #24324a; }
+html.dark-theme:not(.workshop-mode) .about-tech-sec[open] > summary { border-bottom-color: #24324a; }
+@media (max-width: 600px) {
+  .about-tech-sec > summary { font-size: 0.9rem; }
+  .about-tech-sec ul { padding-left: 18px; }
+}

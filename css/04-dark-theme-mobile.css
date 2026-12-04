@@ -1,0 +1,3184 @@
+/* Тёмная тема (не затрагивает режим «В цеху») */
+html.dark-theme:not(.workshop-mode) {
+  color-scheme: dark;
+  --bg: #0b1120;
+  --surface: #131c2e;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #24324a;
+}
+
+html.dark-theme:not(.workshop-mode) body {
+  background: #0b1120;
+  color: #f1f5f9;
+}
+
+html.dark-theme:not(.workshop-mode) .site-full-bg {
+  background: linear-gradient(160deg, #090e1a 0%, #0d1526 55%, #111c33 100%);
+}
+
+html.dark-theme:not(.workshop-mode) .header {
+  background: rgba(15, 23, 42, 0.94);
+  /* Фон шапки в тёмной теме почти непрозрачный: размытие не видно, только зря грузит видеокарту */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom-color: var(--accent);
+}
+
+html.dark-theme:not(.workshop-mode) .brand-subtitle,
+html.dark-theme:not(.workshop-mode) .footer {
+  color: #94a3b8;
+}
+
+html.dark-theme:not(.workshop-mode) .brand-logo-img {
+  filter: brightness(0) invert(1);
+}
+
+html.dark-theme:not(.workshop-mode) .brand-symbol-mobile {
+  filter: brightness(1.35) contrast(1.05);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card,
+html.dark-theme:not(.workshop-mode) .content-stage,
+html.dark-theme:not(.workshop-mode) .sidebar-nav,
+html.dark-theme:not(.workshop-mode) .prof-header-card,
+html.dark-theme:not(.workshop-mode) .about-top-strip,
+html.dark-theme:not(.workshop-mode) .briefing-meta-bar,
+html.dark-theme:not(.workshop-mode) .briefing-focus-box,
+html.dark-theme:not(.workshop-mode) .briefing-btn:not(.active),
+html.dark-theme:not(.workshop-mode) .risk-chip:not(.active),
+html.dark-theme:not(.workshop-mode) .info-block,
+html.dark-theme:not(.workshop-mode) .consequence-card,
+html.dark-theme:not(.workshop-mode) .checklist li,
+html.dark-theme:not(.workshop-mode) .quiz-question-box,
+html.dark-theme:not(.workshop-mode) .ppe-card,
+html.dark-theme:not(.workshop-mode) .ppe-task-card,
+html.dark-theme:not(.workshop-mode) .ppe-showcase-box,
+html.dark-theme:not(.workshop-mode) .ppe-opt-card,
+html.dark-theme:not(.workshop-mode) .emerg-case-card,
+html.dark-theme:not(.workshop-mode) .doc-card-row,
+html.dark-theme:not(.workshop-mode) .doc-changes-card,
+html.dark-theme:not(.workshop-mode) .doc-change-item,
+html.dark-theme:not(.workshop-mode) .onboarding-archive-bar,
+html.dark-theme:not(.workshop-mode) .feedback-banner,
+html.dark-theme:not(.workshop-mode) .stop-case-card,
+html.dark-theme:not(.workshop-mode) .hazard-card,
+html.dark-theme:not(.workshop-mode) .hazard-form,
+html.dark-theme:not(.workshop-mode) .five-min-box,
+html.dark-theme:not(.workshop-mode) .five-min-card,
+html.dark-theme:not(.workshop-mode) .five-min-q,
+html.dark-theme:not(.workshop-mode) .protocol-cta-bar,
+html.dark-theme:not(.workshop-mode) .shift-mode-bar,
+html.dark-theme:not(.workshop-mode) .setting-row,
+html.dark-theme:not(.workshop-mode) .dialog,
+html.dark-theme:not(.workshop-mode) .more-menu-dropdown,
+html.dark-theme:not(.workshop-mode) .mobile-bottom-nav,
+html.dark-theme:not(.workshop-mode) .mobile-drawer-btn,
+html.dark-theme:not(.workshop-mode) .signal-item,
+html.dark-theme:not(.workshop-mode) .loto-step-item,
+html.dark-theme:not(.workshop-mode) .loto-prof-item,
+html.dark-theme:not(.workshop-mode) .pipe-card,
+html.dark-theme:not(.workshop-mode) .glossary-item,
+html.dark-theme:not(.workshop-mode) .video-textonly-notice,
+html.dark-theme:not(.workshop-mode) .transcript-details {
+  background: #131c2e !important;
+  border-color: #24324a !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .briefing-selector h3 {
+  background: #131c2e;
+  border-color: #24324a;
+  color: #f1f5f9;
+}
+
+html.dark-theme:not(.workshop-mode) .btn-outline,
+html.dark-theme:not(.workshop-mode) .btn-secondary,
+html.dark-theme:not(.workshop-mode) .quiz-option,
+html.dark-theme:not(.workshop-mode) .more-menu-item,
+html.dark-theme:not(.workshop-mode) .side-btn:not(.active),
+html.dark-theme:not(.workshop-mode) .ppe-mode-switch,
+html.dark-theme:not(.workshop-mode) .safety-tabs,
+html.dark-theme:not(.workshop-mode) .acc-tabs {
+  background: #1b273d !important;
+  color: #e2e8f0 !important;
+  border-color: #2f405c !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-title-h1,
+html.dark-theme:not(.workshop-mode) .prof-card-title,
+html.dark-theme:not(.workshop-mode) .stage-head h3,
+html.dark-theme:not(.workshop-mode) h1,
+html.dark-theme:not(.workshop-mode) h2,
+html.dark-theme:not(.workshop-mode) h3,
+html.dark-theme:not(.workshop-mode) h4,
+html.dark-theme:not(.workshop-mode) .dialog-header h3 {
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .footer a,
+html.dark-theme:not(.workshop-mode) .link-btn {
+  color: #60a5fa;
+}
+
+/* Селектор намеренно исключает .setting-toggle: у тумблера свой фон-дорожка,
+   иначе общее правило делает вкл/выкл неразличимыми в тёмной теме */
+html.dark-theme:not(.workshop-mode) input:not(.setting-toggle),
+html.dark-theme:not(.workshop-mode) select,
+html.dark-theme:not(.workshop-mode) textarea {
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .setting-toggle {
+  background: #64748b;
+}
+
+html.dark-theme:not(.workshop-mode) .setting-toggle:checked {
+  background: #3b82f6;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-svg-stub {
+  background: linear-gradient(135deg, #1b273d 0%, #131c2e 100%);
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-svg-stub svg {
+  stroke: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .mbn-btn.active {
+  background: #1e3a5f;
+  color: #93c5fd;
+}
+
+/* v69: Доработка Тёмной темы (все белые плашки, подвал, СИЗ и текст) + кнопки шапки */
+.about-strip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+html.dark-theme:not(.workshop-mode) .footer {
+  background: #0f172a !important;
+  border-top: 1px solid #24324a !important;
+  color: #94a3b8 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-dept,
+html.dark-theme:not(.workshop-mode) .prof-card-iot,
+html.dark-theme:not(.workshop-mode) .prof-badge,
+html.dark-theme:not(.workshop-mode) .iot-pill,
+html.dark-theme:not(.workshop-mode) .status-pill,
+html.dark-theme:not(.workshop-mode) .progress-badge,
+html.dark-theme:not(.workshop-mode) .side-badge:not(.side-badge-ok) {
+  background: #1e293b !important;
+  color: #cbd5e1 !important;
+  border-color: #334155 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-cover-tag {
+  background: rgba(15, 23, 42, 0.86) !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-cover-sub {
+  color: #1e293b !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-cta,
+html.dark-theme:not(.workshop-mode) .quiz-ref-btn {
+  color: #60a5fa !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-meta-row,
+html.dark-theme:not(.workshop-mode) .meta-label {
+  color: #94a3b8 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-card-title,
+html.dark-theme:not(.workshop-mode) .ppe-opt-label,
+html.dark-theme:not(.workshop-mode) .ppe-showcase-text h4,
+html.dark-theme:not(.workshop-mode) .safety-subhead,
+html.dark-theme:not(.workshop-mode) .quiz-head-row h3,
+html.dark-theme:not(.workshop-mode) .checklist-header h3 {
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-card-photo,
+html.dark-theme:not(.workshop-mode) .ppe-opt-photo {
+  background: #1b273d !important;
+  border-color: #2f405c !important;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-card-conseq {
+  background: rgba(220, 38, 38, 0.14) !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+  color: #fecaca !important;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-card-conseq strong {
+  color: #fca5a5 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-trainer-head,
+html.dark-theme:not(.workshop-mode) .guest-account-hint,
+html.dark-theme:not(.workshop-mode) .quiz-case-explain,
+html.dark-theme:not(.workshop-mode) .acc-permit-card {
+  background: #182338 !important;
+  border-color: #2f405c !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-profile-card {
+  background: #141e30 !important;
+  border-color: #273752 !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-profile-name {
+  color: #f8fafc !important;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-profile-spec,
+html.dark-theme:not(.workshop-mode) .acc-profile-stats {
+  color: #cbd5e1 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-profile-spec strong,
+html.dark-theme:not(.workshop-mode) .acc-profile-stats strong {
+  color: #f8fafc !important;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-permit-title {
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-permit-ok {
+  color: #4ade80 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-permit-wait {
+  color: #fbbf24 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .info-risk {
+  background: rgba(217, 119, 6, 0.12) !important;
+  border-color: rgba(251, 191, 36, 0.3) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .info-forbidden,
+html.dark-theme:not(.workshop-mode) .info-emergency {
+  background: rgba(220, 38, 38, 0.12) !important;
+  border-color: rgba(248, 113, 113, 0.3) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .doc-change-status {
+  background: rgba(22, 163, 74, 0.2) !important;
+  color: #86efac !important;
+}
+
+/* v70: Тёмные обложки карточек профессий, белый strong в верхней полоске и тёмный гид */
+html.dark-theme:not(.workshop-mode) .about-top-strip strong,
+html.dark-theme:not(.workshop-mode) .onboarding-archive-bar strong,
+html.dark-theme:not(.workshop-mode) .feedback-banner strong,
+html.dark-theme:not(.workshop-mode) .shift-mode-bar strong {
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-theme-steelmaker {
+  --prof-accent: #fca5a5;
+  --prof-border: rgba(248, 113, 113, 0.48);
+  --prof-bg: linear-gradient(135deg, #5c161d 0%, #881b25 100%);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-theme-roller {
+  --prof-accent: #7dd3fc;
+  --prof-border: rgba(56, 189, 248, 0.48);
+  --prof-bg: linear-gradient(135deg, #103b5c 0%, #165687 100%);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-theme-mechanic {
+  --prof-accent: #5eead4;
+  --prof-border: rgba(45, 212, 191, 0.48);
+  --prof-bg: linear-gradient(135deg, #0f473e 0%, #146356 100%);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-theme-blast_furnace {
+  --prof-accent: #fdba74;
+  --prof-border: rgba(251, 146, 60, 0.48);
+  --prof-bg: linear-gradient(135deg, #612c0c 0%, #8f3f10 100%);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-theme-electrician {
+  --prof-accent: #a5b4fc;
+  --prof-border: rgba(129, 140, 248, 0.50);
+  --prof-bg: linear-gradient(135deg, #272b66 0%, #373d8f 100%);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-theme-belaz {
+  --prof-accent: #fde047;
+  --prof-border: rgba(251, 191, 36, 0.48);
+  --prof-bg: linear-gradient(135deg, #573f0c 0%, #805c10 100%);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-cover {
+  border: 1px solid var(--prof-border, rgba(148, 163, 184, 0.3));
+}
+
+html.dark-theme:not(.workshop-mode) .prof-emblem-box {
+  background: rgba(11, 17, 32, 0.86) !important;
+  border-color: var(--prof-border, rgba(148, 163, 184, 0.35)) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-cover-sub {
+  color: #e2e8f0 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .onboarding-card {
+  background: #221a09 !important;
+  border-color: #d97706 !important;
+  color: #fde68a !important;
+}
+
+html.dark-theme:not(.workshop-mode) .onboarding-title {
+  color: #fef3c7 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .onboarding-desc,
+html.dark-theme:not(.workshop-mode) #onbHintLine,
+html.dark-theme:not(.workshop-mode) #profOnbHintLine,
+html.dark-theme:not(.workshop-mode) #onbSkipBtn,
+html.dark-theme:not(.workshop-mode) #profOnbSkipBtn {
+  color: #fde68a !important;
+}
+
+/* =========================================================
+   v73: Интерактивная сцена тренажёра СИЗ на HD-фоне цеха
+   ========================================================= */
+.trainer-scene-stage {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  background: #0f172a;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+  min-height: 500px;
+  display: flex;
+  flex-direction: column;
+}
+
+.trainer-scene-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+}
+
+.trainer-scene-overlay {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.42) 0%,
+    rgba(15, 23, 42, 0.25) 50%,
+    rgba(15, 23, 42, 0.56) 100%
+  );
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.trainer-scene-overlay .ppe-opt-grid {
+  max-width: 720px;
+  width: 100%;
+  margin: auto;
+  gap: 12px;
+}
+
+.trainer-scene-stage .ppe-opt-photo {
+  height: 118px;
+}
+
+.trainer-bottom-slot {
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.trainer-question-pill {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 10px;
+  padding: 12px 15px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  border-left: 5px solid var(--primary);
+}
+
+.trainer-step-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--primary);
+  background: #e0ebff;
+  padding: 2px 8px;
+  border-radius: 5px;
+  margin-bottom: 5px;
+}
+
+.trainer-question-pill h4 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: #0f172a;
+  line-height: 1.38;
+}
+
+.trainer-scene-stage .ppe-opt-card {
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+.trainer-scene-stage .ppe-opt-card.correct {
+  background: #f0fdf4;
+}
+
+.trainer-scene-stage .ppe-opt-card.wrong {
+  background: #fef2f2;
+}
+
+.trainer-next-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.trainer-summary-card {
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.trainer-summary-card h4 {
+  margin: 0 0 6px;
+  font-size: 1.12rem;
+  color: var(--primary);
+}
+
+.trainer-summary-card p {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  color: #475569;
+}
+
+@media (max-width: 720px) {
+  .trainer-scene-overlay {
+    padding: 12px;
+    gap: 10px;
+  }
+  .trainer-question-pill {
+    padding: 10px 12px;
+  }
+  .trainer-question-pill h4 {
+    font-size: 0.92rem;
+  }
+}
+
+html.dark-theme:not(.workshop-mode) .trainer-question-pill,
+html.dark-theme:not(.workshop-mode) .trainer-summary-card {
+  background: rgba(19, 28, 46, 0.94) !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .trainer-question-pill h4,
+html.dark-theme:not(.workshop-mode) .trainer-summary-card h4 {
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .trainer-summary-card p {
+  color: #cbd5e1 !important;
+}
+
+html.workshop-mode .trainer-scene-bg {
+  display: none !important;
+}
+
+html.workshop-mode .trainer-scene-overlay {
+  background: #ffffff !important;
+}
+
+/* =========================================================
+   v74: Полная полировка тёмной темы (SOS, формы, почта, Чек-лист, ЧС, ИОТ, Плакат, Протокол, Стоп-право)
+   ========================================================= */
+html.dark-theme:not(.workshop-mode) .protocol-form {
+  background: #141e30 !important;
+  border-color: #273752 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .fb-label span,
+html.dark-theme:not(.workshop-mode) .protocol-form label span,
+html.dark-theme:not(.workshop-mode) .doc-card-top span,
+html.dark-theme:not(.workshop-mode) .sos-phone-num {
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .hazard-urgent-check {
+  color: #fca5a5 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .feedback-banner a {
+  color: #60a5fa !important;
+}
+
+html.dark-theme:not(.workshop-mode) .sos-phone-card {
+  background: #1b273d !important;
+  border-color: #2f405c !important;
+}
+
+html.dark-theme:not(.workshop-mode) .sos-hint-banner {
+  background: #221a09 !important;
+  border-color: #b45309 !important;
+  color: #fde68a !important;
+}
+
+html.dark-theme:not(.workshop-mode) .emerg-case-title,
+html.dark-theme:not(.workshop-mode) .transcript-details summary {
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .emerg-case-cause {
+  background: rgba(220, 38, 38, 0.14) !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+  color: #fecaca !important;
+}
+
+html.dark-theme:not(.workshop-mode) .chk-critical-badge,
+html.dark-theme:not(.workshop-mode) .stop-case-tag {
+  background: rgba(220, 38, 38, 0.22) !important;
+  color: #fca5a5 !important;
+  border: 1px solid rgba(248, 113, 113, 0.35) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .shift-time-badge {
+  background: #1e3a5f !important;
+  color: #93c5fd !important;
+  border-color: #2f405c !important;
+}
+
+html.dark-theme:not(.workshop-mode) .doc-size-badge,
+html.dark-theme:not(.workshop-mode) .doc-size-tag,
+html.dark-theme:not(.workshop-mode) .poster-fmt-btn:not(.active) {
+  background: #1b273d !important;
+  color: #e2e8f0 !important;
+  border-color: #2f405c !important;
+}
+
+/* Бумажные документы (Плакат и Демо-протокол) всегда белые с тёмным текстом даже в тёмной теме */
+html.dark-theme:not(.workshop-mode) .poster-sheet,
+html.dark-theme:not(.workshop-mode) .protocol-sheet {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .poster-sheet h2,
+html.dark-theme:not(.workshop-mode) .poster-sheet h3,
+html.dark-theme:not(.workshop-mode) .poster-sheet h4,
+html.dark-theme:not(.workshop-mode) .poster-sheet p,
+html.dark-theme:not(.workshop-mode) .poster-sheet li,
+html.dark-theme:not(.workshop-mode) .poster-sheet span,
+html.dark-theme:not(.workshop-mode) .poster-sheet div,
+html.dark-theme:not(.workshop-mode) .protocol-sheet div,
+html.dark-theme:not(.workshop-mode) .protocol-sheet td,
+html.dark-theme:not(.workshop-mode) .protocol-sheet strong,
+html.dark-theme:not(.workshop-mode) .protocol-sheet span {
+  color: #0f172a !important;
+}
+
+html.dark-theme:not(.workshop-mode) .poster-sheet .poster-top-badge,
+html.dark-theme:not(.workshop-mode) .poster-sheet .poster-risk-pill,
+html.dark-theme:not(.workshop-mode) .poster-sheet .poster-risk-badge {
+  color: #ffffff !important;
+}
+
+html.dark-theme:not(.workshop-mode) .poster-sheet .poster-box {
+  background: #f8fafc !important;
+}
+
+html.dark-theme:not(.workshop-mode) .protocol-sheet .protocol-demo-stamp {
+  color: #991b1b !important;
+}
+
+html.dark-theme:not(.workshop-mode) .poster-sheet .brand-logo-img,
+html.dark-theme:not(.workshop-mode) .protocol-sheet .brand-logo-img,
+html.dark-theme:not(.workshop-mode) .protocol-sheet img {
+  filter: none !important;
+}
+
+/* v85: результаты глобального поиска в тёмной теме (карточки были светло-серыми) */
+html.dark-theme:not(.workshop-mode) .global-search-item {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .global-search-item:hover {
+  background: #1b273d !important;
+  border-color: #3b82f6 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .global-search-badge {
+  background: #1e3a5f !important;
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .global-search-item mark {
+  background: #facc15 !important;
+  color: #0f172a !important;
+}
+
+.risk-head-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Фиксированная нижняя панель на телефоне внутри экрана профессии */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .header-burger-btn {
+    display: none !important;
+  }
+
+  body.has-bottom-nav .main-content {
+    padding-bottom: 24px;
+  }
+
+  body.has-bottom-nav .footer {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-bottom-nav:not([hidden]) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 85;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: #ffffff;
+    border-top: 1px solid #cbd5e1;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mbn-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: none;
+    background: transparent;
+    padding: 6px 2px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    min-height: 50px;
+  }
+
+  .mbn-btn .ico {
+    width: 19px;
+    height: 19px;
+  }
+
+  .mbn-btn.active {
+    color: var(--primary);
+    background: #eff6ff;
+  }
+}
+
+/* Вкладки и карточки «Знаки цеха, LOTO и Стоп-право» */
+.safety-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.safety-tab-btn {
+  flex: 1 1 auto;
+  border: none;
+  background: transparent;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.safety-tab-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.safety-subhead {
+  margin: 14px 0 8px;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.safety-subhead:first-child {
+  margin-top: 0;
+}
+
+.pipe-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.pipe-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border-left: 6px solid var(--pipe-color, #2563eb);
+}
+
+.pipe-card strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+
+.pipe-card-meaning {
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.pipe-card p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.38;
+}
+
+.signal-list,
+.loto-steps-list,
+.loto-prof-grid,
+.stop-cases-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.signal-item,
+.loto-step-item,
+.loto-prof-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #f8fafc;
+}
+
+.signal-item-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.signal-badge {
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+.signal-badge.danger {
+  background: #dc2626;
+}
+
+.signal-badge.warn {
+  background: #d97706;
+}
+
+.loto-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #ffffff;
+}
+
+.loto-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.82rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stop-case-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  background: #ffffff;
+}
+
+.stop-case-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #991b1b;
+  background: #fee2e2;
+  padding: 2px 8px;
+  border-radius: 5px;
+  margin-bottom: 6px;
+}
+
+.stop-case-q {
+  margin: 0 0 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+/* Охота на риски (Сообщить об опасности) */
+.hazard-form {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.hazard-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.hazard-form select,
+.hazard-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  background: #ffffff;
+}
+
+.hazard-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hazard-urgent-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #991b1b;
+  cursor: pointer;
+}
+
+.hazard-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+}
+
+.hazard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hazard-card {
+  border: 1px solid var(--border);
+  border-left: 4px solid #d97706;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #ffffff;
+}
+
+.hazard-card.urgent {
+  border-left-color: #dc2626;
+  background: #fffafa;
+}
+
+.hazard-card.resolved {
+  border-left-color: #16a34a;
+  opacity: 0.78;
+}
+
+.hazard-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 0.8rem;
+}
+
+.hazard-status-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.hazard-card.urgent .hazard-status-pill {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.hazard-card.resolved .hazard-status-pill {
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* Электронный вкладыш по ОТ в профиле работника */
+.acc-permit-card {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px dashed #94a3b8;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.acc-permit-title {
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.acc-permit-ok {
+  color: #166534;
+  font-weight: 700;
+}
+
+.acc-permit-wait {
+  color: #b45309;
+  font-weight: 700;
+}
+
+/* Улучшение переноса длинных строк на экранах ~320px и при 200% масштабе текста */
+.prof-title-h1,
+.prof-badge,
+.iot-pill,
+.doc-card-top,
+.global-search-title,
+.stage-head h3,
+.about-hero-title {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .pipe-grid,
+  .hazard-form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 380px) {
+  .header-actions {
+    gap: 4px;
+  }
+  .header-actions .btn {
+    padding: 0 8px;
+    font-size: 0.78rem;
+  }
+  .prof-badge {
+    white-space: normal;
+    text-align: left;
+  }
+  .dash-metrics {
+    gap: 6px;
+  }
+  .dash-metric {
+    padding: 7px 8px;
+  }
+  .dash-metric strong {
+    font-size: 0.86rem;
+  }
+}
+
+/* =========================================================
+   v89: нижние кнопки карточки статуса — поровну, компактные подписи на телефоне
+   ========================================================= */
+.hero-dashboard .dash-footer-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.hero-dashboard .dash-footer-actions .btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ns-short,
+.lbl-short {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .ns-long,
+  .lbl-long {
+    display: none;
+  }
+  .ns-short,
+  .lbl-short {
+    display: inline;
+  }
+  .hero-dashboard .dash-next-step {
+    text-align: center;
+    padding: 9px 11px;
+    font-size: 0.8rem;
+  }
+  .hero-dashboard .dash-footer-actions .btn {
+    padding: 9px 8px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+}
+
+/* =========================================================
+   v90: нажимаемые плитки статуса с иконками, иконки на кнопках,
+   крупнее микротекст на телефоне, тап-зоны подвала
+   ========================================================= */
+.dash-metric {
+  position: relative;
+  font-family: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.dash-metric:hover {
+  background: rgba(0, 18, 46, 0.55);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.dash-metric:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.dash-metric-ico {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  color: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+
+.dash-metric-ico .ico {
+  width: 15px;
+  height: 15px;
+}
+
+.dash-metric strong {
+  padding-right: 16px;
+}
+
+.dash-next-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ns-ico {
+  display: inline-flex;
+  flex: none;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.ns-ico .ico {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.dash-footer-actions .btn {
+  gap: 6px;
+}
+
+.btn-hero-light-sm {
+  background: #ffffff;
+  color: var(--primary);
+  padding: 8px 13px;
+  font-size: 0.83rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-hero-light-sm:hover {
+  background: #e2e8f0;
+}
+
+.footer a,
+.footer .link-btn {
+  display: inline-block;
+  padding: 5px 2px;
+}
+
+@media (max-width: 600px) {
+  .hero-dashboard .dash-head {
+    display: block;
+    position: relative;
+  }
+
+  #heroDashboard .dash-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  #heroDashboard .dash-title-line {
+    padding-right: 56px;
+  }
+
+  #heroGuestBox .dash-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .iot-flag {
+    display: none;
+  }
+
+  .hero-dashboard .dash-metric span {
+    font-size: 0.78rem;
+  }
+
+  .hero-dashboard .dash-iot-line,
+  .hero-dashboard .dash-journal-mini {
+    font-size: 0.76rem;
+  }
+
+  .hero-dashboard .dash-worker-sub {
+    font-size: 0.8rem;
+  }
+
+  .hero-dashboard .dash-next-step {
+    justify-content: center;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .dash-metric strong {
+    font-size: 0.92rem;
+  }
+
+  .header-actions .btn {
+    min-height: 40px !important;
+  }
+
+  .header-actions .btn-search-ico {
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+  }
+}
+
+/* =========================================================
+   v91: карточки профессий компактнее на телефоне (описание под «?»),
+   светлый синий текст в тёмной теме у кнопки раздела и меню
+   ========================================================= */
+html.dark-theme:not(.workshop-mode) .mobile-drawer-text small {
+  color: #94a3b8 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .mobile-drawer-text strong,
+html.dark-theme:not(.workshop-mode) .mobile-drawer-btn .hamburger-ico {
+  color: #93c5fd !important;
+}
+
+.prof-card:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.prof-card-badges {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.prof-card-help {
+  display: none;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--primary);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  line-height: 1;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-help {
+  background: #1b273d !important;
+  color: #93c5fd !important;
+  border-color: #334155 !important;
+}
+
+@media (max-width: 600px) {
+  .prof-card-help {
+    display: inline-flex;
+    margin-left: auto;
+    order: 1;
+  }
+
+  .prof-card-dept {
+    min-width: 0;
+    max-width: calc(100% - 36px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .prof-card-badges {
+    flex-basis: 100%;
+    order: 2;
+  }
+
+  .prof-card-desc {
+    display: none;
+  }
+
+  .prof-card.prof-card-open .prof-card-desc {
+    display: block;
+  }
+}
+
+/* =========================================================
+   v92: белый символ бренда в тёмной теме на телефоне, отступ у %
+   v93: название профессии поднято под цветную плашку на ПК и телефоне
+        (порядок задан в разметке карточки, CSS-порядок убран)
+   ========================================================= */
+html.dark-theme:not(.workshop-mode) .brand-symbol-mobile {
+  filter: brightness(0) invert(1);
+}
+
+@media (max-width: 600px) {
+  #heroDashboard .dash-badge {
+    top: -4px;
+  }
+
+  .hero-dashboard .dash-head {
+    padding-bottom: 4px;
+  }
+
+  .hero-dashboard .dash-prof-sub {
+    margin-top: 8px;
+  }
+}
+
+/* =========================================================
+   v94: чип «Моя специальность» — внутри цветной плашки карточки,
+   видимая синяя обводка выбранной карточки в тёмной теме
+   ========================================================= */
+html.dark-theme:not(.workshop-mode) .prof-card-my-badge {
+  background: rgba(15, 23, 42, 0.86) !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-mine {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.55), var(--shadow-sm) !important;
+}
+
+/* =========================================================
+   v98: окно быстрого поиска закреплено у верха экрана,
+   список результатов не меняет высоту скачками
+   ========================================================= */
+dialog#globalSearchDialog {
+  position: fixed;
+  top: 9vh;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+}
+
+dialog#globalSearchDialog .global-search-list {
+  min-height: 0;
+}
+
+/* =========================================================
+   v100: Мобильный UX-апгрейд (320px/375px), форма профиля,
+         тач-зоны, контраст на hero и кнопка карточки без вложенности
+   ========================================================= */
+button.prof-card-cta {
+  background: none;
+  border: 0;
+  padding: 6px 0 2px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Контраст второстепенных подписей на синем фоне hero */
+.hero-dashboard .dash-kicker,
+.hero-dashboard .dash-iot-line,
+.hero-dashboard .dash-journal-mini,
+.hero-dashboard .dash-metric span {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* Удобная форма смены специальности в окне «Профиль работника» */
+@media (max-width: 600px) {
+  .acc-change-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  #accChangeProfSelect {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: 42px;
+    text-overflow: ellipsis;
+  }
+
+  #accSaveProfBtn {
+    width: 100%;
+    min-height: 42px;
+  }
+
+  /* Компактнее первый экран на телефоне, чтобы статус обучения помещался лучше */
+  .hero-top-strip {
+    padding: 8px 12px;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .hero {
+    padding: 16px 14px;
+    gap: 14px;
+  }
+
+  .hero-lead {
+    font-size: 0.9rem;
+    line-height: 1.4;
+    margin-bottom: 12px;
+  }
+
+  /* Увеличение зон нажатия пальцем (>= 44px) на мобильных экранах */
+  .about-top-strip .btn,
+  .risk-chip,
+  .guest-cta-row .btn,
+  .checklist-actions .btn,
+  #resetTrainerBtn,
+  #restartQuizBtn,
+  .feedback-banner .btn,
+  .prof-card-cta {
+    min-height: 44px;
+  }
+
+  .prof-card-cta {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .prof-card-help {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 0.94rem;
+  }
+
+  .prof-card-dept {
+    max-width: calc(100% - 52px);
+  }
+
+  .ppe-opt-zoom-btn {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  .feedback-banner a,
+  .footer a,
+  .footer .link-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 4px;
+    min-height: 44px;
+  }
+
+  .checklist li {
+    min-height: 48px;
+    padding: 12px;
+  }
+
+  .checklist li input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+}
+
+/* Отступ снизу внутри профессии на мобильном, чтобы нижняя панель не перекрывала контент */
+@media (max-width: 820px) {
+  #professionScreen {
+    padding-bottom: 16px;
+  }
+}
+
+/* Починка карточки «Статус обучения» на узких экранах 320px */
+@media (max-width: 380px) {
+  .hero {
+    padding: 14px 10px;
+  }
+
+  .hero-dashboard {
+    padding: 12px 10px;
+  }
+
+  .hero-dashboard .dash-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .hero-dashboard .dash-metric {
+    padding: 7px 6px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .hero-dashboard .dash-metric strong {
+    font-size: 0.8rem !important;
+    padding-right: 14px;
+    line-height: 1.15;
+  }
+
+  .hero-dashboard .dash-metric span {
+    font-size: 0.68rem !important;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .hero-dashboard .dash-metric-ico {
+    top: 6px;
+    right: 6px;
+  }
+
+  .hero-dashboard .dash-footer-actions {
+    gap: 6px;
+  }
+
+  .hero-dashboard .dash-footer-actions .btn {
+    padding: 8px 6px;
+    font-size: 0.74rem;
+    min-width: 0;
+    min-height: 38px;
+  }
+}
+
+/* =========================================================
+   v102: Разгрузка карточек и шапки профессии (бейдж разряда,
+         единая кнопка «?» и сворачиваемые детали инструктажа)
+   ========================================================= */
+.prof-card-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.prof-card-head-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+
+.prof-rank-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: #e8effa;
+  color: var(--primary);
+  border: 1px solid #cbd5e1;
+  white-space: nowrap;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-rank-badge {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.35);
+}
+
+.prof-card-help {
+  display: inline-flex !important;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  flex: 0 0 auto;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.prof-card.prof-card-open .prof-card-help {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  border-color: var(--primary) !important;
+}
+
+@media (max-width: 600px) {
+  .prof-card-help {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.prof-card-details {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  font-size: 0.84rem;
+}
+
+.prof-card.prof-card-open .prof-card-details {
+  display: flex;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-details {
+  background: #0f172a;
+  border-color: #273752;
+}
+
+.prof-card-details-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.prof-card-details .prof-card-dept {
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+}
+
+.prof-card-details .prof-card-desc {
+  display: block !important;
+  margin: 0;
+}
+
+.prof-card-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+/* Шапка внутри профессии */
+.prof-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.prof-info-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.prof-info-toggle-btn:hover {
+  background: #eef2ff;
+  border-color: #93c5fd;
+}
+
+.prof-info-toggle-btn.is-open {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.prof-q-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: var(--primary);
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+.prof-info-toggle-btn.is-open .prof-q-circle {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-info-toggle-btn {
+  background: #1b273d;
+  border-color: #334155;
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-info-toggle-btn.is-open {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-q-circle {
+  background: #0f172a;
+  color: #93c5fd;
+}
+
+.prof-header-details {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-header-details {
+  background: #0f172a;
+  border-color: #273752;
+}
+
+.prof-details-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.prof-dept-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-dept-pill {
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
+/* Компактные переключатели «Когда и кто проводит» и «Главный акцент» */
+.briefing-extra-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.briefing-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.briefing-toggle-pill:hover {
+  border-color: #93c5fd;
+  background: #f8fafc;
+}
+
+.briefing-toggle-pill.is-open {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.briefing-toggle-pill .pill-chevron {
+  font-size: 0.78rem;
+  transition: transform 0.15s ease;
+}
+
+.briefing-toggle-pill.is-open .pill-chevron {
+  transform: rotate(180deg);
+}
+
+html.dark-theme:not(.workshop-mode) .briefing-toggle-pill {
+  background: #131c2e;
+  border-color: #273752;
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .briefing-toggle-pill.is-open {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+/* =========================================================
+   v106: Плавные аккордеоны (0fr -> 1fr), переключение разделов,
+         модальные окна и тактильный отклик кнопок
+   ========================================================= */
+.prof-card-details {
+  display: grid !important;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  pointer-events: none;
+  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.22s ease;
+}
+
+.prof-card.prof-card-open .prof-card-details {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.prof-card-details-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.prof-card-details-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  font-size: 0.84rem;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-details-box {
+  background: #0f172a;
+  border-color: #273752;
+}
+
+.prof-accordion-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-bottom: 0;
+  pointer-events: none;
+  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.22s ease,
+              margin-bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              margin-top 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.prof-accordion-wrap.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-bottom: 10px;
+  pointer-events: auto;
+}
+
+.prof-accordion-top {
+  margin-top: 0;
+}
+
+.prof-accordion-top.open {
+  margin-top: 10px;
+  margin-bottom: 0;
+}
+
+.prof-accordion-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.prof-accordion-wrap .prof-header-details {
+  margin-top: 0;
+}
+
+.prof-accordion-wrap .briefing-meta-bar,
+.prof-accordion-wrap .briefing-focus-box {
+  margin-bottom: 0;
+}
+
+/* Плавное появление контента при переключении разделов */
+@keyframes panelFadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.content-panel.active {
+  animation: panelFadeInUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Плавное открытие модальных окон */
+dialog.dialog[open] {
+  animation: dialogPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dialogPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Живой отклик на нажатия кнопок, вкладок и карточек */
+.btn,
+.side-btn,
+.filter-chip,
+.briefing-btn,
+.mbn-btn,
+.quiz-opt,
+.trainer-option-card,
+.prof-card-help,
+.prof-info-toggle-btn,
+.briefing-toggle-pill,
+.dash-metric {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.18s ease,
+              border-color 0.18s ease,
+              color 0.18s ease,
+              box-shadow 0.18s ease;
+}
+
+.btn:active:not(:disabled),
+.side-btn:active,
+.filter-chip:active,
+.briefing-btn:active,
+.mbn-btn:active,
+.prof-card-help:active,
+.prof-info-toggle-btn:active,
+.briefing-toggle-pill:active,
+.dash-metric:active {
+  transform: scale(0.97);
+}
+
+/* Защита для пользователей с отключённой анимацией в ОС */
+@media (prefers-reduced-motion: reduce) {
+  .prof-card-details,
+  .prof-accordion-wrap,
+  .content-panel.active,
+  dialog.dialog[open],
+  .btn,
+  .side-btn,
+  .filter-chip,
+  .briefing-btn,
+  .mbn-btn,
+  .quiz-opt,
+  .trainer-option-card,
+  .prof-card-help,
+  .prof-info-toggle-btn,
+  .briefing-toggle-pill,
+  .dash-metric {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* =========================================================
+   v107: SOS крестик, эмблема без белого фона на главной,
+         инструктажи внутри вкладки видео, профиль с фото и анимации
+   ========================================================= */
+/* 1. Контрастный крестик в красной шапке SOS */
+.dialog-sos .btn-close {
+  background: rgba(255, 255, 255, 0.24) !important;
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+.dialog-sos .btn-close:hover {
+  background: rgba(255, 255, 255, 0.38) !important;
+}
+
+/* 2. Чистая эмблема профессии на главной (в Статусе обучения) без белого фона */
+.dash-prof-emblem {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  color: var(--prof-accent, #002f6c);
+  box-shadow: 0 2px 8px rgba(0, 20, 50, 0.18);
+}
+
+html.dark-theme:not(.workshop-mode) .dash-prof-emblem {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.dash-prof-emblem svg {
+  width: 28px;
+  height: 28px;
+}
+
+@media (max-width: 600px) {
+  .dash-prof-emblem {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+  }
+  .dash-prof-emblem svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* 3. Выбор инструктажа внутри вкладки Видео-инструктаж */
+.briefing-selector-inside {
+  margin-bottom: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+}
+
+html.dark-theme:not(.workshop-mode) .briefing-selector-inside {
+  background: #0f172a;
+  border-color: #273752;
+}
+
+.briefing-selector-inside h3 {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+}
+
+.briefing-content-wrap.briefing-anim {
+  animation: panelFadeInUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Анимация карточек при фильтрации тегами и формы оценки при выборе звёздочки */
+.prof-card.prof-card-anim {
+  animation: panelFadeInUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#feedbackFormWrap:not([hidden]) {
+  animation: panelFadeInUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.star-btn {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.18s ease,
+              border-color 0.18s ease,
+              box-shadow 0.18s ease;
+}
+
+.star-btn:active {
+  transform: scale(0.95);
+}
+
+/* 4. Обновлённый Профиль работника: фото, расширенный статус и чистое оформление */
+.acc-profile-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.acc-avatar-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  width: 88px;
+}
+
+.acc-avatar-img {
+  width: 84px;
+  height: 84px;
+  border-radius: 14px;
+  object-fit: contain;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  padding: 4px;
+}
+
+.acc-avatar-img.is-custom-photo {
+  object-fit: cover;
+  padding: 0;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-avatar-img {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+.acc-avatar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  justify-content: center;
+}
+
+.acc-avatar-btn {
+  flex: 1;
+  min-height: 28px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.acc-avatar-btn:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.acc-avatar-btn-clear {
+  flex: 0 0 28px;
+  padding: 3px 0;
+  color: #dc2626;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-avatar-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-avatar-btn:hover {
+  background: #273752;
+  border-color: #60a5fa;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-avatar-btn-clear {
+  color: #f87171;
+}
+
+.acc-profile-id {
+  flex: 1;
+  min-width: 0;
+}
+
+.acc-spec-chip {
+  display: inline-block;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--primary);
+}
+
+.acc-dept-sub {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-spec-chip {
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-dept-sub {
+  color: #94a3b8;
+}
+
+.acc-progress-bar {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  margin: 12px 0 10px;
+}
+
+.acc-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22c55e, #16a34a);
+  transition: width 0.35s ease;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-progress-bar {
+  background: #1e293b;
+}
+
+.acc-status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.acc-status-tile {
+  padding: 8px 9px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.acc-status-tile span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.acc-status-tile strong {
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+.acc-status-tile.is-ok {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.acc-status-tile.is-ok strong {
+  color: #15803d;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-status-tile {
+  background: #0f172a;
+  border-color: #273752;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-status-tile span {
+  color: #94a3b8;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-status-tile strong {
+  color: #f1f5f9;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-status-tile.is-ok {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(74, 222, 128, 0.4);
+}
+
+html.dark-theme:not(.workshop-mode) .acc-status-tile.is-ok strong {
+  color: #4ade80;
+}
+
+.acc-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.acc-meta-pill {
+  font-size: 0.78rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.acc-meta-pill strong {
+  color: var(--text);
+}
+
+html.dark-theme:not(.workshop-mode) .acc-meta-pill {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-meta-pill strong {
+  color: #f8fafc;
+}
+
+@media (max-width: 480px) {
+  .acc-profile-hero {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .acc-profile-top {
+    justify-content: center;
+    gap: 10px;
+  }
+  .acc-status-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .acc-status-tile {
+    padding: 7px 6px;
+  }
+  .acc-status-tile span {
+    font-size: 0.68rem;
+  }
+  .acc-status-tile strong {
+    font-size: 0.74rem;
+  }
+  .acc-meta-pills {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .briefing-content-wrap.briefing-anim,
+  .prof-card.prof-card-anim,
+  #feedbackFormWrap:not([hidden]) {
+    animation: none !important;
+  }
+}
+
+/* =========================================================
+   v107 (часть 2): Пошаговый тест — выбор режима (Обучение / Экзамен),
+                   карточка вопроса, итоги и разбор ошибок (светлая + тёмная + мобильная)
+   ========================================================= */
+.quiz-mode-picker {
+  padding: 16px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  animation: panelFadeInUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-mode-picker {
+  background: #0f172a;
+  border-color: #273752;
+}
+
+.quiz-mode-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.quiz-mode-intro strong {
+  font-size: 1rem;
+  color: var(--primary);
+}
+
+.quiz-mode-intro span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-mode-intro strong {
+  color: #f1f5f9;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-mode-intro span {
+  color: #94a3b8;
+}
+
+.quiz-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.quiz-mode-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.quiz-mode-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 6px 18px rgba(0, 47, 108, 0.1);
+}
+
+.quiz-mode-card:active {
+  transform: scale(0.98);
+}
+
+.quiz-mode-card strong {
+  font-size: 0.96rem;
+  color: var(--primary);
+}
+
+.quiz-mode-card p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.quiz-mode-cta {
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.quiz-mode-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #e8effa;
+  color: var(--primary);
+}
+
+.quiz-mode-badge-exam {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-mode-card {
+  background: #131c2e;
+  border-color: #273752;
+  color: #f1f5f9;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-mode-card:hover {
+  border-color: #3b82f6;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-mode-card strong,
+html.dark-theme:not(.workshop-mode) .quiz-mode-cta {
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-mode-card p {
+  color: #cbd5e1;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-mode-badge {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-mode-badge-exam {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
+.quiz-step-card {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  animation: panelFadeInUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-step-card {
+  background: #131c2e;
+  border-color: #273752;
+}
+
+.quiz-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.quiz-step-counter {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-step-counter {
+  color: #cbd5e1;
+}
+
+.quiz-step-mode-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: #e8effa;
+  color: var(--primary);
+}
+
+.quiz-step-mode-pill.is-exam {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-step-mode-pill {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-step-mode-pill.is-exam {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+}
+
+.quiz-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.quiz-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+  transition: width 0.28s ease;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-progress-track {
+  background: #1e293b;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-progress-fill {
+  background: #3b82f6;
+}
+
+.quiz-step-question {
+  margin: 12px 0;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-step-question {
+  color: #f8fafc;
+}
+
+.quiz-step-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quiz-option.selected {
+  border-color: var(--primary) !important;
+  background: #eff6ff !important;
+  box-shadow: 0 0 0 2px rgba(0, 47, 108, 0.16);
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-option.selected {
+  border-color: #60a5fa !important;
+  background: rgba(59, 130, 246, 0.22) !important;
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.3);
+}
+
+.quiz-step-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.quiz-next-btn {
+  min-height: 40px;
+  padding: 9px 18px;
+}
+
+.quiz-score-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.quiz-score-badge {
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.quiz-score.is-failed .quiz-score-badge {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-score-badge {
+  background: rgba(34, 197, 94, 0.22);
+  color: #4ade80;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-score.is-failed .quiz-score-badge {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+}
+
+.quiz-score-main {
+  font-size: 1.05rem;
+  margin-bottom: 4px;
+}
+
+.quiz-score-hint {
+  font-size: 0.86rem;
+  opacity: 0.9;
+}
+
+.quiz-perfect-note {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  color: #166534;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-perfect-note {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(74, 222, 128, 0.4);
+  color: #4ade80;
+}
+
+.quiz-errors-review {
+  margin-top: 16px;
+}
+
+.quiz-errors-review h4 {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  color: var(--primary);
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-errors-review h4 {
+  color: #f1f5f9;
+}
+
+.quiz-errors-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quiz-error-card {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #fecaca;
+  background: #fffafa;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-error-card {
+  background: #141e30;
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+.quiz-error-q {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-error-q {
+  color: #f8fafc;
+}
+
+.quiz-error-ans {
+  font-size: 0.83rem;
+}
+
+.quiz-error-ans.is-wrong span {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.quiz-error-ans.is-correct span {
+  color: #16a34a;
+  font-weight: 700;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-error-ans {
+  color: #cbd5e1;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-error-ans.is-wrong span {
+  color: #fca5a5;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-error-ans.is-correct span {
+  color: #4ade80;
+}
+
+.quiz-error-explain {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-error-explain {
+  color: #cbd5e1;
+}
+
+@media (max-width: 600px) {
+  .quiz-mode-grid {
+    grid-template-columns: 1fr;
+  }
+  .quiz-next-btn {
+    width: 100%;
+  }
+}
+
+/* =========================================================
+   v108: Фикс поиска по центру, крестик SOS, единая высота карточек
+         и воздух у кнопки, шире профиль + крупнее аватарка, 3-я карточка Стоп-права
+   ========================================================= */
+/* 1. Поиск всегда строго по центру во время анимации открытия */
+dialog#globalSearchDialog {
+  left: 0;
+  right: 0;
+  top: 9vh;
+  transform: none;
+  margin: 0 auto;
+}
+
+/* 2. Контрастный крестик в красной шапке SOS (верный селектор .dialog-header-sos) */
+#sosDialog .btn-close,
+.dialog-header-sos .btn-close {
+  background: rgba(255, 255, 255, 0.28) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+#sosDialog .btn-close:hover,
+.dialog-header-sos .btn-close:hover {
+  background: #ffffff !important;
+  color: #dc2626 !important;
+}
+
+/* 3–4. Единый размер закрытых карточек профессий и чёткий отступ перед кнопкой */
+@media (min-width: 601px) {
+  .prof-card {
+    min-height: 278px;
+  }
+}
+
+.prof-card-footer-row {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-footer-row {
+  border-top-color: rgba(148, 163, 184, 0.16);
+}
+
+/* 5. Более широкий профиль работника и крупнее аватарка / фото */
+dialog#accountDialog.dialog-wide {
+  width: min(680px, calc(100vw - 24px));
+}
+
+.acc-avatar-box {
+  width: 112px;
+}
+
+.acc-avatar-img {
+  width: 108px;
+  height: 108px;
+  border-radius: 16px;
+}
+
+@media (max-width: 600px) {
+  dialog#accountDialog.dialog-wide {
+    width: calc(100vw - 16px);
+  }
+  .acc-avatar-box {
+    width: 102px;
+  }
+  .acc-avatar-img {
+    width: 98px;
+    height: 98px;
+  }
+}
+
+/* 6. Сетка 3 карточек режимов теста (Обучение / Экзамен / Стоп-право) */
+.quiz-mode-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.quiz-mode-badge-stop {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-mode-badge-stop {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+}
+
+@media (max-width: 780px) {
+  .quiz-mode-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================
+   v110: Роли (Работник / Мастер / ОТиПБ / Админ), заявки,
+         30-дневный цикл экзамена и ежедневный чек-лист
+   ========================================================= */
+.acc-role-hint {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #92400e;
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.acc-pending-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  color: #78350f;
+  font-size: 0.83rem;
+  line-height: 1.4;
+}
+
+.acc-profile-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.acc-role-badge,
+.admin-badge.role-worker,
+.admin-badge.role-master,
+.admin-badge.role-ot,
+.admin-badge.is-pending {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.acc-role-badge.role-worker,
+.admin-badge.role-worker {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.acc-role-badge.role-master,
+.admin-badge.role-master {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.acc-role-badge.role-ot,
+.admin-badge.role-ot {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.admin-badge.is-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.admin-pending-box {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+}
+
+.admin-pending-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+  color: #78350f;
+  font-size: 0.88rem;
+}
+
+.admin-pending-card {
+  border-color: #fcd34d !important;
+  background: #ffffff;
+}
+
+.admin-check-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Кабинет мастера / ОТиПБ: контроль работников */
+.team-lock-card {
+  padding: 16px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+}
+
+.team-lock-card.is-waiting {
+  background: #fffbeb;
+  border-color: #f59e0b;
+  color: #78350f;
+}
+
+.team-lock-card h4 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  color: var(--primary);
+}
+
+.team-lock-card.is-waiting h4 {
+  color: #92400e;
+}
+
+.team-scope-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.team-head-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.team-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.team-kpi-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.team-kpi-card strong {
+  font-size: 1.15rem;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.team-kpi-card span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.team-kpi-card.is-ok {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.team-kpi-card.is-ok strong {
+  color: #15803d;
+}
+
+.team-kpi-card.is-warn {
+  border-color: #fca5a5;
+  background: #fef2f2;
+}
+
+.team-kpi-card.is-warn strong {
+  color: #b91c1c;
+}
+
+.team-filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.team-filters-bar input,
+.team-filters-bar select {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.team-filters-bar input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.team-filters-bar select {
+  flex: 0 1 190px;
+  min-width: 0;
+}
+
+.team-workers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 50vh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.team-worker-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  transition: border-color 0.16s ease;
+}
+
+.team-worker-card.is-ready {
+  border-left: 4px solid var(--success);
+}
+
+.team-worker-card.is-pending {
+  border-left: 4px solid #f59e0b;
+}
+
+.team-worker-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.team-worker-name {
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--text);
+}
+
+.team-worker-meta {
+  font-size: 0.77rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.team-admission-pill {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.team-admission-pill.is-ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.team-admission-pill.is-bad {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.team-worker-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 0.9fr;
+  gap: 8px;
+}
+
+.team-metric-cell {
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 7px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.team-metric-lbl {
+  font-size: 0.71rem;
+  color: var(--muted);
+}
+
+.team-pill {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.team-pill.is-ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.team-pill.is-warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.team-pill.is-bad {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.team-sub-note {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 3px;
+  line-height: 1.3;
+}
