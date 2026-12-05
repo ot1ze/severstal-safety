@@ -1431,11 +1431,22 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", () => switchSection(btn.dataset.section, true));
   });
 
+  // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
+  function getBriefingVideo(prof, briefingId) {
+    if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
+      return `${prof.briefingVideos[briefingId]}?v=164`;
+    }
+    if (briefingId === "vvodny") {
+      return "media/videos/vvodny.mp4?v=164";
+    }
+    return null;
+  }
+
   // 4. 5 кнопок видов инструктажей (с явной маркировкой: есть видео / только текст)
   function renderBriefingButtons() {
     briefingButtons.innerHTML = "";
     data.briefingTypes.forEach((bType) => {
-      const hasVideo = bType.id === "vvodny";
+      const hasVideo = Boolean(getBriefingVideo(currentProfession, bType.id));
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className =
@@ -1532,20 +1543,32 @@ document.addEventListener("DOMContentLoaded", () => {
     const focusText = currentProfession.briefingFocus[currentBriefing.id] || "";
     briefingFocusBox.innerHTML = `<strong>Главный акцент этого инструктажа:</strong> ${focusText}`;
 
-    if (currentBriefing.id === "vvodny") {
+    const videoSrc = getBriefingVideo(currentProfession, currentBriefing.id);
+    if (videoSrc) {
       briefingStatusPill.textContent = "Видеоролик доступен";
-      const videoSrc = "media/videos/vvodny.mp4?v=163";
       const posterSrc = `media/scenes/${currentProfession.id}.webp`;
       if (briefingVideo.getAttribute("poster") !== posterSrc) {
         briefingVideo.setAttribute("poster", posterSrc);
       }
       if (briefingVideo.getAttribute("src") !== videoSrc) {
+        briefingVideo.pause();
         briefingVideo.setAttribute("src", videoSrc);
+        briefingVideo.load();
       }
       videoPlayerWrap.hidden = false;
       videoPlaceholderWrap.hidden = true;
-      videoTranscriptBox.hidden = false;
-      videoTranscriptBody.innerHTML = data.vvodnyTranscript.map((line) => `<p>${line}</p>`).join("");
+
+      // Текстовая расшифровка видео (профессиональная для первичного или общая для вводного)
+      const profTranscript =
+        currentProfession.briefingTranscripts &&
+        currentProfession.briefingTranscripts[currentBriefing.id];
+      const transcriptLines = profTranscript || (currentBriefing.id === "vvodny" ? data.vvodnyTranscript : null);
+      if (Array.isArray(transcriptLines) && transcriptLines.length) {
+        videoTranscriptBox.hidden = false;
+        videoTranscriptBody.innerHTML = transcriptLines.map((line) => `<p>${line}</p>`).join("");
+      } else {
+        videoTranscriptBox.hidden = true;
+      }
     } else {
       briefingStatusPill.textContent = "Памятка, ЧС и тест готовы • видео в разработке";
       briefingVideo.pause();
@@ -1624,7 +1647,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=163`;
+        const imgPath = `media/ppe/${key}.webp?v=164`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
