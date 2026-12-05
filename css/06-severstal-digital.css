@@ -570,9 +570,27 @@ html.workshop-mode .scroll-progress-bar {
 }
 
 .briefing-toggle-pill[aria-expanded="true"],
-.prof-info-toggle-btn[aria-expanded="true"] {
-  background: #e6effb;
-  border-color: var(--primary);
+.briefing-toggle-pill.is-open,
+.prof-info-toggle-btn[aria-expanded="true"],
+.prof-info-toggle-btn.is-open {
+  background: linear-gradient(135deg, var(--sev-navy) 0%, var(--sev-navy-mid) 100%);
+  border-color: var(--sev-navy);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 40, 92, 0.22);
+}
+
+.briefing-toggle-pill[aria-expanded="true"]:hover,
+.briefing-toggle-pill.is-open:hover,
+.prof-info-toggle-btn[aria-expanded="true"]:hover,
+.prof-info-toggle-btn.is-open:hover {
+  background: linear-gradient(135deg, #001f4a 0%, #083b7f 100%);
+  color: #ffffff;
+}
+
+.prof-info-toggle-btn[aria-expanded="true"] .prof-q-circle,
+.prof-info-toggle-btn.is-open .prof-q-circle {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
 }
 
 /* Левое боковое меню */
@@ -736,9 +754,16 @@ html.workshop-mode .scroll-progress-bar {
 .poster-fmt-btn {
   border-radius: 8px;
   font-weight: 700;
+  color: var(--primary);
   border: 1px solid transparent;
   transition: background var(--sev-dur-fast) ease, color var(--sev-dur-fast) ease,
     box-shadow var(--sev-dur-fast) ease;
+}
+
+.safety-tab-btn:not(.active):hover,
+.poster-fmt-btn:not(.active):hover {
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--sev-navy-deep);
 }
 
 .safety-tab-btn.active,
@@ -746,6 +771,26 @@ html.workshop-mode .scroll-progress-bar {
   background: linear-gradient(135deg, var(--sev-navy) 0%, var(--sev-navy-mid) 100%);
   color: #ffffff;
   box-shadow: 0 3px 10px rgba(0, 40, 92, 0.22);
+}
+
+/* Поле поиска в Глоссарии и поле пароля ИОТ — в одном стиле с главным поиском */
+.glossary-tab-search,
+.docs-unlock-row input {
+  border-radius: 10px;
+  border: 1px solid var(--sev-steel-border-strong);
+  background: #ffffff;
+  padding: 10px 14px;
+  transition: border-color var(--sev-dur-fast) ease, box-shadow var(--sev-dur-fast) ease;
+}
+
+.glossary-tab-search:focus,
+.docs-unlock-row input:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(10, 70, 148, 0.14);
+}
+
+.glossary-item strong {
+  color: var(--primary);
 }
 
 /* --- 5.4 Раздел СИЗ, Риски, Ошибки, Аварии, Тренажёр, Чек-лист, Тест, ИОТ, Глоссарий --- */
@@ -895,9 +940,14 @@ html.workshop-mode .scroll-progress-bar {
   box-shadow: 0 24px 60px rgba(0, 27, 64, 0.28);
 }
 
-.dialog-header {
+.dialog-header:not(.dialog-header-sos) {
   background: linear-gradient(135deg, var(--sev-navy-deep) 0%, var(--sev-navy) 65%, var(--sev-navy-mid) 100%);
   border-bottom: 2px solid var(--sev-red);
+}
+
+.dialog-header-sos {
+  background: linear-gradient(135deg, #c20510 0%, #e30613 100%);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.22);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1037,6 +1087,19 @@ html.dark-theme:not(.workshop-mode) .briefing-toggle-pill {
   background: #1b273d !important;
   border-color: #2f405c !important;
   color: #e2e8f0 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .briefing-toggle-pill[aria-expanded="true"],
+html.dark-theme:not(.workshop-mode) .briefing-toggle-pill.is-open,
+html.dark-theme:not(.workshop-mode) .prof-info-toggle-btn[aria-expanded="true"],
+html.dark-theme:not(.workshop-mode) .prof-info-toggle-btn.is-open {
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%) !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+}
+
+html.dark-theme:not(.workshop-mode) .glossary-item strong {
+  color: #93c5fd;
 }
 
 html.dark-theme:not(.workshop-mode) .briefing-btn.active,
