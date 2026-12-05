@@ -446,36 +446,6 @@ html.workshop-mode .scroll-progress-bar {
   border-color: rgba(227, 6, 19, 0.25);
 }
 
-/* Мини-шкала прогресса на карточке (для авторизованного работника) */
-.prof-card-progress-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 2px;
-}
-
-.prof-card-progress-track {
-  flex: 1;
-  height: 5px;
-  border-radius: 999px;
-  background: #e2e8f0;
-  overflow: hidden;
-}
-
-.prof-card-progress-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--primary-light), #16a34a);
-  transition: width 0.35s var(--sev-ease);
-}
-
-.prof-card-progress-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
 /* Сдвиг стрелки в CTA карточки на hover (фирменный приём severstal.com) */
 .prof-card-cta {
   display: inline-flex;
@@ -502,15 +472,110 @@ html.workshop-mode .scroll-progress-bar {
 }
 
 /* =========================================================================
-   5. ЭКРАН ПРОФЕССИИ: МЕНЮ, ВКЛАДКИ, ВИДЕО И ТАКТИЛЬНЫЕ МИКРО-АНИМАЦИИ
+   5. ЭКРАН ПРОФЕССИИ И ВСЕ 11 РАЗДЕЛОВ: ЕДИНАЯ СИСТЕМА КНОПОК, КАРТОЧЕК И АНИМАЦИЙ
    ========================================================================= */
+
+/* --- 5.1 Единые корпоративные кнопки внутри всего сайта (в тон левому меню) --- */
+.btn-primary-sm {
+  background: linear-gradient(135deg, var(--sev-navy) 0%, var(--sev-navy-mid) 100%);
+  color: #ffffff;
+  padding: 10px 18px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 12px rgba(0, 40, 92, 0.2);
+  transition: background var(--sev-dur-fast) ease, box-shadow var(--sev-dur-fast) ease,
+    transform var(--sev-dur-fast) var(--sev-ease);
+}
+
+.btn-primary-sm:hover {
+  background: linear-gradient(135deg, #001f4a 0%, #083b7f 100%);
+  box-shadow: 0 7px 18px rgba(0, 40, 92, 0.28);
+}
+
+.btn-secondary {
+  background: #ffffff;
+  color: var(--primary);
+  border: 1px solid var(--sev-steel-border-strong);
+  border-radius: 10px;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 40, 92, 0.05);
+  transition: background var(--sev-dur-fast) ease, color var(--sev-dur-fast) ease,
+    border-color var(--sev-dur-fast) ease, box-shadow var(--sev-dur-fast) ease,
+    transform var(--sev-dur-fast) var(--sev-ease);
+}
+
+.btn-secondary:hover {
+  background: #eef4fc;
+  color: var(--sev-navy-deep);
+  border-color: var(--primary);
+  box-shadow: 0 4px 10px rgba(0, 40, 92, 0.1);
+}
+
+.btn-back {
+  padding: 9px 16px;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-primary-sm:hover,
+  .btn-secondary:hover {
+    transform: translateY(-1.5px);
+  }
+}
+
+/* Верхняя навигация и шапка профессии */
+.top-nav {
+  margin-bottom: 16px;
+}
+
 .prof-header-card {
+  position: relative;
+  overflow: hidden;
   border-radius: 14px;
   border: 1px solid var(--sev-steel-border);
   box-shadow: var(--sev-shadow-card);
   border-left: 4px solid var(--primary);
+  margin-bottom: 18px;
+  background:
+    linear-gradient(135deg, #ffffff 0%, #f8fafd 100%);
 }
 
+.prof-info-toggle-btn,
+.briefing-toggle-pill {
+  background: #ffffff;
+  border: 1px solid var(--sev-steel-border-strong);
+  border-radius: 9px;
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 40, 92, 0.04);
+  transition: background var(--sev-dur-fast) ease, border-color var(--sev-dur-fast) ease,
+    box-shadow var(--sev-dur-fast) ease, transform var(--sev-dur-fast) var(--sev-ease);
+}
+
+.prof-info-toggle-btn:hover,
+.briefing-toggle-pill:hover {
+  background: #eef4fc;
+  border-color: var(--primary);
+}
+
+.briefing-toggle-pill .pill-chevron {
+  display: inline-block;
+  transition: transform var(--sev-dur-base) var(--sev-ease);
+}
+
+.briefing-toggle-pill[aria-expanded="true"] .pill-chevron {
+  transform: rotate(180deg);
+}
+
+.briefing-toggle-pill[aria-expanded="true"],
+.prof-info-toggle-btn[aria-expanded="true"] {
+  background: #e6effb;
+  border-color: var(--primary);
+}
+
+/* Левое боковое меню */
 .sidebar-nav {
   border-radius: 14px;
   border: 1px solid var(--sev-steel-border);
@@ -522,6 +587,17 @@ html.workshop-mode .scroll-progress-bar {
   border-radius: 10px;
   transition: background var(--sev-dur-fast) ease, color var(--sev-dur-fast) ease,
     border-color var(--sev-dur-fast) ease, transform var(--sev-dur-fast) var(--sev-ease);
+}
+
+.side-btn:not(.active):hover {
+  background: #eef4fc;
+  color: var(--primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .side-btn:not(.active):hover {
+    transform: translateX(3px);
+  }
 }
 
 .side-btn.active {
@@ -540,58 +616,304 @@ html.workshop-mode .scroll-progress-bar {
   background: var(--sev-red);
 }
 
+/* Основная рабочая сцена внутри профессии */
 .content-stage {
   border-radius: 14px;
   border: 1px solid var(--sev-steel-border);
   box-shadow: var(--sev-shadow-card);
+  padding: 22px 24px;
 }
 
-/* Плавное появление переключённой панели раздела */
+.stage-head {
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--sev-steel-border);
+}
+
+.stage-head h3,
+.emerg-main-title,
+.checklist-main-title,
+#quizPanelTitle {
+  font-size: 1.24rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--primary);
+}
+
+/* --- 5.2 Живое появление вкладок (.stage-panel) и каскад карточек внутри разделов --- */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes sev-panel-enter {
     from {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(10px);
     }
     to {
       opacity: 1;
       transform: translateY(0);
     }
   }
-  .section-panel.sev-panel-anim {
-    animation: sev-panel-enter 220ms var(--sev-ease) both;
+  @keyframes sev-item-stagger {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
+
+  .stage-panel.sev-panel-anim {
+    animation: sev-panel-enter 260ms var(--sev-ease) both;
+  }
+
+  /* Каскадная волна для карточек внутри активного раздела (только transform + opacity на GPU) */
+  .stage-panel.sev-panel-anim .ppe-card,
+  .stage-panel.sev-panel-anim .consequence-card,
+  .stage-panel.sev-panel-anim .emerg-case-card,
+  .stage-panel.sev-panel-anim .bpszh-card,
+  .stage-panel.sev-panel-anim .sign-card,
+  .stage-panel.sev-panel-anim .doc-card-row,
+  .stage-panel.sev-panel-anim .checklist li,
+  .stage-panel.sev-panel-anim .loto-step-item,
+  .stage-panel.sev-panel-anim .pipe-card,
+  .stage-panel.sev-panel-anim .info-block {
+    animation: sev-item-stagger 280ms var(--sev-ease) both;
+  }
+
+  .stage-panel.sev-panel-anim :is(.ppe-card, .consequence-card, .emerg-case-card, .bpszh-card, .sign-card, .doc-card-row, .checklist li, .loto-step-item, .pipe-card, .info-block):nth-child(1) { animation-delay: 25ms; }
+  .stage-panel.sev-panel-anim :is(.ppe-card, .consequence-card, .emerg-case-card, .bpszh-card, .sign-card, .doc-card-row, .checklist li, .loto-step-item, .pipe-card, .info-block):nth-child(2) { animation-delay: 60ms; }
+  .stage-panel.sev-panel-anim :is(.ppe-card, .consequence-card, .emerg-case-card, .bpszh-card, .sign-card, .doc-card-row, .checklist li, .loto-step-item, .pipe-card, .info-block):nth-child(3) { animation-delay: 95ms; }
+  .stage-panel.sev-panel-anim :is(.ppe-card, .consequence-card, .emerg-case-card, .bpszh-card, .sign-card, .doc-card-row, .checklist li, .loto-step-item, .pipe-card, .info-block):nth-child(4) { animation-delay: 130ms; }
+  .stage-panel.sev-panel-anim :is(.ppe-card, .consequence-card, .emerg-case-card, .bpszh-card, .sign-card, .doc-card-row, .checklist li, .loto-step-item, .pipe-card, .info-block):nth-child(5) { animation-delay: 165ms; }
+  .stage-panel.sev-panel-anim :is(.ppe-card, .consequence-card, .emerg-case-card, .bpszh-card, .sign-card, .doc-card-row, .checklist li, .loto-step-item, .pipe-card, .info-block):nth-child(6) { animation-delay: 200ms; }
+  .stage-panel.sev-panel-anim :is(.ppe-card, .consequence-card, .emerg-case-card, .bpszh-card, .sign-card, .doc-card-row, .checklist li, .loto-step-item, .pipe-card, .info-block):nth-child(n+7) { animation-delay: 230ms; }
 }
 
-/* Кнопки выбора вида инструктажа (Вводный / Первичный / ...) */
+/* --- 5.3 Кнопки видов инструктажа и сегментные вкладки внутри разделов --- */
 .briefing-btn {
+  position: relative;
   border-radius: 10px;
+  border: 1px solid var(--sev-steel-border-strong);
+  background: #ffffff;
   transition: background var(--sev-dur-fast) ease, border-color var(--sev-dur-fast) ease,
     transform var(--sev-dur-fast) var(--sev-ease), box-shadow var(--sev-dur-fast) ease;
 }
 
-.briefing-btn.active {
-  background: var(--primary);
+.briefing-btn:not(.active):hover {
+  background: #f0f5fc;
   border-color: var(--primary);
-  box-shadow: 0 5px 14px rgba(0, 40, 92, 0.22);
 }
 
-/* Карточки СИЗ, аварий и КББ */
+.briefing-btn.active {
+  background: linear-gradient(90deg, var(--sev-navy) 0%, var(--sev-navy-mid) 100%);
+  border-color: var(--sev-navy);
+  box-shadow: 0 5px 14px rgba(0, 40, 92, 0.24);
+}
+
+.briefing-btn.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--sev-red);
+}
+
+/* Сегментные вкладки (Риски / БПСЖ, Знаки / LOTO, форматы плаката A3/A4/A5) */
+.safety-tabs,
+.poster-format-switch {
+  background: #edf2f9;
+  padding: 4px;
+  border-radius: 11px;
+  border: 1px solid var(--sev-steel-border);
+  gap: 4px;
+}
+
+.safety-tab-btn,
+.poster-fmt-btn {
+  border-radius: 8px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  transition: background var(--sev-dur-fast) ease, color var(--sev-dur-fast) ease,
+    box-shadow var(--sev-dur-fast) ease;
+}
+
+.safety-tab-btn.active,
+.poster-fmt-btn.active {
+  background: linear-gradient(135deg, var(--sev-navy) 0%, var(--sev-navy-mid) 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(0, 40, 92, 0.22);
+}
+
+/* --- 5.4 Раздел СИЗ, Риски, Ошибки, Аварии, Тренажёр, Чек-лист, Тест, ИОТ, Глоссарий --- */
+.ppe-showcase-box {
+  border-radius: 14px;
+  border: 1px solid var(--sev-steel-border);
+  background: linear-gradient(135deg, #f4f8ff 0%, #eef4fc 100%);
+  box-shadow: var(--sev-shadow-card);
+  transition: border-color var(--sev-dur-fast) ease, box-shadow var(--sev-dur-fast) ease;
+}
+
+.ppe-showcase-box:hover {
+  border-color: rgba(0, 40, 92, 0.26);
+  box-shadow: 0 8px 22px rgba(0, 40, 92, 0.09);
+}
+
 .ppe-card,
+.consequence-card,
 .emerg-case-card,
 .doc-card-row,
 .bpszh-card,
-.sign-card {
+.sign-card,
+.loto-step-item,
+.pipe-card,
+.signal-item,
+.glossary-item {
   border-radius: 12px;
-  transition: border-color var(--sev-dur-fast) ease, box-shadow var(--sev-dur-fast) ease,
-    transform var(--sev-dur-fast) var(--sev-ease);
+  border: 1px solid var(--sev-steel-border);
+  box-shadow: 0 2px 6px rgba(0, 40, 92, 0.04);
+  transition: border-color var(--sev-dur-fast) ease, box-shadow var(--sev-dur-base) var(--sev-ease),
+    transform var(--sev-dur-base) var(--sev-ease), background var(--sev-dur-fast) ease;
 }
 
 .ppe-card:hover,
+.consequence-card:hover,
 .emerg-case-card:hover,
-.doc-card-row:hover {
-  border-color: rgba(0, 40, 92, 0.25);
-  box-shadow: 0 8px 20px rgba(0, 40, 92, 0.08);
+.doc-card-row:hover,
+.bpszh-card:hover,
+.sign-card:hover,
+.glossary-item:hover {
+  border-color: rgba(0, 40, 92, 0.28);
+  box-shadow: 0 10px 24px rgba(0, 40, 92, 0.09);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ppe-card:hover,
+  .consequence-card:hover,
+  .bpszh-card:hover,
+  .doc-card-row:hover {
+    transform: translateY(-3px);
+  }
+  .ppe-card img,
+  .sign-thumb-btn img {
+    transition: transform var(--sev-dur-base) var(--sev-ease);
+  }
+  .ppe-card:hover img,
+  .sign-thumb-btn:hover img {
+    transform: scale(1.05);
+  }
+}
+
+/* Блоки рисков, запретов, КББ и смертельных рисков */
+.info-block {
+  border-radius: 14px;
+  border: 1px solid var(--sev-steel-border);
+  box-shadow: 0 2px 8px rgba(0, 40, 92, 0.04);
+}
+
+.info-block.info-risk {
+  border-top: 3px solid #f59e0b;
+}
+
+.info-block.info-forbidden {
+  border-top: 3px solid var(--sev-red);
+}
+
+.info-block.info-emergency {
+  border-top: 3px solid var(--primary);
+}
+
+.fatal-risk-chip {
+  transition: transform var(--sev-dur-fast) var(--sev-ease), box-shadow var(--sev-dur-fast) ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fatal-risk-chip:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 40, 92, 0.12);
+  }
+}
+
+/* Чек-лист перед сменой: живые интерактивные строки */
+.shift-mode-bar,
+.protocol-cta-bar,
+.infographic-toolbar,
+.docs-lock-box {
+  border-radius: 14px;
+  border: 1px solid var(--sev-steel-border);
+  box-shadow: 0 2px 8px rgba(0, 40, 92, 0.04);
+}
+
+.checklist li {
+  border-radius: 12px;
+  border: 1px solid var(--sev-steel-border);
+  transition: background var(--sev-dur-fast) ease, border-color var(--sev-dur-fast) ease,
+    transform var(--sev-dur-fast) var(--sev-ease), box-shadow var(--sev-dur-fast) ease;
+}
+
+.checklist li:hover {
+  border-color: rgba(0, 40, 92, 0.28);
+  box-shadow: 0 4px 12px rgba(0, 40, 92, 0.07);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .checklist li:hover {
+    transform: translateX(3px);
+  }
+}
+
+/* Тренажёр СИЗ и Тест: интерактивные варианты ответа */
+.ppe-opt-card,
+.quiz-option {
+  border-radius: 12px;
+  border: 1.5px solid var(--sev-steel-border-strong);
+  transition: border-color var(--sev-dur-fast) ease, background var(--sev-dur-fast) ease,
+    box-shadow var(--sev-dur-fast) ease, transform var(--sev-dur-fast) var(--sev-ease);
+}
+
+.ppe-opt-card:hover:not(:disabled),
+.quiz-option:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: #f0f6ff;
+  box-shadow: 0 6px 16px rgba(0, 40, 92, 0.1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ppe-opt-card:hover:not(:disabled),
+  .quiz-option:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+}
+
+/* --- 5.5 Модальные окна (SOS, Аккаунт, Поиск, Настройки, Видео) --- */
+.dialog {
+  border-radius: 16px;
+  border: 1px solid var(--sev-steel-border);
+  box-shadow: 0 24px 60px rgba(0, 27, 64, 0.28);
+}
+
+.dialog-header {
+  background: linear-gradient(135deg, var(--sev-navy-deep) 0%, var(--sev-navy) 65%, var(--sev-navy-mid) 100%);
+  border-bottom: 2px solid var(--sev-red);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sev-dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  .dialog[open] {
+    animation: sev-dialog-in 210ms var(--sev-ease) both;
+  }
 }
 
 /* Плавный тактильный отклик в тесте и тренажёре СИЗ */
@@ -645,15 +967,6 @@ html.workshop-mode .scroll-progress-bar {
   margin: 0 auto;
 }
 
-/* Отступы на экране профессии, чтобы блоки не прилипали друг к другу */
-.top-nav {
-  margin-bottom: 16px;
-}
-
-.prof-header-card {
-  margin-bottom: 18px;
-}
-
 /* Блок обратной связи на главной */
 .feedback-banner {
   margin-top: 28px;
@@ -700,20 +1013,74 @@ html.dark-theme:not(.workshop-mode) .prof-video-badge.is-featured {
   border-color: rgba(248, 113, 113, 0.38);
 }
 
-html.dark-theme:not(.workshop-mode) .prof-card-progress-track {
-  background: #24324a;
-}
-
-html.dark-theme:not(.workshop-mode) .prof-card-progress-label {
-  color: #94a3b8;
-}
-
 html.dark-theme:not(.workshop-mode) .prof-header-card {
   border-left-color: #3b82f6 !important;
+  background: linear-gradient(135deg, #131c2e 0%, #17233a 100%) !important;
 }
 
+html.dark-theme:not(.workshop-mode) .btn-primary-sm {
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%) !important;
+  border-color: rgba(147, 197, 253, 0.25) !important;
+  color: #ffffff !important;
+}
+
+html.dark-theme:not(.workshop-mode) .btn-secondary:hover,
+html.dark-theme:not(.workshop-mode) .prof-info-toggle-btn:hover,
+html.dark-theme:not(.workshop-mode) .briefing-toggle-pill:hover {
+  background: #22324f !important;
+  border-color: #60a5fa !important;
+  color: #f8fafc !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-info-toggle-btn,
+html.dark-theme:not(.workshop-mode) .briefing-toggle-pill {
+  background: #1b273d !important;
+  border-color: #2f405c !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .briefing-btn.active,
+html.dark-theme:not(.workshop-mode) .safety-tab-btn.active,
+html.dark-theme:not(.workshop-mode) .poster-fmt-btn.active,
 html.dark-theme:not(.workshop-mode) .side-btn.active {
   background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%) !important;
+  color: #ffffff !important;
+}
+
+html.dark-theme:not(.workshop-mode) .side-btn:not(.active):hover,
+html.dark-theme:not(.workshop-mode) .briefing-btn:not(.active):hover {
+  background: #22324f !important;
+  color: #93c5fd !important;
+  border-color: #3b82f6 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .stage-head {
+  border-bottom-color: #24324a;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-showcase-box {
+  background: linear-gradient(135deg, #131c2e 0%, #192640 100%) !important;
+  border-color: #24324a !important;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-opt-card:hover:not(:disabled),
+html.dark-theme:not(.workshop-mode) .quiz-option:hover:not(:disabled) {
+  background: #22324f !important;
+  border-color: #60a5fa !important;
+}
+
+html.dark-theme:not(.workshop-mode) .poster-format-switch {
+  background: #1b273d !important;
+  border-color: #2f405c !important;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-card:hover,
+html.dark-theme:not(.workshop-mode) .consequence-card:hover,
+html.dark-theme:not(.workshop-mode) .emerg-case-card:hover,
+html.dark-theme:not(.workshop-mode) .doc-card-row:hover,
+html.dark-theme:not(.workshop-mode) .bpszh-card:hover {
+  border-color: rgba(96, 165, 250, 0.45) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
 }
 
 html.dark-theme:not(.workshop-mode) :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
@@ -730,8 +1097,12 @@ html.workshop-mode .header {
 }
 
 html.workshop-mode .prof-card,
-html.workshop-mode .section-panel,
+html.workshop-mode .stage-panel,
+html.workshop-mode .stage-panel *,
+html.workshop-mode .dialog,
 html.workshop-mode .btn-hero-primary,
+html.workshop-mode .btn-primary-sm,
+html.workshop-mode .btn-secondary,
 html.workshop-mode .dash-metric {
   animation: none !important;
   transition: none !important;

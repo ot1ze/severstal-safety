@@ -1134,20 +1134,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const statusBadges = `${videoBadge}${hasPriorityProf && isPassed ? '<span class="prof-card-done">&#10003; Сдано</span>' : ""}`;
       const visual = getProfVisual(prof.id);
 
-      // Мини-индикатор прогресса допуска прямо на карточке выбранной специальности работника
-      let cardProgressHtml = "";
-      if (isMine && role === "worker") {
-        const st = computeAccountStatus(acc);
-        cardProgressHtml = `
-          <div class="prof-card-progress-wrap" title="Общая готовность по вашей специальности">
-            <div class="prof-card-progress-track">
-              <div class="prof-card-progress-fill" style="width: ${st.pct}%;"></div>
-            </div>
-            <span class="prof-card-progress-label mono">${st.pct}%</span>
-          </div>
-        `;
-      }
-
       const { name: cleanTitle, rank: profRank } = splitProfTitleRank(prof.title);
       const card = document.createElement("div");
       card.className = `prof-card prof-card-anim${isMine ? " prof-card-mine" : ""}`;
@@ -1178,7 +1164,6 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
           </div>
         </div>
-        ${cardProgressHtml}
         <div class="prof-card-footer-row">
           <button type="button" class="prof-card-cta"><span>Открыть инструктаж</span> <span class="cta-arrow" aria-hidden="true">&rarr;</span></button>
           <div class="prof-card-badges">${statusBadges}</div>
@@ -1481,10 +1466,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=166`;
+      return `${prof.briefingVideos[briefingId]}?v=167`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=166";
+      return "media/videos/vvodny.mp4?v=167";
     }
     return null;
   }
@@ -1694,7 +1679,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=166`;
+        const imgPath = `media/ppe/${key}.webp?v=167`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
