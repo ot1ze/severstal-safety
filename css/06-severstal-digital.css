@@ -358,38 +358,25 @@ html.workshop-mode .scroll-progress-bar {
     transform var(--sev-dur-base) var(--sev-ease);
 }
 
+/* Единый современный стиль карточек профессий: чистая обводка без верхней полоски */
 .prof-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--sev-red) 0%, var(--primary-light) 100%);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform var(--sev-dur-base) var(--sev-ease);
-  z-index: 2;
-  pointer-events: none;
-}
-
-.prof-card:hover::before {
-  transform: scaleX(1);
-}
-
-/* Выделение карточки «моей профессии»: ровная чистая рамка без конфликтующей верхней полоски */
-.prof-card.prof-card-mine::before {
   display: none;
 }
 
+.prof-card:hover {
+  border-color: rgba(37, 99, 235, 0.55);
+  box-shadow: 0 8px 24px rgba(0, 40, 92, 0.1), var(--sev-shadow-card-hover);
+}
+
+/* Выделение карточки «моей профессии»: постоянная чёткая синяя рамка */
 .prof-card.prof-card-mine {
   border: 2px solid #2563eb;
   box-shadow: 0 6px 20px rgba(37, 99, 235, 0.15), var(--sev-shadow-card);
 }
 
-.prof-card:hover {
-  border-color: rgba(0, 40, 92, 0.28);
-  box-shadow: var(--sev-shadow-card-hover);
+.prof-card.prof-card-mine:hover {
+  border-color: #1d4ed8;
+  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.22), var(--sev-shadow-card-hover);
 }
 
 @media (prefers-reduced-motion: no-preference) {
