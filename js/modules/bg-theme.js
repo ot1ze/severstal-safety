@@ -1,41 +1,113 @@
-// Модуль: Тёмная тема, режим «В цеху», окно настроек и панель «О проекте и технологиях»
+// Модуль: Тёмная/светлая/авто тема, режим «В цеху», окно настроек и панель «О проекте и технологиях»
 // Фон страницы реализован чистым CSS (.site-full-bg) без Canvas и без нагрузки на процессор/видеокарту.
 (function () {
   window.OTModules = window.OTModules || {};
 
   window.OTModules.initBgTheme = function initBgTheme() {
-    const DARK_THEME_KEY = "severstal_dark_theme";
+    const THEME_MODE_KEY = "severstal_theme_mode";
+    const LEGACY_DARK_KEY = "severstal_dark_theme";
     const WORKSHOP_MODE_KEY = "severstal_workshop_mode";
 
     const openSettingsBtn = document.getElementById("openSettingsBtn");
     const settingsDialog = document.getElementById("settingsDialog");
     const closeSettingsBtn = document.getElementById("closeSettingsBtn");
-    const settingDarkThemeToggle = document.getElementById("settingDarkThemeToggle");
+    const themeModeBtns = Array.from(document.querySelectorAll(".theme-mode-btn[data-theme-mode]"));
+    const themeModeHint = document.getElementById("themeModeHint");
     const settingWorkshopToggle = document.getElementById("settingWorkshopToggle");
+
+    // Отслеживаем системную тему Windows / телефона
+    const darkMql = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+    function getSavedThemeMode() {
+      try {
+        const saved = localStorage.getItem(THEME_MODE_KEY);
+        if (saved === "auto" || saved === "light" || saved === "dark") return saved;
+        const legacy = localStorage.getItem(LEGACY_DARK_KEY);
+        if (legacy === "1") return "dark";
+        if (legacy === "0") return "light";
+      } catch {}
+      return "auto";
+    }
+
+    let currentThemeMode = getSavedThemeMode();
+
+    function syncThemeButtons() {
+      const sysIsDark = !!(darkMql && darkMql.matches);
+      themeModeBtns.forEach((btn) => {
+        const active = btn.dataset.themeMode === currentThemeMode;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-checked", String(active));
+      });
+      if (themeModeHint) {
+        if (currentThemeMode === "auto") {
+          themeModeHint.textContent = `Авто: сейчас в системе ${sysIsDark ? "тёмная" : "светлая"} тема`;
+        } else if (currentThemeMode === "dark") {
+          themeModeHint.textContent = "Тёмная тема включена вручную";
+        } else {
+          themeModeHint.textContent = "Светлая тема включена вручную";
+        }
+      }
+    }
+
+    function applyEffectiveTheme() {
+      const workshopOn = document.documentElement.classList.contains("workshop-mode");
+      const sysIsDark = !!(darkMql && darkMql.matches);
+      const shouldBeDark = !workshopOn && (currentThemeMode === "dark" || (currentThemeMode === "auto" && sysIsDark));
+      document.documentElement.classList.toggle("dark-theme", shouldBeDark);
+      syncThemeButtons();
+    }
+
+    function setThemeMode(mode) {
+      if (mode !== "auto" && mode !== "light" && mode !== "dark") mode = "auto";
+      currentThemeMode = mode;
+      // При явном выборе темы отключаем режим «В цеху», чтобы изменения сразу были видны
+      if (document.documentElement.classList.contains("workshop-mode")) {
+        applyWorkshopMode(false);
+        try { localStorage.setItem(WORKSHOP_MODE_KEY, "0"); } catch {}
+      }
+      try {
+        localStorage.setItem(THEME_MODE_KEY, mode);
+        localStorage.removeItem(LEGACY_DARK_KEY);
+      } catch {}
+      applyEffectiveTheme();
+    }
 
     function applyWorkshopMode(enabled) {
       document.documentElement.classList.toggle("workshop-mode", enabled);
       if (settingWorkshopToggle) settingWorkshopToggle.checked = enabled;
+      applyEffectiveTheme();
     }
 
     function applyDarkTheme(enabled) {
-      document.documentElement.classList.toggle("dark-theme", enabled);
-      if (settingDarkThemeToggle) settingDarkThemeToggle.checked = enabled;
+      setThemeMode(enabled ? "dark" : "light");
     }
 
+    // Применяем сохранённые настройки при загрузке
     try {
-      applyWorkshopMode(localStorage.getItem(WORKSHOP_MODE_KEY) === "1");
-      applyDarkTheme(localStorage.getItem(DARK_THEME_KEY) === "1");
+      const workshopSaved = localStorage.getItem(WORKSHOP_MODE_KEY) === "1";
+      document.documentElement.classList.toggle("workshop-mode", workshopSaved);
+      if (settingWorkshopToggle) settingWorkshopToggle.checked = workshopSaved;
     } catch {}
+    applyEffectiveTheme();
+
+    // Мгновенно реагируем, если пользователь сменил тему в Windows или на телефоне
+    if (darkMql) {
+      const onSystemThemeChange = () => {
+        if (currentThemeMode === "auto") applyEffectiveTheme();
+      };
+      if (typeof darkMql.addEventListener === "function") {
+        darkMql.addEventListener("change", onSystemThemeChange);
+      } else if (typeof darkMql.addListener === "function") {
+        darkMql.addListener(onSystemThemeChange);
+      }
+    }
 
     if (openSettingsBtn && settingsDialog) {
       openSettingsBtn.addEventListener("click", () => {
         if (settingWorkshopToggle) {
           settingWorkshopToggle.checked = document.documentElement.classList.contains("workshop-mode");
         }
-        if (settingDarkThemeToggle) {
-          settingDarkThemeToggle.checked = document.documentElement.classList.contains("dark-theme");
-        }
+        syncThemeButtons();
         settingsDialog.showModal();
       });
       if (closeSettingsBtn) closeSettingsBtn.addEventListener("click", () => settingsDialog.close());
@@ -44,29 +116,15 @@
       });
     }
 
-    if (settingDarkThemeToggle) {
-      settingDarkThemeToggle.addEventListener("change", () => {
-        const enabled = settingDarkThemeToggle.checked;
-        // Включение тёмной темы автоматически отключает светлый режим «В цеху», чтобы переключатели не конфликтовали
-        if (enabled && document.documentElement.classList.contains("workshop-mode")) {
-          applyWorkshopMode(false);
-          try { localStorage.setItem(WORKSHOP_MODE_KEY, "0"); } catch {}
-        }
-        applyDarkTheme(enabled);
-        try {
-          localStorage.setItem(DARK_THEME_KEY, enabled ? "1" : "0");
-        } catch {}
+    themeModeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setThemeMode(btn.dataset.themeMode);
       });
-    }
+    });
 
     if (settingWorkshopToggle) {
       settingWorkshopToggle.addEventListener("change", () => {
         const next = settingWorkshopToggle.checked;
-        // Включение режима «В цеху» автоматически отключает тёмную тему, чтобы интерфейс был единым и контрастным
-        if (next && document.documentElement.classList.contains("dark-theme")) {
-          applyDarkTheme(false);
-          try { localStorage.setItem(DARK_THEME_KEY, "0"); } catch {}
-        }
         applyWorkshopMode(next);
         try {
           localStorage.setItem(WORKSHOP_MODE_KEY, next ? "1" : "0");
@@ -89,6 +147,7 @@
     return {
       refreshSiteBg: () => {},
       applyDarkTheme,
+      setThemeMode,
       applyBgFx: () => {},
       applyWorkshopMode
     };
