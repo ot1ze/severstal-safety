@@ -1,5 +1,7 @@
 /* Корпоративная палитра ПАО «Северсталь» и адаптивный UI (ПК + 9:16) */
 :root {
+  /* По умолчанию светлая тема; тёмная включается вручную классом html.dark-theme */
+  color-scheme: light;
   --primary: #002f6c;
   --primary-light: #0a4694;
   --accent: #c53b40;
@@ -902,6 +904,8 @@ body {
   padding: 0;
   max-width: 540px;
   width: calc(100% - 20px);
+  background: var(--surface);
+  color: var(--text);
   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
 }
 

@@ -373,15 +373,18 @@ html.workshop-mode .scroll-progress-bar {
   pointer-events: none;
 }
 
-.prof-card:hover::before,
-.prof-card.prof-card-mine::before {
+.prof-card:hover::before {
   transform: scaleX(1);
 }
 
-/* Выделение карточки «моей профессии» в светлой теме (чтобы рамка была видна так же чётко, как в тёмной) */
+/* Выделение карточки «моей профессии»: ровная чистая рамка без конфликтующей верхней полоски */
+.prof-card.prof-card-mine::before {
+  display: none;
+}
+
 .prof-card.prof-card-mine {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.35), var(--sev-shadow-card);
+  border: 2px solid #2563eb;
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.15), var(--sev-shadow-card);
 }
 
 .prof-card:hover {
