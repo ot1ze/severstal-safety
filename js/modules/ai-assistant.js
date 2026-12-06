@@ -13,13 +13,16 @@
   const DEFAULT_PROXY_URL = "https://severstal-ot-ai.exclusivfgm.workers.dev";
   const STORAGE_URL_KEY = "severstal_ai_proxy_url";
 
-  // Частые служебные слова, которые не помогают при поиске по базе сайта
+  // Частые служебные слова и приветствия, которые не должны запускать поиск по инструкциям
   const STOP_WORDS = new Set([
     "как", "что", "где", "кто", "при", "для", "или", "под", "над", "без", "про",
     "это", "вот", "мне", "мой", "моя", "наш", "ваш", "есть", "надо", "нужно",
     "если", "когда", "какие", "какой", "какая", "почему", "зачем", "сколько",
     "можно", "нельзя", "скажите", "подскажи", "подскажите", "расскажи",
-    "расскажите", "помоги", "помогите", "найди", "найти", "информация", "сайте"
+    "расскажите", "помоги", "помогите", "найди", "найти", "информация", "сайте",
+    "привет", "здравствуй", "здравствуйте", "добрый", "день", "вечер", "утро",
+    "спасибо", "благодарю", "пока", "хорошо", "понятно", "ясно", "ок", "ладно",
+    "реши", "задачу", "посчитай", "сколько", "будет", "ты", "вы", "тебя", "такой"
   ]);
 
   // Ключевые слова для быстрого выбора нужного PDF-индекса по вопросу пользователя
@@ -291,9 +294,14 @@
     function extractQueryTokens(query) {
       const cleaned = String(query || "")
         .toLowerCase()
-        .replace(/[^a-zа-яё0-9-]+/gi, " ")
+        .replace(/[^a-zа-яё0-9.-]+/gi, " ")
         .trim();
-      const rawWords = cleaned.split(/\s+/).filter((w) => w.length >= 2 && !STOP_WORDS.has(w));
+      const rawWords = cleaned.split(/\s+/).filter((w) => {
+        if (STOP_WORDS.has(w)) return false;
+        // Одиночные цифры (вроде "3" в "3 + 3 * 3") не используем для поиска по инструкциям
+        if (/^\d$/.test(w)) return false;
+        return w.length >= 2;
+      });
       return rawWords.map((w) => {
         // Простая обрезка русских окончаний для слов от 5 букв (например, "сталевару" -> "сталев")
         const stem = w.length >= 7 ? w.slice(0, -2) : w.length >= 5 ? w.slice(0, -1) : w;
@@ -312,19 +320,29 @@
       const scored = [];
       for (const entry of knowledgeIndex) {
         let score = 0;
+        let matchedWords = 0;
         for (const { word, stem } of tokens) {
-          if (entry._titleLow.includes(word)) score += 6;
-          else if (entry._titleLow.includes(stem)) score += 4;
-          else if (entry._haystack.includes(word)) score += 3;
-          else if (entry._haystack.includes(stem)) score += 2;
+          if (entry._titleLow.includes(word)) {
+            score += 6;
+            matchedWords += 1;
+          } else if (stem.length >= 4 && entry._titleLow.includes(stem)) {
+            score += 4;
+            matchedWords += 1;
+          } else if (entry._haystack.includes(word)) {
+            score += 3;
+            matchedWords += 1;
+          } else if (stem.length >= 4 && entry._haystack.includes(stem)) {
+            score += 2;
+            matchedWords += 1;
+          }
         }
+        if (matchedWords === 0) continue;
+        score += (matchedWords - 1) * 4;
         // Небольшой приоритет текущей открытой профессии, если уже есть совпадения
-        if (score > 0 && curProf && entry.profId === curProf.id) {
+        if (curProf && entry.profId === curProf.id) {
           score += 2;
         }
-        if (score > 0) {
-          scored.push({ entry, score });
-        }
+        scored.push({ entry: { ...entry, _score: score, _matchedWords: matchedWords }, score });
       }
 
       scored.sort((a, b) => b.score - a.score);
@@ -407,6 +425,9 @@
             entry: {
               profId: idx.profId,
               isPdf: true,
+              pdfPage: ch.page,
+              _score: score,
+              _matchedWords: distinctMatched,
               badge: `PDF · ${doc.t} · стр. ${ch.page}`,
               btnLabel: `${doc.t.split(" ").slice(0, 3).join(" ")} (стр. ${ch.page})`,
               title: `${doc.t}, стр. ${ch.page}`,
@@ -461,6 +482,45 @@
       }
 
       return results;
+    }
+
+    // Оставляем под ответом ИИ ТОЛЬКО те кнопки-источники, которые реально относятся к ответу
+    function filterSourcesForReply(matchedPdf, matchedSite, replyText) {
+      const replyLow = String(replyText || "").toLowerCase();
+      const picked = [];
+
+      // 1. PDF-кнопки: показываем, если в ответе упомянута эта страница, ИЛИ совпало >= 2 слов из вопроса и ответ по теме ИОТ
+      for (const pdf of matchedPdf) {
+        const pageMentioned =
+          pdf.pdfPage &&
+          new RegExp(`(?:стр\\.?|страниц[а-я]*)\\s*${pdf.pdfPage}\\b`, "i").test(replyLow);
+        const strongMatch = (pdf._matchedWords || 0) >= 2 && (pdf._score || 0) >= 12;
+        const replyMentionsDoc =
+          replyLow.includes("иот") ||
+          replyLow.includes("инструкц") ||
+          replyLow.includes("карт") ||
+          (pdf.btnLabel && replyLow.includes(pdf.btnLabel.split(" ")[0].toLowerCase()));
+
+        if (pageMentioned || (strongMatch && replyMentionsDoc)) {
+          picked.push(pdf);
+        }
+        if (picked.length >= 2) break;
+      }
+
+      // 2. Кнопки разделов сайта: показываем только при уверенном совпадении с вопросом и ответом
+      for (const site of matchedSite) {
+        const strongSite = (site._score || 0) >= 6;
+        const titleWords = extractQueryTokens(`${site.badge} ${site.title}`);
+        const mentionedInReply = titleWords.some(
+          ({ stem }) => stem.length >= 4 && replyLow.includes(stem)
+        );
+        if (strongSite && mentionedInReply) {
+          picked.push(site);
+        }
+        if (picked.length >= 3) break;
+      }
+
+      return picked;
     }
 
     // -----------------------------------------------------------------------
@@ -897,7 +957,8 @@
           chatHistory.push({ role: "model", text: payload.reply });
           if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
 
-          appendMessage("bot", payload.reply, { sources: combinedSources });
+          const relevantSources = filterSourcesForReply(matchedPdf, matchedSite, payload.reply);
+          appendMessage("bot", payload.reply, { sources: relevantSources });
         }
       } catch (err) {
         typingEl.remove();
