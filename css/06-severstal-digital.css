@@ -378,6 +378,12 @@ html.workshop-mode .scroll-progress-bar {
   transform: scaleX(1);
 }
 
+/* Выделение карточки «моей профессии» в светлой теме (чтобы рамка была видна так же чётко, как в тёмной) */
+.prof-card.prof-card-mine {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.35), var(--sev-shadow-card);
+}
+
 .prof-card:hover {
   border-color: rgba(0, 40, 92, 0.28);
   box-shadow: var(--sev-shadow-card-hover);
