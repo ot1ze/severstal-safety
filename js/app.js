@@ -772,6 +772,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function refreshAllAfterAccountChange() {
     updateAccountUI();
+    if (typeof refreshAiAdminUI === "function") refreshAiAdminUI();
     renderProfessions(profSearchInput.value);
     if (currentProfession) {
       renderChecklist();
@@ -1466,10 +1467,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=168`;
+      return `${prof.briefingVideos[briefingId]}?v=173`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=168";
+      return "media/videos/vvodny.mp4?v=173";
     }
     return null;
   }
@@ -1679,7 +1680,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=168`;
+        const imgPath = `media/ppe/${key}.webp?v=173`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -3969,6 +3970,37 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     openSosModal
   });
+
+  // Виджет ИИ-помощника (справа снизу) вынесен в js/modules/ai-assistant.js
+  var refreshAiAdminUI = null;
+  if (window.OTModules && typeof window.OTModules.initAiAssistant === "function") {
+    var aiApi = window.OTModules.initAiAssistant({
+      data,
+      esc,
+      getCurrentProfession: () => currentProfession,
+      isAdminSession,
+      openProfession,
+      openSafetySectionTab,
+      openGlossaryWithTerm: (term) => {
+        openGlossaryModal();
+        if (glossarySearch) glossarySearch.value = term;
+        renderGlossary(term);
+      },
+      openSosModal,
+      openPdfDoc: (title, file, page) => {
+        if (!pdfViewerDialog || !pdfViewerFrame) return;
+        const pageHash = page ? `#page=${page}` : "";
+        pdfViewerTitle.textContent = page ? `${title} · стр. ${page}` : title;
+        pdfViewerFrame.src = `${file}${pageHash}`;
+        if (pdfOpenTabLink) pdfOpenTabLink.href = `${file}${pageHash}`;
+        if (pdfDownloadLink) pdfDownloadLink.href = file;
+        pdfViewerDialog.showModal();
+      }
+    });
+    if (aiApi && typeof aiApi.refreshAiAdminUI === "function") {
+      refreshAiAdminUI = aiApi.refreshAiAdminUI;
+    }
+  }
 
   if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost")) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
