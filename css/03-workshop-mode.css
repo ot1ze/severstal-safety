@@ -747,8 +747,9 @@ html.workshop-mode .hazard-card {
   z-index: 1;
 }
 
+/* При открытом мобильном меню поднимаем слой выше шапки (60), нижней панели (85) и кнопки ИИ (88) */
 body.drawer-open .main-content {
-  z-index: 50;
+  z-index: 95;
 }
 
 .prof-header-card {

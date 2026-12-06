@@ -905,17 +905,9 @@ body {
   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
 }
 
+/* Нативное затемнение верхнего слоя (Top Layer): перекрывает шапку, нижнее меню и плавающую кнопку ИИ */
 .dialog::backdrop {
-  background: transparent;
-}
-
-/* v96: затемнение страницы при открытом окне — под шапкой, чтобы она не «пропадала» */
-body:has(dialog[open])::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.55);
-  z-index: 15;
+  background: rgba(15, 23, 42, 0.6);
 }
 
 .dialog-header {

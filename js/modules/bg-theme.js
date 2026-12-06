@@ -33,6 +33,9 @@
         if (settingWorkshopToggle) {
           settingWorkshopToggle.checked = document.documentElement.classList.contains("workshop-mode");
         }
+        if (settingDarkThemeToggle) {
+          settingDarkThemeToggle.checked = document.documentElement.classList.contains("dark-theme");
+        }
         settingsDialog.showModal();
       });
       if (closeSettingsBtn) closeSettingsBtn.addEventListener("click", () => settingsDialog.close());
@@ -44,6 +47,11 @@
     if (settingDarkThemeToggle) {
       settingDarkThemeToggle.addEventListener("change", () => {
         const enabled = settingDarkThemeToggle.checked;
+        // Включение тёмной темы автоматически отключает светлый режим «В цеху», чтобы переключатели не конфликтовали
+        if (enabled && document.documentElement.classList.contains("workshop-mode")) {
+          applyWorkshopMode(false);
+          try { localStorage.setItem(WORKSHOP_MODE_KEY, "0"); } catch {}
+        }
         applyDarkTheme(enabled);
         try {
           localStorage.setItem(DARK_THEME_KEY, enabled ? "1" : "0");
@@ -54,6 +62,11 @@
     if (settingWorkshopToggle) {
       settingWorkshopToggle.addEventListener("change", () => {
         const next = settingWorkshopToggle.checked;
+        // Включение режима «В цеху» автоматически отключает тёмную тему, чтобы интерфейс был единым и контрастным
+        if (next && document.documentElement.classList.contains("dark-theme")) {
+          applyDarkTheme(false);
+          try { localStorage.setItem(DARK_THEME_KEY, "0"); } catch {}
+        }
         applyWorkshopMode(next);
         try {
           localStorage.setItem(WORKSHOP_MODE_KEY, next ? "1" : "0");

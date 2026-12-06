@@ -1387,6 +1387,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function switchSection(target, pushHistory = true) {
+    // Поддержка коротких псевдонимов в URL (?sec=loto -> safety) и защита от пустого экрана при опечатке
+    const rawTarget = target;
+    const sectionAliases = { loto: "safety", signs: "safety", bpszh: "risks" };
+    if (sectionAliases[target]) target = sectionAliases[target];
+    if (!sectionPanels[target]) target = "video";
+
     currentSection = target;
     if (target !== "video") {
       briefingVideo.pause();
@@ -1467,10 +1473,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=175`;
+      return `${prof.briefingVideos[briefingId]}?v=176`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=175";
+      return "media/videos/vvodny.mp4?v=176";
     }
     return null;
   }
@@ -1680,7 +1686,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=175`;
+        const imgPath = `media/ppe/${key}.webp?v=176`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `

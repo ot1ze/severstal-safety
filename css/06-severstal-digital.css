@@ -1210,3 +1210,317 @@ html.workshop-mode .prof-card::before {
     min-height: 46px;
   }
 }
+
+/* =========================================================================
+   9. ИСПРАВЛЕНИЯ ТЁМНОЙ ТЕМЫ, КОНТРАСТА И АДАПТАЦИИ (320px–1280px)
+   ========================================================================= */
+
+/* Базовые классы для бывших inline-стилей (светлая тема) */
+.onb-skip-btn {
+  font-size: 0.8rem;
+  color: #78350f;
+}
+.onb-hint-line {
+  font-size: 0.78rem;
+  color: #78350f;
+}
+.docs-lock-ico {
+  margin-bottom: 8px;
+  color: var(--primary);
+}
+.docs-lock-title {
+  margin: 0 0 6px;
+  color: var(--primary);
+}
+#quizPanelTitle,
+#adminAccFormTitle {
+  color: var(--primary);
+}
+
+/* 9.1 Тёмная тема: устранение тёмных шрифтов на тёмном фоне и белых «островков» */
+html.dark-theme:not(.workshop-mode) .docs-lock-box {
+  background: #131c2e !important;
+  border-color: #24324a !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .docs-lock-ico,
+html.dark-theme:not(.workshop-mode) .docs-lock-title {
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .docs-lock-box .muted {
+  color: #cbd5e1 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .docs-unlock-row input,
+html.dark-theme:not(.workshop-mode) .prof-search-input,
+html.dark-theme:not(.workshop-mode) .glossary-tab-search {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .docs-unlock-row input::placeholder,
+html.dark-theme:not(.workshop-mode) .prof-search-input::placeholder,
+html.dark-theme:not(.workshop-mode) .glossary-tab-search::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Кнопка «Аккаунт» в шапке и кнопка закрытия мобильного меню */
+html.dark-theme:not(.workshop-mode) .btn-account {
+  background: #1b273d !important;
+  border-color: #3b5278 !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .btn-account:hover {
+  background: #243452 !important;
+  border-color: #60a5fa !important;
+  color: #ffffff !important;
+}
+
+html.dark-theme:not(.workshop-mode) .btn-account.signed-in {
+  background: #1d4ed8 !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+}
+
+html.dark-theme:not(.workshop-mode) .sidebar-close-btn {
+  background: #1b273d !important;
+  border: 1px solid #2f405c !important;
+  color: #f1f5f9 !important;
+}
+
+/* Тест: источник ИОТ (было тёмно-синим на тёмном фоне) */
+html.dark-theme:not(.workshop-mode) .quiz-case-explain {
+  background: #1b273d !important;
+  border-color: #2f405c !important;
+  border-left-color: #3b82f6 !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-case-ref {
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-ref-btn {
+  background: #1e3a5f !important;
+  border-color: #3b82f6 !important;
+  color: #dbeafe !important;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-ref-btn:hover {
+  background: #2563eb !important;
+  color: #ffffff !important;
+}
+
+/* Тренажёр СИЗ: мягкие тёмные карточки обратной связи вместо ярких светлых */
+html.dark-theme:not(.workshop-mode) .ppe-task-feedback.ok {
+  background: rgba(22, 163, 74, 0.2) !important;
+  color: #bbf7d0 !important;
+  border-left-color: #4ade80 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-task-feedback.err {
+  background: rgba(220, 38, 38, 0.22) !important;
+  color: #fecaca !important;
+  border-left-color: #f87171 !important;
+}
+
+/* Модалка «Сообщить об опасности»: мягкий читаемый текст галочки профсоюза и аккуратные поля */
+html.dark-theme:not(.workshop-mode) .hazard-urgent-check {
+  color: #e2e8f0 !important;
+}
+
+html.dark-theme:not(.workshop-mode) textarea {
+  scrollbar-width: thin;
+}
+
+/* Заголовки, ссылки, чипы и сегментные вкладки, которые перебивались правилами выше */
+html.dark-theme:not(.workshop-mode) .catalog-head h2,
+html.dark-theme:not(.workshop-mode) .stage-head h3,
+html.dark-theme:not(.workshop-mode) #quizPanelTitle,
+html.dark-theme:not(.workshop-mode) #adminAccFormTitle {
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-cta {
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .risk-chip:hover:not(.active) {
+  border-color: #60a5fa !important;
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .safety-tab-btn:not(.active),
+html.dark-theme:not(.workshop-mode) .poster-fmt-btn:not(.active) {
+  color: #e2e8f0 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .safety-tab-btn:not(.active):hover,
+html.dark-theme:not(.workshop-mode) .poster-fmt-btn:not(.active):hover {
+  background: #243452 !important;
+  color: #ffffff !important;
+}
+
+/* Мобильная кнопка разделов и активный пункт нижней панели */
+html.dark-theme:not(.workshop-mode) .hamburger-ico,
+html.dark-theme:not(.workshop-mode) .mobile-drawer-text strong {
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .mobile-drawer-arrow {
+  background: #1e3a5f !important;
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .mbn-btn.active {
+  background: rgba(59, 130, 246, 0.2) !important;
+  color: #93c5fd !important;
+}
+
+/* Плашка онбординга (гид по сайту) в тёмной теме */
+html.dark-theme:not(.workshop-mode) .onboarding-card {
+  background: rgba(180, 83, 9, 0.2) !important;
+  border-color: rgba(251, 191, 36, 0.4) !important;
+  color: #fef3c7 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .onb-skip-btn,
+html.dark-theme:not(.workshop-mode) .onb-hint-line {
+  color: #fde68a !important;
+}
+
+/* Офлайн-баннер и бейджи статусов в тёмной теме */
+html.dark-theme:not(.workshop-mode) .offline-banner {
+  background: #451a03;
+  color: #fde68a;
+  border-bottom-color: #d97706;
+}
+
+html.dark-theme:not(.workshop-mode) .badge.b-ok {
+  background: rgba(22, 163, 74, 0.22);
+  color: #bbf7d0;
+}
+
+html.dark-theme:not(.workshop-mode) .badge.b-info {
+  background: rgba(59, 130, 246, 0.22);
+  color: #bfdbfe;
+}
+
+/* 9.2 Исправление обрезки и перекрытий на десктопе и телефоне */
+
+/* Запас снизу в футере, чтобы плавающая кнопка ИИ (#aiFab) не перекрывала ссылку «Оценить проект» на ПК и мобильных */
+.footer {
+  padding-bottom: 76px;
+}
+
+/* Десктопное боковое меню: компактнее по вертикали, чтобы 12-й пункт «Глоссарий терминов» не обрезался на 800px */
+@media (min-width: 821px) {
+  .sidebar-nav {
+    max-height: calc(100dvh - 92px);
+    padding-bottom: 14px;
+  }
+  .sidebar-menu {
+    gap: 3px;
+  }
+  .side-btn {
+    padding: 8px 10px;
+  }
+}
+
+/* Мобильный скролл с учётом фиксированной нижней панели (WCAG 2.4.11 Focus Not Obscured) */
+@media (max-width: 820px) {
+  html {
+    scroll-padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+  .footer .container {
+    padding-right: 12px;
+  }
+  /* На главной и в профессии оставляем место снизу под кнопку ИИ / нижнюю панель */
+  .footer {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Узкие мобильные экраны (320px–480px): защита от горизонтального скролла и переносов */
+@media (max-width: 480px) {
+  /* Плакат с QR-кодом: переключатель A3 / A4 / A5 переносится и не выходит за 320px */
+  .infographic-toolbar,
+  .poster-toolbar-left {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+  .poster-toolbar-left > span {
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+  .poster-format-switch {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+  }
+  .poster-fmt-btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 7px 6px;
+    font-size: 0.74rem;
+    text-align: center;
+    justify-content: center;
+  }
+
+  /* Кнопка «Открыть инструктаж →» в карточке профессии не ломается на 2 строки */
+  .prof-card-cta {
+    white-space: nowrap;
+    font-size: 0.84rem;
+  }
+
+  /* Блок «Сформировать протокол» в тесте: аккуратная колонка с отступами */
+  .protocol-cta-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  #openProtocolBtn {
+    width: 100%;
+    justify-content: center;
+    padding: 10px 14px;
+  }
+}
+
+/* Сверхмалые экраны (320px–360px): кнопка «Аккаунт» в шапке становится аккуратной иконкой без обрезки «А...» */
+@media (max-width: 360px) {
+  .header-inner {
+    gap: 6px;
+  }
+  .header-actions {
+    gap: 4px;
+  }
+  .header-actions .btn-search-ico {
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+  }
+  .header-actions .btn-sos {
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 8px !important;
+  }
+  #openAccountBtn {
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 !important;
+    justify-content: center;
+  }
+  #openAccountBtn #headerAccountLabel {
+    display: none;
+  }
+}

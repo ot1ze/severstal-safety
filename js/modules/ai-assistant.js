@@ -608,7 +608,7 @@
           class="ai-chat-input"
           rows="1"
           maxlength="1200"
-          placeholder="Спросите про СИЗ, риски, LOTO, ЧС..."
+          placeholder="Задайте вопрос по ОТ..."
         ></textarea>
         <button type="submit" id="aiSendBtn" class="ai-send-btn" aria-label="Отправить сообщение">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
