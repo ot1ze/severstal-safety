@@ -530,7 +530,7 @@
     fabBtn.className = "ai-fab";
     fabBtn.setAttribute("aria-expanded", "false");
     fabBtn.setAttribute("aria-controls", "aiAssistantPanel");
-    fabBtn.setAttribute("aria-label", "Открыть ИИ-помощник по охране труда");
+    fabBtn.setAttribute("aria-label", "Открыть виртуальный помощник портала по охране труда");
     fabBtn.innerHTML = `
       <svg class="ai-fab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
@@ -557,10 +557,10 @@
             </svg>
           </div>
           <div class="ai-chat-title-text">
-            <h2 id="aiChatTitle" class="ai-chat-title">ИИ-помощник по ОТ</h2>
+            <h2 id="aiChatTitle" class="ai-chat-title">Виртуальный помощник портала по ОТ</h2>
             <p class="ai-chat-status" id="aiChatStatus">
               <span class="ai-status-dot" id="aiStatusDot" aria-hidden="true"></span>
-              <span id="aiStatusText">Онлайн · поиск по порталу</span>
+              <span id="aiStatusText">Помощник на базе ИИ GigaChat</span>
             </p>
           </div>
         </div>
@@ -655,7 +655,7 @@
 
       if (hasUrl && online) {
         statusDot.classList.remove("is-local");
-        statusText.textContent = "Онлайн · GigaChat + база ИОТ";
+        statusText.textContent = "Помощник на базе ИИ GigaChat";
         fabBtn.dataset.status = "online";
       } else if (!online) {
         statusDot.classList.add("is-local");
@@ -844,7 +844,7 @@
         : "";
       appendMessage(
         "bot",
-        `Привет! Я **ИИ-помощник** портала по охране труда.${profNote}\nСпросите меня про СИЗ, опасности, действия при ЧС, LOTO, правила БПСЖ, экстренные телефоны или **конкретные пункты из PDF-инструкций ИОТ** — я найду ответ и дам прямую ссылку на раздел или страницу документа.`
+        `Привет! Я **Виртуальный помощник портала по ОТ** на базе ИИ GigaChat.${profNote}\nСпросите меня про СИЗ, опасности, действия при ЧС, LOTO, правила БПСЖ, экстренные телефоны или **конкретные пункты из PDF-инструкций ИОТ** — я найду ответ и дам прямую ссылку на раздел или страницу документа.`
       );
       hasGreeted = true;
     }
