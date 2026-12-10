@@ -100,7 +100,20 @@
   box-shadow: 0 22px 54px rgba(15, 23, 42, 0.22), 0 4px 14px rgba(0, 47, 108, 0.12);
   overflow: hidden;
   transform-origin: bottom right;
+  transition: width 0.2s ease, height 0.2s ease;
   animation: aiPanelPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ai-chat-panel.is-expanded {
+  width: min(680px, calc(100vw - 40px));
+  height: min(760px, calc(100dvh - 104px));
+  max-height: calc(100vh - 104px);
+}
+
+@media (max-width: 768px) {
+  .ai-expand-btn {
+    display: none;
+  }
 }
 
 @keyframes aiPanelPop {

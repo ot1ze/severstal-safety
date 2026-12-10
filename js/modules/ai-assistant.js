@@ -571,6 +571,12 @@
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
             </svg>
           </button>
+          <button type="button" id="aiExpandBtn" class="ai-icon-btn ai-expand-btn" title="Открыть пошире" aria-label="Открыть окно помощника пошире" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+              <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+            </svg>
+          </button>
           <button type="button" id="aiClearBtn" class="ai-icon-btn" title="Очистить историю чата" aria-label="Очистить историю">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="3 6 5 6 21 6"/>
@@ -625,6 +631,7 @@
     const inputEl = panel.querySelector("#aiChatInput");
     const sendBtn = panel.querySelector("#aiSendBtn");
     const closeBtn = panel.querySelector("#aiCloseBtn");
+    const expandBtn = panel.querySelector("#aiExpandBtn");
     const clearBtn = panel.querySelector("#aiClearBtn");
     const configToggleBtn = panel.querySelector("#aiConfigToggleBtn");
     const configBar = panel.querySelector("#aiConfigBar");
@@ -1012,6 +1019,17 @@
 
     fabBtn.addEventListener("click", () => toggleChat());
     closeBtn.addEventListener("click", () => toggleChat(false));
+    if (expandBtn) {
+      const EXPAND_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+      const SHRINK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+      expandBtn.addEventListener("click", () => {
+        const expanded = panel.classList.toggle("is-expanded");
+        expandBtn.setAttribute("aria-pressed", String(expanded));
+        expandBtn.title = expanded ? "Свернуть обратно" : "Открыть пошире";
+        expandBtn.setAttribute("aria-label", expanded ? "Свернуть окно помощника" : "Открыть окно помощника пошире");
+        expandBtn.innerHTML = expanded ? SHRINK_SVG : EXPAND_SVG;
+      });
+    }
     clearBtn.addEventListener("click", () => {
       showGreeting();
       focusInputOnDesktop();
