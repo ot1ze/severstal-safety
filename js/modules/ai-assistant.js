@@ -560,7 +560,7 @@
             <h2 id="aiChatTitle" class="ai-chat-title">Виртуальный помощник портала по ОТ</h2>
             <p class="ai-chat-status" id="aiChatStatus">
               <span class="ai-status-dot" id="aiStatusDot" aria-hidden="true"></span>
-              <span id="aiStatusText">Помощник на базе ИИ GigaChat</span>
+              <span id="aiStatusText">На базе ИИ GigaChat</span>
             </p>
           </div>
         </div>
@@ -655,7 +655,7 @@
 
       if (hasUrl && online) {
         statusDot.classList.remove("is-local");
-        statusText.textContent = "Помощник на базе ИИ GigaChat";
+        statusText.textContent = "На базе ИИ GigaChat";
         fabBtn.dataset.status = "online";
       } else if (!online) {
         statusDot.classList.add("is-local");
