@@ -1464,18 +1464,6 @@ document.addEventListener("DOMContentLoaded", () => {
     renderOnboardingState();
     document.documentElement.classList.remove("boot-prof");
     window.scrollTo({ top: 0, behavior: pushHistory ? "smooth" : "instant" });
-
-    // Фоновая предзагрузка PDF-индекса профессии для офлайн-работы ИИ-помощника
-    if (prof && prof.id && navigator.onLine !== false && typeof preloadAiPdfIndex === "function") {
-      const runPreload = () => {
-        if (typeof preloadAiPdfIndex === "function") preloadAiPdfIndex(prof.id);
-      };
-      if (typeof window.requestIdleCallback === "function") {
-        window.requestIdleCallback(runPreload, { timeout: 2500 });
-      } else {
-        setTimeout(runPreload, 1500);
-      }
-    }
   }
 
   // Кнопка "Все профессии" и логотип
@@ -1645,10 +1633,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=184`;
+      return `${prof.briefingVideos[briefingId]}?v=185`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=184";
+      return "media/videos/vvodny.mp4?v=185";
     }
     return null;
   }
@@ -1858,7 +1846,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=184`;
+        const imgPath = `media/ppe/${key}.webp?v=185`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
