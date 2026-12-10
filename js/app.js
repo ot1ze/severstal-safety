@@ -8,8 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const DOCS_UNLOCK_KEY = "severstal_docs_unlocked_v1";
   const DOCS_PASS_SESSION_KEY = "severstal_docs_pass_v1";
   const DOCS_BYPASS_KEY = "severstal_admin_docs_bypass_v1";
-  const DOCS_WORKER_URL = "https://severstal-ot-ai.exclusivfgm.workers.dev";
-  const AI_PROXY_URL_KEY = "severstal_ai_proxy_url_v1";
+  const DOCS_EDGE_URL = "https://tciamdbjtowgszhtpmxv.supabase.co/functions/v1/bright-endpoint";
   const pdfBlobCache = new Map();
   const ACCOUNTS_KEY = "severstal_worker_accounts_v1";
   const ACTIVE_ACC_KEY = "severstal_active_account_id_v1";
@@ -574,12 +573,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const pdfFallbackDownloadBtn = document.getElementById("pdfFallbackDownloadBtn");
   const closePdfViewerBtn = document.getElementById("closePdfViewerBtn");
 
-  function getDocsWorkerUrl() {
-    try {
-      const custom = localStorage.getItem(AI_PROXY_URL_KEY);
-      if (custom && custom.trim()) return custom.trim().replace(/\/+$/, "");
-    } catch {}
-    return DOCS_WORKER_URL;
+  function getDocsEndpointUrl() {
+    return DOCS_EDGE_URL;
   }
 
   function getStoredDocsPass() {
@@ -621,17 +616,17 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch {}
     }
 
-    // 2. Запрашиваем защищённый PDF через Cloudflare Worker по сохранённому паролю
+    // 2. Запрашиваем защищённый PDF через Supabase Edge Function по сохранённому паролю
     const pass = getStoredDocsPass();
     if (pass) {
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
       let res;
       try {
-        res = await fetch(`${getDocsWorkerUrl()}/docs/file`, {
+        res = await fetch(getDocsEndpointUrl(), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ file: fileName, password: pass }),
+          body: JSON.stringify({ action: "file", file: fileName, password: pass }),
           signal: ctrl ? ctrl.signal : undefined
         });
       } finally {
@@ -1645,10 +1640,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=186`;
+      return `${prof.briefingVideos[briefingId]}?v=187`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=186";
+      return "media/videos/vvodny.mp4?v=187";
     }
     return null;
   }
@@ -1858,7 +1853,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=186`;
+        const imgPath = `media/ppe/${key}.webp?v=187`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -2471,10 +2466,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
       let res;
       try {
-        res = await fetch(`${getDocsWorkerUrl()}/docs/verify`, {
+        res = await fetch(getDocsEndpointUrl(), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ password: pass }),
+          body: JSON.stringify({ action: "verify", password: pass }),
           signal: ctrl ? ctrl.signal : undefined
         });
       } finally {
@@ -2489,11 +2484,14 @@ document.addEventListener("DOMContentLoaded", () => {
         renderDocsState();
       } else {
         const errData = await res.json().catch(() => ({}));
-        docsPassError.textContent = (errData && errData.error) || "Неверный пароль. Попробуйте снова.";
+        docsPassError.textContent =
+          res.status === 403 && errData && errData.error
+            ? errData.error
+            : "Ошибка сервера проверки. Попробуйте позже.";
         docsPassError.hidden = false;
       }
     } catch {
-      docsPassError.textContent = "Нет связи с сервером проверки. Проверьте интернет (или VPN).";
+      docsPassError.textContent = "Нет связи с сервером проверки. Проверьте интернет.";
       docsPassError.hidden = false;
     } finally {
       docsUnlockBtn.disabled = false;
