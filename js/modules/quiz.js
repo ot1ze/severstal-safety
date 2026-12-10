@@ -8,7 +8,7 @@
     ppe:       { label: "Обязательные СИЗ",          short: "СИЗ",            sec: "ppe",       secLabel: "Открыть «Обязательные СИЗ»",       quota: 2 },
     risks:     { label: "Риски, запреты и БПСЖ",     short: "Риски и БПСЖ",   sec: "risks",     secLabel: "Открыть «Риски, запреты и БПСЖ»",  quota: 4 },
     signs:     { label: "Знаки, сигналы и LOTO",     short: "Знаки и LOTO",   sec: "safety",    secLabel: "Открыть «Знаки и бирки (LOTO)»",   quota: 2 },
-    mistakes:  { label: "Популярные ошибки",         short: "Ошибки",         sec: "mistakes",  secLabel: "Открыть «Популярные ошибки»",      quota: 3 },
+    mistakes:  { label: "Типовые нарушения",         short: "Нарушения",      sec: "mistakes",  secLabel: "Открыть «Типовые нарушения»",      quota: 3 },
     emergency: { label: "Аварии и ЧС",               short: "Аварии и ЧС",    sec: "emergency", secLabel: "Открыть «Аварии и ЧС»",            quota: 4 },
     cases:     { label: "Ситуационный кейс",         short: "Кейсы",          sec: "risks",     secLabel: "Повторить требования ИОТ",         quota: 3 }
   };
@@ -46,8 +46,8 @@
       if (/авар|чс|газоанализ|пожар|возгоран|пла|отключен|пострадавш|первая помощь|разнос|утечк/i.test(t)) {
         return { sec: "emergency", label: "Открыть раздел «Аварии и ЧС»" };
       }
-      if (/ошиб|последств/i.test(t)) {
-        return { sec: "mistakes", label: "Открыть раздел «Популярные ошибки»" };
+      if (/ошиб|наруш|последств/i.test(t)) {
+        return { sec: "mistakes", label: "Открыть раздел «Типовые нарушения»" };
       }
       if (/иот|допуск|категор|sap|торо|кбб/i.test(t)) {
         return { sec: "docs", label: "Открыть «Официальные ИОТ»" };
@@ -226,7 +226,7 @@
       const isDocChanges = practiceTopic === "doc_changes";
       const topicMetaMode = practiceTopic && QUIZ_TOPICS[practiceTopic] ? QUIZ_TOPICS[practiceTopic] : null;
       const modeTitle = isStopMode
-        ? "Блиц: Стоп-право"
+        ? "Практикум: Стоп-право"
         : isExam
           ? "Режим экзамена"
           : isDocChanges
@@ -387,7 +387,7 @@
         }
 
         const modeLabel = isStopMode
-          ? "Блиц «Стоп-право»: "
+          ? "Практикум «Стоп-право»: "
           : isRetryWrong
             ? "Работа над ошибками: "
             : isExam
@@ -405,7 +405,7 @@
             : isExam
               ? isRetryWrong
                 ? "Все ошибки исправлены — экзамен зачтён на 30 дней!"
-                : "Отлично! Экзамен сдан и зачтён в профиль на 30 дней."
+                : "Экзамен сдан и зачтён в профиль на 30 дней."
               : "Тренировка завершена. Внимание: в статус и допуск засчитывается только «Режим экзамена»!"
           : isRetryWrong
             ? "Для зачёта исправьте все оставшиеся ошибки или пройдите тест заново."

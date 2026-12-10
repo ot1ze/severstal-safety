@@ -70,7 +70,7 @@
 
       let stepIdx = 0;
       let solvedCount = 0;
-      const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=201`;
+      const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=202`;
 
       function resetTrainerAttempt() {
         const progress = getProgress();
@@ -121,7 +121,7 @@
           }
           overlay.innerHTML = `
             <div class="trainer-summary-card fade-in">
-              <h4>${allOk ? "Отлично! Все СИЗ подобраны верно" : "Тренажёр завершён"}</h4>
+              <h4>${allOk ? "Тренажёр пройден: все СИЗ подобраны верно" : "Тренажёр завершён"}</h4>
               <p>Ваш результат: <strong>${solvedCount} из ${tasks.length}</strong>. ${
                 allOk
                   ? "Статус тренажёра СИЗ зачтён в профиль!"
@@ -171,9 +171,9 @@
 
         indexedOpts.forEach((opt) => {
           const imgPath = opt.img
-            ? `${opt.img}?v=201`
+            ? `${opt.img}?v=202`
             : currentProfession.id === "steelmaker"
-              ? `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=201`
+              ? `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=202`
               : "";
           const optHasPhoto = Boolean(imgPath);
           const svgHtml = getPpeSvgStub(opt.label);

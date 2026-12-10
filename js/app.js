@@ -1000,7 +1000,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (aboutAccordionWrap) aboutAccordionWrap.classList.toggle("open", aboutExpandedByUser);
     if (aboutTopStrip) aboutTopStrip.hidden = false;
     if (aboutTopOpenBtn) {
-      aboutTopOpenBtn.innerHTML = aboutExpandedByUser ? "Свернуть описание &#9652;" : "Зачем нужен сайт? &#9662;";
+      aboutTopOpenBtn.innerHTML = aboutExpandedByUser ? "Свернуть описание &#9652;" : "О портале &#9662;";
     }
     aboutCompactSlot.hidden = true;
     aboutHideBtn.hidden = true;
@@ -1765,10 +1765,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=201`;
+      return `${prof.briefingVideos[briefingId]}?v=202`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=201";
+      return "media/videos/vvodny.mp4?v=202";
     }
     return null;
   }
@@ -1978,7 +1978,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=201`;
+        const imgPath = `media/ppe/${key}.webp?v=202`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -1992,7 +1992,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
           </div>
           <div class="ppe-card-title">${esc(item)}</div>
-          ${conseq ? `<div class="ppe-card-conseq"><strong>Если не надеть:</strong> ${esc(conseq.consequence)}</div>` : ""}
+          ${conseq ? `<div class="ppe-card-conseq"><strong>Последствия неприменения:</strong> ${esc(conseq.consequence)}</div>` : ""}
         </div>
       `;
       })

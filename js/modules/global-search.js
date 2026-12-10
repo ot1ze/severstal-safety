@@ -65,7 +65,7 @@
         });
         (p.mistakes || []).forEach((m) => {
           entries.push({
-            badge: `${p.title} · Ошибки`,
+            badge: `${p.title} · Типовые нарушения`,
             title: m.action,
             text: `Последствие: ${m.consequence}`,
             action: () => openProfession(p, "mistakes")

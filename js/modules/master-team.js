@@ -99,11 +99,11 @@
         <div><strong>2. Частая ошибка:</strong> ${esc(mistake.action)} &rarr; <em>${esc(mistake.consequence)}</em></div>
         <div><strong>3. Проверить СИЗ сегодня:</strong> ${esc(ppeA)}; ${esc(ppeB)}</div>
         <div class="five-min-q">
-          <strong>4. Блиц-вопрос 1:</strong> ${esc(q1.question)}
+          <strong>4. Контрольный вопрос 1:</strong> ${esc(q1.question)}
           <details style="margin-top:4px;"><summary class="link-btn">Показать ответ</summary><div style="margin-top:3px; color:var(--success); font-weight:700;">${esc(q1.options[q1.correctIndex])}</div></details>
         </div>
         <div class="five-min-q">
-          <strong>5. Блиц-вопрос 2:</strong> ${esc(q2.question)}
+          <strong>5. Контрольный вопрос 2:</strong> ${esc(q2.question)}
           <details style="margin-top:4px;"><summary class="link-btn">Показать ответ</summary><div style="margin-top:3px; color:var(--success); font-weight:700;">${esc(q2.options[q2.correctIndex])}</div></details>
         </div>
       `;
