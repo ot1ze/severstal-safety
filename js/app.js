@@ -1765,10 +1765,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=200`;
+      return `${prof.briefingVideos[briefingId]}?v=201`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=200";
+      return "media/videos/vvodny.mp4?v=201";
     }
     return null;
   }
@@ -1978,7 +1978,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=200`;
+        const imgPath = `media/ppe/${key}.webp?v=201`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -2097,11 +2097,16 @@ document.addEventListener("DOMContentLoaded", () => {
     emergencyCasesList.innerHTML = cases
       .map(
         (c, idx) => `
-      <div class="emerg-case-card${idx === 0 ? " is-open" : ""}">
-        <button type="button" class="emerg-case-toggle" aria-expanded="${idx === 0 ? "true" : "false"}">
-          <span class="emerg-case-title">${esc(c.title)}</span>
-          <span class="emerg-case-chevron" aria-hidden="true">&#9660;</span>
-        </button>
+      <div class="emerg-case-card${idx === 0 ? " is-open" : ""}" data-case-num="${idx + 1}">
+        <div class="emerg-case-head">
+          <button type="button" class="emerg-case-toggle" aria-expanded="${idx === 0 ? "true" : "false"}">
+            <span class="emerg-case-title">${esc(c.title)}</span>
+            <span class="emerg-case-chevron" aria-hidden="true">&#9660;</span>
+          </button>
+          <button type="button" class="emerg-copy-link-btn" data-case-num="${idx + 1}" title="Скопировать QR-ссылку на этот сценарий ЧС" aria-label="Скопировать ссылку на сценарий ${idx + 1}">
+            &#128279; <span class="emerg-copy-lbl">Ссылка</span>
+          </button>
+        </div>
         <div class="emerg-case-body">
           <div class="emerg-case-cause"><strong>Причина:</strong> ${linkifyEmergencyPhones(c.cause)}</div>
           <ol>${c.steps.map((s) => `<li>${linkifyEmergencyPhones(s)}</li>`).join("")}</ol>
@@ -2122,7 +2127,58 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
+    emergencyCasesList.querySelectorAll(".emerg-copy-link-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!currentProfession) return;
+        const caseNum = btn.dataset.caseNum || "1";
+        const url = `${window.location.origin}${window.location.pathname}?prof=${currentProfession.id}&sec=emergency&case=${caseNum}`;
+        try {
+          await navigator.clipboard.writeText(url);
+        } catch {
+          const tmp = document.createElement("textarea");
+          tmp.value = url;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand("copy");
+          document.body.removeChild(tmp);
+        }
+        const prevHtml = btn.innerHTML;
+        btn.textContent = "✓";
+        btn.classList.add("is-copied");
+        setTimeout(() => {
+          btn.innerHTML = prevHtml;
+          btn.classList.remove("is-copied");
+        }, 1800);
+      });
+    });
+
     syncToggleAllEmergBtn();
+  }
+
+  function focusEmergencyCase(caseParam) {
+    if (!emergencyCasesList) return;
+    const cards = Array.from(emergencyCasesList.querySelectorAll(".emerg-case-card"));
+    if (!cards.length) return;
+    const num = Number(caseParam);
+    if (!Number.isFinite(num)) return;
+    const targetIdx = num >= 1 ? Math.min(cards.length - 1, Math.floor(num) - 1) : 0;
+    const targetCard = cards[targetIdx];
+    if (!targetCard) return;
+
+    cards.forEach((c, idx) => {
+      const open = idx === targetIdx;
+      c.classList.toggle("is-open", open);
+      c.classList.toggle("is-deep-highlight", open);
+      const tgl = c.querySelector(".emerg-case-toggle");
+      if (tgl) tgl.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    syncToggleAllEmergBtn();
+    setTimeout(() => {
+      targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 120);
+    setTimeout(() => {
+      targetCard.classList.remove("is-deep-highlight");
+    }, 3600);
   }
 
   // Режим «Перед сменой» + чек-лист (выделение критичных пунктов и таймер смены)
@@ -4365,6 +4421,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const hashParams = new URLSearchParams(window.location.hash ? window.location.hash.replace(/^#/, "") : "");
   const startProfId = params.get("prof") || hashParams.get("prof");
   const startSec = params.get("sec") || hashParams.get("sec") || "video";
+  const startCase = params.get("case") || hashParams.get("case");
+  const startTab = params.get("tab") || hashParams.get("tab");
 
   // Автономный режим PWA: индикатор офлайна, догрузка отложенных сигналов и регистрация Service Worker
   const offlineBanner = document.getElementById("offlineBanner");
@@ -4582,11 +4640,22 @@ document.addEventListener("DOMContentLoaded", () => {
   if (startProfId) {
     const found = data.professions.find((p) => p.id === startProfId);
     if (found) {
+      const qs = new URLSearchParams({ prof: found.id });
+      if (startSec && startSec !== "video") qs.set("sec", startSec);
+      if (startTab) qs.set("tab", startTab);
+      if (startCase) qs.set("case", startCase);
       try {
         history.replaceState({ screen: "home" }, "", window.location.pathname);
-        history.pushState({ screen: "prof", profId: found.id, section: startSec }, "", `?prof=${found.id}`);
+        history.pushState({ screen: "prof", profId: found.id, section: startSec }, "", `?${qs.toString()}`);
       } catch {}
       openProfession(found, startSec, false);
+      if (startSec === "safety" && startTab === "loto" && typeof switchSafetyTab === "function") {
+        switchSafetyTab("loto");
+      } else if (startSec === "risks" && startTab === "bpszh" && typeof switchRisksTab === "function") {
+        switchRisksTab("bpszh");
+      } else if (startSec === "emergency" && startCase !== null && startCase !== "") {
+        focusEmergencyCase(startCase);
+      }
     }
   } else {
     document.documentElement.classList.remove("boot-prof");
