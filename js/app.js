@@ -566,7 +566,43 @@ document.addEventListener("DOMContentLoaded", () => {
   const pdfViewerFrame = document.getElementById("pdfViewerFrame");
   const pdfOpenTabLink = document.getElementById("pdfOpenTabLink");
   const pdfDownloadLink = document.getElementById("pdfDownloadLink");
+  const pdfMobileFallback = document.getElementById("pdfMobileFallback");
+  const pdfFallbackOpenBtn = document.getElementById("pdfFallbackOpenBtn");
+  const pdfFallbackDownloadBtn = document.getElementById("pdfFallbackDownloadBtn");
   const closePdfViewerBtn = document.getElementById("closePdfViewerBtn");
+
+  // Единое открытие PDF-инструкций (на телефоне в новой вкладке, на ПК во встроенном окне)
+  function openPdfDocument(title, file, page) {
+    if (!file) return;
+    const url = page ? `${file}#page=${page}` : file;
+    const fullTitle = page ? `${title} · стр. ${page}` : title;
+    const isMobilePdf =
+      window.matchMedia("(max-width: 820px)").matches ||
+      /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    if (isMobilePdf) {
+      const win = window.open(url, "_blank", "noopener");
+      if (win) return;
+    }
+
+    if (!pdfViewerDialog || !pdfViewerFrame) return;
+    pdfViewerTitle.textContent = fullTitle;
+    if (pdfOpenTabLink) pdfOpenTabLink.href = url;
+    if (pdfDownloadLink) pdfDownloadLink.href = file;
+    if (pdfFallbackOpenBtn) pdfFallbackOpenBtn.href = url;
+    if (pdfFallbackDownloadBtn) pdfFallbackDownloadBtn.href = file;
+
+    if (isMobilePdf && pdfMobileFallback) {
+      pdfViewerFrame.src = "";
+      pdfViewerFrame.hidden = true;
+      pdfMobileFallback.hidden = false;
+    } else {
+      if (pdfMobileFallback) pdfMobileFallback.hidden = true;
+      pdfViewerFrame.hidden = false;
+      pdfViewerFrame.src = url;
+    }
+    pdfViewerDialog.showModal();
+  }
 
   // Модальные окна
   const glossaryDialog = document.getElementById("glossaryDialog");
@@ -991,7 +1027,7 @@ document.addEventListener("DOMContentLoaded", () => {
       dashNextStep.dataset.sec = "checklist";
       dashNextStep.classList.remove("is-done");
     } else {
-      dashNextStepLong.textContent = "Все модули пройдены — допуск к смене \u2713";
+      dashNextStepLong.textContent = "Готовность к смене (учебный протокол) \u2713";
       dashNextStepShort.textContent = "Всё пройдено \u2713";
       dashNextStepIco.innerHTML = DASH_STEP_ICONS.done;
       dashNextStep.dataset.sec = "";
@@ -1473,10 +1509,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=180`;
+      return `${prof.briefingVideos[briefingId]}?v=181`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=180";
+      return "media/videos/vvodny.mp4?v=181";
     }
     return null;
   }
@@ -1686,7 +1722,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=180`;
+        const imgPath = `media/ppe/${key}.webp?v=181`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -1871,7 +1907,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       const sec = Math.max(1, Math.round((session.finishedAt - session.startedAt) / 1000));
       shiftModeBar.classList.add("shift-done");
-      shiftModeTitle.textContent = "Допуск к смене подтверждён";
+      shiftModeTitle.textContent = "Готовность к смене (учебный протокол)";
       shiftTimeMeta.innerHTML = `
         <span class="shift-time-badge">Начата: ${formatShiftTime(session.startedAt)}</span>
         <span class="shift-time-badge done">Завершена: ${formatShiftTime(session.finishedAt)} (${sec} сек)</span>
@@ -2178,11 +2214,7 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.addEventListener("click", () => {
         const doc = docs[Number(btn.dataset.docIdx)];
         if (!doc) return;
-        pdfViewerTitle.textContent = doc.title;
-        pdfViewerFrame.src = doc.file;
-        pdfOpenTabLink.href = doc.file;
-        pdfDownloadLink.href = doc.file;
-        pdfViewerDialog.showModal();
+        openPdfDocument(doc.title, doc.file);
       });
     });
 
@@ -2447,7 +2479,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <tr><td>Инструктирующий</td><td>${esc(master)} (подтверждено в системе)</td></tr>
         </table>
         <div style="font-size: 0.76rem; color: var(--muted); margin-top: 8px;">
-          * Учебный демонстрационный образец для защиты проекта ЧГУ.
+          * Учебный демонстрационный протокол (защита проекта ЧГУ). Официальный допуск оформляется в журнале предприятия.
         </div>
       `;
       actions.hidden = false;
@@ -2485,21 +2517,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     genBtn.addEventListener("click", () => buildProtocol(true));
     printBtn.addEventListener("click", () => window.print());
-    // Кнопки быстрого демо-входа (Работник / Мастер / ОТиПБ) для зала
-    dialog.querySelectorAll(".acc-demo-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const demoId = btn.dataset.demoId;
-        const demoAcc = DEMO_ACCOUNTS.find((d) => d.id === demoId);
-        if (!demoAcc) return;
-        setAdminSession(false);
-        setActiveAccountId(demoAcc.id);
-        if (loginError) loginError.hidden = true;
-        if (regError) regError.hidden = true;
-        resetTeamFilters("");
-        refreshAllAfterAccountChange();
-        dialog.close();
-      });
-    });
 
     closeBtn.addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", (e) => {
@@ -2529,21 +2546,6 @@ document.addEventListener("DOMContentLoaded", () => {
           dialog.showModal();
         });
       }
-    });
-    // Кнопки быстрого демо-входа (Работник / Мастер / ОТиПБ) для зала
-    dialog.querySelectorAll(".acc-demo-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const demoId = btn.dataset.demoId;
-        const demoAcc = DEMO_ACCOUNTS.find((d) => d.id === demoId);
-        if (!demoAcc) return;
-        setAdminSession(false);
-        setActiveAccountId(demoAcc.id);
-        if (loginError) loginError.hidden = true;
-        if (regError) regError.hidden = true;
-        resetTeamFilters("");
-        refreshAllAfterAccountChange();
-        dialog.close();
-      });
     });
 
     closeBtn.addEventListener("click", () => dialog.close());
@@ -3502,8 +3504,8 @@ document.addEventListener("DOMContentLoaded", () => {
               : `В зачёт идёт только <strong>Режим экзамена</strong> (срок действия 30 дней).`;
           permitCard.innerHTML = `
             <div class="acc-permit-title">Электронный вкладыш по ОТ (Демо)</div>
-            <div>Статус допуска: <span class="${readyToWork ? "acc-permit-ok" : "acc-permit-wait"}">${
-              readyToWork ? "Готов к допуску (экзамен и чек-лист выполнены)" : "Требуется завершить чек-лист дня и экзамен"
+            <div>Учебная готовность: <span class="${readyToWork ? "acc-permit-ok" : "acc-permit-wait"}">${
+              readyToWork ? "Готовность к смене (учебный протокол): экзамен и чек-лист выполнены" : "Требуется завершить чек-лист дня и экзамен"
             }</span></div>
             <div>${examDateLine}</div>
             <div>Чек-лист смены: <strong>сбрасывается ежедневно</strong> (${getTodayISO()})</div>
@@ -3993,15 +3995,7 @@ document.addEventListener("DOMContentLoaded", () => {
         renderGlossary(term);
       },
       openSosModal,
-      openPdfDoc: (title, file, page) => {
-        if (!pdfViewerDialog || !pdfViewerFrame) return;
-        const pageHash = page ? `#page=${page}` : "";
-        pdfViewerTitle.textContent = page ? `${title} · стр. ${page}` : title;
-        pdfViewerFrame.src = `${file}${pageHash}`;
-        if (pdfOpenTabLink) pdfOpenTabLink.href = `${file}${pageHash}`;
-        if (pdfDownloadLink) pdfDownloadLink.href = file;
-        pdfViewerDialog.showModal();
-      }
+      openPdfDoc: (title, file, page) => openPdfDocument(title, file, page)
     });
     if (aiApi && typeof aiApi.refreshAiAdminUI === "function") {
       refreshAiAdminUI = aiApi.refreshAiAdminUI;

@@ -213,6 +213,46 @@
   background: #e2e8f0;
 }
 
+.pdf-mobile-fallback {
+  padding: 20px 16px;
+}
+
+.pdf-mobile-fallback-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 18px 16px;
+  text-align: center;
+}
+
+.pdf-mobile-fallback-title {
+  margin: 0 0 8px;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.pdf-mobile-fallback-text {
+  margin: 0 0 16px;
+  font-size: 0.88rem;
+}
+
+.pdf-mobile-fallback-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pdf-fallback-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  width: 100%;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
 @media print {
   .sidebar-nav,
   .stage-head,
