@@ -1765,10 +1765,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=198`;
+      return `${prof.briefingVideos[briefingId]}?v=199`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=198";
+      return "media/videos/vvodny.mp4?v=199";
     }
     return null;
   }
@@ -1978,7 +1978,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=198`;
+        const imgPath = `media/ppe/${key}.webp?v=199`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -2420,6 +2420,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const docs = currentProfession.docs || [];
     // Карточка изменений ИОТ (например, для БелАЗа — Изменения №1–5)
     const changes = currentProfession.docChanges || [];
+    const docChangeQuestions = (currentProfession.quiz || []).filter((q) => q && q.isDocChange);
     const changesHtml = changes.length
       ? `
       <div class="doc-changes-card">
@@ -2439,6 +2440,15 @@ document.addEventListener("DOMContentLoaded", () => {
             )
             .join("")}
         </div>
+        ${
+          docChangeQuestions.length
+            ? `<div class="doc-changes-actions">
+                <button type="button" class="btn btn-primary-sm doc-changes-quiz-btn">
+                  Пройти мини-тест по изменениям (${docChangeQuestions.length} вопр.)
+                </button>
+              </div>`
+            : ""
+        }
       </div>
     `
       : "";
@@ -2469,6 +2479,14 @@ document.addEventListener("DOMContentLoaded", () => {
     `
       )
       .join("");
+
+    const docChangesQuizBtn = docsDownloadList.querySelector(".doc-changes-quiz-btn");
+    if (docChangesQuizBtn && docChangeQuestions.length) {
+      docChangesQuizBtn.addEventListener("click", () => {
+        switchSection("quiz", true);
+        startQuizSession(docChangeQuestions, "learn", false, "doc_changes");
+      });
+    }
 
     docsDownloadList.querySelectorAll(".doc-view-btn").forEach((btn) => {
       btn.addEventListener("click", () => {

@@ -223,14 +223,17 @@
       const isStopMode = mode === "stop";
       if (!isStopMode) lastQuizResult = null;
       const isExam = mode === "exam";
+      const isDocChanges = practiceTopic === "doc_changes";
       const topicMetaMode = practiceTopic && QUIZ_TOPICS[practiceTopic] ? QUIZ_TOPICS[practiceTopic] : null;
       const modeTitle = isStopMode
         ? "Блиц: Стоп-право"
         : isExam
           ? "Режим экзамена"
-          : topicMetaMode
-            ? `Обучение: ${topicMetaMode.short}`
-            : "Режим обучения";
+          : isDocChanges
+            ? "Внеплановый: Изменения ИОТ"
+            : topicMetaMode
+              ? `Обучение: ${topicMetaMode.short}`
+              : "Режим обучения";
 
       const prepared = shuffleArray(rawQuestions).map((q) => {
         const shuffled = shuffleQuestionOptions(q.options, q.correctIndex);

@@ -1200,3 +1200,14 @@ html.workshop-mode .sus-score-box {
   border: 2px solid #0f172a;
   color: #0f172a;
 }
+
+.doc-changes-actions {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.doc-changes-quiz-btn {
+  min-height: 44px;
+}
