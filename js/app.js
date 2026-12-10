@@ -398,15 +398,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function hashWorkerPass(str) {
-    if (window.crypto && window.crypto.subtle) {
-      return "s:" + (await sha256(str));
-    }
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return "f:" + (h >>> 0).toString(16);
+    // sha256() из utils.js автоматически использует встроенный JS-резерв на HTTP, поэтому хэш единый везде
+    return "s:" + (await sha256(str));
   }
 
   // Элементы экранов, дашборда и поиска
@@ -1533,10 +1526,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=182`;
+      return `${prof.briefingVideos[briefingId]}?v=183`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=182";
+      return "media/videos/vvodny.mp4?v=183";
     }
     return null;
   }
@@ -1746,7 +1739,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=182`;
+        const imgPath = `media/ppe/${key}.webp?v=183`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -2187,17 +2180,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const changesHtml = changes.length
       ? `
       <div class="doc-changes-card">
-        <div class="doc-changes-head">&#128203; ${currentProfession.docChangesNote || "Изменения к инструкции"}</div>
+        <div class="doc-changes-head">&#128203; ${esc(currentProfession.docChangesNote || "Изменения к инструкции")}</div>
         <div class="doc-changes-list">
           ${changes
             .map(
               (c) => `
             <div class="doc-change-item">
               <div class="doc-change-top">
-                <strong>${c.num}</strong>
-                <span class="doc-change-status">&#10003; ${c.status}</span>
+                <strong>${esc(c.num)}</strong>
+                <span class="doc-change-status">&#10003; ${esc(c.status)}</span>
               </div>
-              <div class="muted">${c.summary}</div>
+              <div class="muted">${esc(c.summary)}</div>
             </div>
           `
             )
@@ -2212,20 +2205,20 @@ document.addEventListener("DOMContentLoaded", () => {
         (d, idx) => `
       <div class="doc-card-row">
         <div class="doc-card-top">
-          <span>&#128196; ${d.title}</span>
-          <span class="doc-size-tag">${d.size}</span>
+          <span>&#128196; ${esc(d.title)}</span>
+          <span class="doc-size-tag">${esc(d.size)}</span>
         </div>
         <div class="doc-card-actions">
           <button type="button" class="btn btn-primary-sm doc-view-btn" data-doc-idx="${idx}">
             &#128065; Открыть на сайте
           </button>
-          <a class="btn btn-secondary btn-sm" href="${d.file}" target="_blank" rel="noopener" style="text-decoration:none;">
+          <a class="btn btn-secondary btn-sm" href="${esc(d.file)}" target="_blank" rel="noopener" style="text-decoration:none;">
             Открыть во весь экран
           </a>
           <button type="button" class="btn btn-secondary btn-sm doc-offline-btn" data-doc-idx="${idx}">
             Сохранить офлайн
           </button>
-          <a class="btn btn-secondary btn-sm" href="${d.file}" download style="text-decoration:none;">
+          <a class="btn btn-secondary btn-sm" href="${esc(d.file)}" download style="text-decoration:none;">
             &#128229; Скачать PDF
           </a>
         </div>
@@ -3570,6 +3563,14 @@ document.addEventListener("DOMContentLoaded", () => {
         authPane.hidden = false;
         profilePane.hidden = true;
         if (adminPane) adminPane.hidden = true;
+        const httpWarn = document.getElementById("accHttpWarn");
+        if (httpWarn) {
+          const isInsecureHttp =
+            window.location.protocol === "http:" &&
+            window.location.hostname !== "localhost" &&
+            window.location.hostname !== "127.0.0.1";
+          httpWarn.hidden = !isInsecureHttp;
+        }
         switchAuthTab(preferredMode === "login" ? "login" : "create");
       }
       if (!dialog.open) dialog.showModal();

@@ -94,17 +94,17 @@
       currentFiveMinPlainText = buildFiveMinuteText(prof, risk, mistake, ppeA, ppeB, q1, q2);
 
       fiveMinCard.innerHTML = `
-        <div><strong>Профессия:</strong> ${prof.title} (${prof.iotNumber})</div>
-        <div><strong>1. Тема дня (риск):</strong> ${risk}</div>
-        <div><strong>2. Частая ошибка:</strong> ${mistake.action} &rarr; <em>${mistake.consequence}</em></div>
-        <div><strong>3. Проверить СИЗ сегодня:</strong> ${ppeA}; ${ppeB}</div>
+        <div><strong>Профессия:</strong> ${esc(prof.title)} (${esc(prof.iotNumber)})</div>
+        <div><strong>1. Тема дня (риск):</strong> ${esc(risk)}</div>
+        <div><strong>2. Частая ошибка:</strong> ${esc(mistake.action)} &rarr; <em>${esc(mistake.consequence)}</em></div>
+        <div><strong>3. Проверить СИЗ сегодня:</strong> ${esc(ppeA)}; ${esc(ppeB)}</div>
         <div class="five-min-q">
-          <strong>4. Блиц-вопрос 1:</strong> ${q1.question}
-          <details style="margin-top:4px;"><summary class="link-btn">Показать ответ</summary><div style="margin-top:3px; color:var(--success); font-weight:700;">${q1.options[q1.correctIndex]}</div></details>
+          <strong>4. Блиц-вопрос 1:</strong> ${esc(q1.question)}
+          <details style="margin-top:4px;"><summary class="link-btn">Показать ответ</summary><div style="margin-top:3px; color:var(--success); font-weight:700;">${esc(q1.options[q1.correctIndex])}</div></details>
         </div>
         <div class="five-min-q">
-          <strong>5. Блиц-вопрос 2:</strong> ${q2.question}
-          <details style="margin-top:4px;"><summary class="link-btn">Показать ответ</summary><div style="margin-top:3px; color:var(--success); font-weight:700;">${q2.options[q2.correctIndex]}</div></details>
+          <strong>5. Блиц-вопрос 2:</strong> ${esc(q2.question)}
+          <details style="margin-top:4px;"><summary class="link-btn">Показать ответ</summary><div style="margin-top:3px; color:var(--success); font-weight:700;">${esc(q2.options[q2.correctIndex])}</div></details>
         </div>
       `;
     }
