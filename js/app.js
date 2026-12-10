@@ -161,6 +161,31 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const HAZARDS_PENDING_KEY = "severstal_hazards_pending_v1";
+  const HAZARDS_DELETED_KEY = "severstal_hazards_deleted_v1";
+
+  function loadDeletedHazardIds() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(HAZARDS_DELETED_KEY));
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveDeletedHazardIds(ids) {
+    try {
+      const unique = Array.from(new Set((ids || []).filter(Boolean))).slice(0, 60);
+      if (unique.length) localStorage.setItem(HAZARDS_DELETED_KEY, JSON.stringify(unique));
+      else localStorage.removeItem(HAZARDS_DELETED_KEY);
+    } catch {}
+  }
+
+  function extractHazardTs(item) {
+    if (!item) return 0;
+    if (typeof item.createdAt === "number") return item.createdAt;
+    const m = String(item.id || "").match(/^hz_(\d+)/);
+    return m ? Number(m[1]) || 0 : 0;
+  }
 
   function hasPendingHazardsSync() {
     try {
@@ -179,18 +204,114 @@ document.addEventListener("DOMContentLoaded", () => {
     if (notice) notice.hidden = !flag;
   }
 
-  function saveHazardReports(list) {
-    try {
-      localStorage.setItem(HAZARDS_KEY, JSON.stringify((list || []).slice(0, 30)));
-    } catch {}
+  function stripOldHazardPhotos(list, keepPhotosCount) {
+    return list.map((item, idx) => {
+      if (idx < keepPhotosCount) return item;
+      const copy = { ...item };
+      if (Array.isArray(copy.photos) && copy.photos.length) copy.photos = [];
+      if (copy.photo) delete copy.photo;
+      return copy;
+    });
   }
 
-  async function syncHazardsToCloud(list) {
+  // Сохранение сигналов с защитой от переполнения localStorage (QuotaExceededError)
+  function saveHazardReports(list) {
+    const trimmed = (list || []).slice(0, 30);
+    try {
+      localStorage.setItem(HAZARDS_KEY, JSON.stringify(trimmed));
+      return true;
+    } catch {}
+    // Шаг 1: оставляем фото только у последних 8 сигналов
+    try {
+      localStorage.setItem(HAZARDS_KEY, JSON.stringify(stripOldHazardPhotos(trimmed, 8)));
+      return true;
+    } catch {}
+    // Шаг 2: оставляем фото только у последнего сигнала
+    try {
+      localStorage.setItem(HAZARDS_KEY, JSON.stringify(stripOldHazardPhotos(trimmed, 1)));
+      return true;
+    } catch {}
+    // Шаг 3: сохраняем текст сигналов без фото и предупреждаем пользователя
+    try {
+      localStorage.setItem(HAZARDS_KEY, JSON.stringify(stripOldHazardPhotos(trimmed, 0)));
+    } catch {}
+    if (typeof showAppAlert === "function") {
+      showAppAlert("Память браузера заполнена: старые фото очищены из локального кэша (сигналы сохранены в облаке).");
+    }
+    return false;
+  }
+
+  // Лёгкий запрос только строки сигналов из Supabase (не скачивает все аккаунты)
+  async function fetchCloudHazards() {
+    try {
+      const rows = await sbFetch(`worker_accounts?id=eq.${SYSTEM_HAZARDS_ID}&select=progress`);
+      if (!Array.isArray(rows) || !rows.length) return { reports: [], deletedIds: [] };
+      const prog = rows[0] && rows[0].progress && typeof rows[0].progress === "object" ? rows[0].progress : {};
+      return {
+        reports: Array.isArray(prog.reports) ? prog.reports : [],
+        deletedIds: Array.isArray(prog.deletedIds) ? prog.deletedIds : []
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  // Безопасное слияние локального и облачного списков сигналов по id
+  function mergeHazardLists(localList, cloudList, deletedSet) {
+    const byId = new Map();
+    const put = (item) => {
+      if (!item || !item.id || deletedSet.has(item.id)) return;
+      const existing = byId.get(item.id);
+      if (!existing) {
+        byId.set(item.id, item);
+        return;
+      }
+      const exUpd = Number(existing.updatedAt) || extractHazardTs(existing);
+      const itUpd = Number(item.updatedAt) || extractHazardTs(item);
+      const newer = itUpd >= exUpd ? item : existing;
+      const older = itUpd >= exUpd ? existing : item;
+      byId.set(item.id, {
+        ...older,
+        ...newer,
+        resolved: Boolean(existing.resolved || item.resolved),
+        updatedAt: Math.max(exUpd, itUpd)
+      });
+    };
+    (cloudList || []).forEach(put);
+    (localList || []).forEach(put);
+    return Array.from(byId.values())
+      .sort((a, b) => extractHazardTs(b) - extractHazardTs(a))
+      .slice(0, 30);
+  }
+
+  async function syncHazardsToCloud(list, options = {}) {
+    const forceReplace = Boolean(options && options.forceReplace);
+    if (options && options.deletedId) {
+      saveDeletedHazardIds([options.deletedId, ...loadDeletedHazardIds()]);
+    }
+    if (forceReplace) {
+      saveDeletedHazardIds([]);
+    }
+
     if (navigator.onLine === false) {
       setPendingHazardsSync(true);
       return false;
     }
     try {
+      let finalReports = (list || []).slice(0, 30);
+      let finalDeletedIds = [];
+
+      if (!forceReplace) {
+        const cloud = await fetchCloudHazards();
+        const localDeleted = loadDeletedHazardIds();
+        if (cloud) {
+          finalDeletedIds = Array.from(new Set([...localDeleted, ...cloud.deletedIds])).slice(0, 60);
+          finalReports = mergeHazardLists(finalReports, cloud.reports, new Set(finalDeletedIds));
+        } else {
+          finalDeletedIds = localDeleted;
+        }
+      }
+
       await sbFetch("worker_accounts?on_conflict=id", {
         method: "POST",
         headers: { Prefer: "resolution=merge-duplicates" },
@@ -201,9 +322,11 @@ document.addEventListener("DOMContentLoaded", () => {
           prof_id: "steelmaker",
           pass_hash: "system",
           can_access_docs: false,
-          progress: { reports: (list || []).slice(0, 30) }
+          progress: { reports: finalReports, deletedIds: finalDeletedIds }
         })
       });
+      saveHazardReports(finalReports);
+      saveDeletedHazardIds([]);
       setPendingHazardsSync(false);
       return true;
     } catch {
@@ -223,7 +346,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!Array.isArray(rows)) return false;
       const hazRow = rows.find((r) => r.id === SYSTEM_HAZARDS_ID);
       if (hazRow && hazRow.progress && Array.isArray(hazRow.progress.reports) && !hasPendingHazardsSync()) {
-        saveHazardReports(hazRow.progress.reports);
+        const cloudDeleted = Array.isArray(hazRow.progress.deletedIds) ? hazRow.progress.deletedIds : [];
+        const merged = mergeHazardLists([], hazRow.progress.reports, new Set(cloudDeleted));
+        saveHazardReports(merged);
       }
       const userRows = rows.filter((r) => r.id !== SYSTEM_HAZARDS_ID);
       const accounts = userRows.map(mapRowToAccount);
@@ -1640,10 +1765,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=188`;
+      return `${prof.briefingVideos[briefingId]}?v=189`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=188";
+      return "media/videos/vvodny.mp4?v=189";
     }
     return null;
   }
@@ -1853,7 +1978,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=188`;
+        const imgPath = `media/ppe/${key}.webp?v=189`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `

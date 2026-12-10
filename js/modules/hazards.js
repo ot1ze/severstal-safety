@@ -46,7 +46,7 @@
     const zoomImage = document.getElementById("zoomImage");
     const zoomCaption = document.getElementById("zoomCaption");
 
-    const MAX_HAZARD_PHOTOS = 10;
+    const MAX_HAZARD_PHOTOS = 5;
     let pendingHazardPhotos = [];
     let heroDueIdx = 0;
     let heroHazardIdx = 0;
@@ -93,14 +93,16 @@
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const maxSide = 520;
+            const tight = pendingHazardPhotos.length >= 3;
+            const maxSide = tight ? 480 : 520;
+            const quality = tight ? 0.6 : 0.65;
             const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
             const canvas = document.createElement("canvas");
             canvas.width = Math.max(1, Math.round(img.width * scale));
             canvas.height = Math.max(1, Math.round(img.height * scale));
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", 0.65));
+            resolve(canvas.toDataURL("image/jpeg", quality));
           };
           img.onerror = () => resolve("");
           img.src = reader.result;
@@ -192,13 +194,16 @@
       });
       const resBtn = card.querySelector(".hazard-resolve-btn");
       if (resBtn) {
-        resBtn.addEventListener("click", () => {
+        resBtn.addEventListener("click", async () => {
           const all = loadHazardReports();
           const target = all.find((x) => x.id === item.id);
           if (target) {
             target.resolved = true;
+            target.updatedAt = Date.now();
             saveHazardReports(all);
-            syncHazardsToCloud(all);
+            renderHazardReports();
+            renderHeroHazardsFeed();
+            await syncHazardsToCloud(all);
             renderHazardReports();
             renderHeroHazardsFeed();
           }
@@ -206,10 +211,12 @@
       }
       const delBtn = card.querySelector(".hazard-del-btn");
       if (delBtn) {
-        delBtn.addEventListener("click", () => {
+        delBtn.addEventListener("click", async () => {
           const all = loadHazardReports().filter((x) => x.id !== item.id);
           saveHazardReports(all);
-          syncHazardsToCloud(all);
+          renderHazardReports();
+          renderHeroHazardsFeed();
+          await syncHazardsToCloud(all, { deletedId: item.id });
           renderHazardReports();
           renderHeroHazardsFeed();
         });
@@ -436,8 +443,11 @@
         const matchedProf = data.professions.find((p) => hazardAreaSelect && hazardAreaSelect.value.includes(p.department));
         const hazardUnionCheck = document.getElementById("hazardUnionCheck");
         const list = loadHazardReports();
+        const nowTs = Date.now();
         list.unshift({
-          id: "hz_" + Date.now(),
+          id: "hz_" + nowTs + "_" + Math.random().toString(36).slice(2, 6),
+          createdAt: nowTs,
+          updatedAt: nowTs,
           area: hazardAreaSelect.value,
           profId: matchedProf ? matchedProf.id : "",
           type: hazardTypeSelect.value,
@@ -447,16 +457,19 @@
           unionCopy: Boolean(hazardUnionCheck && hazardUnionCheck.checked),
           resolved: false,
           author: acc ? formatShortWorkerName(acc.fullName) : "Работник (гость)",
-          date: new Date().toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+          date: new Date(nowTs).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
         });
         saveHazardReports(list);
-        syncHazardsToCloud(list);
         hazardDescInput.value = "";
         if (hazardUrgentCheck) hazardUrgentCheck.checked = false;
         if (hazardUnionCheck) hazardUnionCheck.checked = false;
         clearHazardPhoto();
         renderHazardReports();
         renderHeroHazardsFeed();
+        syncHazardsToCloud(list).then(() => {
+          renderHazardReports();
+          renderHeroHazardsFeed();
+        });
       });
     }
 
@@ -492,7 +505,9 @@
         if (!canManageHazardClear()) return;
         if (!(await showAppConfirm("Очистить весь журнал сигналов об опасностях? Отменить действие будет нельзя.", "Очистка журнала", "Очистить всё"))) return;
         saveHazardReports([]);
-        syncHazardsToCloud([]);
+        renderHazardReports();
+        renderHeroHazardsFeed();
+        await syncHazardsToCloud([], { forceReplace: true });
         renderHazardReports();
         renderHeroHazardsFeed();
       });
