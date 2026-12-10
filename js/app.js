@@ -1765,10 +1765,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=190`;
+      return `${prof.briefingVideos[briefingId]}?v=191`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=190";
+      return "media/videos/vvodny.mp4?v=191";
     }
     return null;
   }
@@ -1978,7 +1978,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=190`;
+        const imgPath = `media/ppe/${key}.webp?v=191`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -2885,6 +2885,80 @@ document.addEventListener("DOMContentLoaded", () => {
     const authorInput = document.getElementById("feedbackAuthor");
     const sendBtn = document.getElementById("sendFeedbackBtn");
     const statusBox = document.getElementById("feedbackStatus");
+    const susQuestionsList = document.getElementById("susQuestionsList");
+    const susScoreBox = document.getElementById("susScoreBox");
+    const susDetails = document.getElementById("susSurveyDetails");
+
+    const SUS_ITEMS = [
+      "Я хотел(а) бы пользоваться этим порталом регулярно.",
+      "Портал показался мне излишне сложным.",
+      "С порталом было легко и просто работать.",
+      "Мне потребовалась бы помощь специалиста, чтобы разобраться в портале.",
+      "Различные разделы портала хорошо связаны между собой.",
+      "В портале слишком много несогласованностей.",
+      "Думаю, большинство коллег быстро научатся пользоваться этим порталом.",
+      "Портал показался мне громоздким и неудобным.",
+      "Я чувствовал(а) себя уверенно при работе с порталом.",
+      "Мне пришлось изучить много нового, прежде чем я смог(ла) работать с порталом."
+    ];
+    let susAnswers = new Array(SUS_ITEMS.length).fill(0);
+    let currentSusScore = null;
+
+    function updateSusScore() {
+      if (!susScoreBox) return;
+      if (susAnswers.some((v) => !v)) {
+        currentSusScore = null;
+        susScoreBox.hidden = true;
+        return;
+      }
+      let sum = 0;
+      susAnswers.forEach((val, idx) => {
+        // Нечётные вопросы (idx 0,2,4,6,8): val - 1; чётные (idx 1,3,5,7,9): 5 - val
+        sum += idx % 2 === 0 ? val - 1 : 5 - val;
+      });
+      currentSusScore = Math.round(sum * 2.5);
+      const level =
+        currentSusScore >= 80
+          ? "отличное удобство"
+          : currentSusScore >= 68
+            ? "выше среднего"
+            : "требует доработки";
+      susScoreBox.innerHTML = `Итоговый балл SUS: <strong>${currentSusScore}/100</strong> (${level})`;
+      susScoreBox.hidden = false;
+    }
+
+    function renderSusQuestions() {
+      if (!susQuestionsList) return;
+      susQuestionsList.innerHTML = SUS_ITEMS.map(
+        (text, idx) => `
+        <div class="sus-q-item">
+          <div class="sus-q-text">${idx + 1}. ${esc(text)}</div>
+          <div class="sus-scale-row" role="radiogroup" aria-label="Вопрос ${idx + 1}">
+            ${[1, 2, 3, 4, 5]
+              .map(
+                (v) => `
+              <button type="button" class="sus-scale-btn${susAnswers[idx] === v ? " active" : ""}" data-qidx="${idx}" data-val="${v}">${v}</button>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+      `
+      ).join("");
+
+      susQuestionsList.querySelectorAll(".sus-scale-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const qIdx = Number(btn.dataset.qidx);
+          const val = Number(btn.dataset.val);
+          susAnswers[qIdx] = val;
+          susQuestionsList.querySelectorAll(`.sus-scale-btn[data-qidx="${qIdx}"]`).forEach((b) => {
+            b.classList.toggle("active", Number(b.dataset.val) === val);
+          });
+          updateSusScore();
+        });
+      });
+    }
+    renderSusQuestions();
 
     let selectedRating = 0;
 
@@ -2913,7 +2987,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     sendBtn.addEventListener("click", async () => {
       if (!selectedRating) return;
-      const comment = commentInput.value.trim() || "Без комментария";
+      const rawComment = commentInput.value.trim();
+      const susTag = currentSusScore !== null ? `[SUS: ${currentSusScore}/100]` : "";
+      const comment = susTag
+        ? rawComment
+          ? `${rawComment} ${susTag}`
+          : susTag
+        : rawComment || "Без комментария";
       const author = authorInput.value.trim() || "Анонимный участник";
       const entry = { rating: selectedRating, comment, author, date: new Date().toLocaleString("ru-RU") };
 
@@ -2933,11 +3013,18 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       } catch {}
 
-      statusBox.textContent = `Спасибо! Ваша оценка (${selectedRating} ★) сохранена.`;
+      statusBox.textContent = currentSusScore !== null
+        ? `Спасибо! Оценка (${selectedRating} ★) и анкета SUS (${currentSusScore}/100) сохранены.`
+        : `Спасибо! Ваша оценка (${selectedRating} ★) сохранена.`;
       statusBox.hidden = false;
       sendBtn.disabled = false;
       sendBtn.textContent = "Отправить отзыв";
       commentInput.value = "";
+      susAnswers = new Array(SUS_ITEMS.length).fill(0);
+      currentSusScore = null;
+      if (susScoreBox) susScoreBox.hidden = true;
+      if (susDetails) susDetails.open = false;
+      renderSusQuestions();
     });
   })();
 

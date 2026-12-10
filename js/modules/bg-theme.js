@@ -132,6 +132,44 @@
       });
     }
 
+    // Кнопка сброса локальных демо-данных для чистого показа комиссии
+    const resetDemoBtn = document.getElementById("resetDemoDataBtn");
+    if (resetDemoBtn) {
+      resetDemoBtn.addEventListener("click", async () => {
+        const confirmFn = window.SAFETY_UTILS && window.SAFETY_UTILS.showAppConfirm;
+        if (typeof confirmFn === "function") {
+          const ok = await confirmFn(
+            "Сбросить локальный демо-прогресс (гостя, демо-профилей и демо-журнала) на этом устройстве? Облачные аккаунты и настройки темы останутся.",
+            "Сброс демо-данных",
+            "Сбросить"
+          );
+          if (!ok) return;
+        }
+        try {
+          localStorage.removeItem("severstal_guest_progress_v1");
+          localStorage.removeItem("severstal_demo_journal_v1");
+          localStorage.removeItem("severstal_demo_prof_v1");
+
+          const activeId = localStorage.getItem("severstal_active_account_id_v1");
+          if (activeId && activeId.startsWith("demo_")) {
+            localStorage.removeItem("severstal_active_account_id_v1");
+          }
+
+          const rawAccProg = localStorage.getItem("severstal_account_progress_v1");
+          if (rawAccProg) {
+            const parsed = JSON.parse(rawAccProg);
+            if (parsed && typeof parsed === "object") {
+              delete parsed.demo_worker;
+              delete parsed.demo_master;
+              delete parsed.demo_ot;
+              localStorage.setItem("severstal_account_progress_v1", JSON.stringify(parsed));
+            }
+          }
+        } catch {}
+        window.location.reload();
+      });
+    }
+
     // Панель «О проекте и технологиях» (кнопка в футере)
     const aboutDialog = document.getElementById("aboutTechDialog");
     const aboutOpenBtn = document.getElementById("footerAboutTechBtn");

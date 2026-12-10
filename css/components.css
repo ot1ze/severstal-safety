@@ -1055,3 +1055,148 @@ html.dark-theme:not(.workshop-mode) .poster-more-note {
 html.workshop-mode .poster-more-note {
   color: #0f172a;
 }
+
+/* v191: Кнопка сброса демо-данных в Настройках и анкета SUS в окне оценки (3 темы + 360px) */
+.setting-reset-btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--accent);
+  border-color: rgba(217, 45, 32, 0.35);
+}
+
+.sus-details {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  background: var(--bg);
+}
+
+.sus-summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--primary);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+
+.sus-hint {
+  font-size: 0.8rem;
+  margin: 8px 0 10px;
+}
+
+.sus-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sus-q-item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.sus-q-text {
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.sus-scale-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sus-scale-btn {
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.sus-scale-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.sus-score-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #ecfdf3;
+  border: 1px solid #86efac;
+  color: #166534;
+  font-size: 0.88rem;
+}
+
+html.dark-theme:not(.workshop-mode) .sus-details {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+html.dark-theme:not(.workshop-mode) .sus-summary {
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .sus-q-item {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+html.dark-theme:not(.workshop-mode) .sus-scale-btn {
+  background: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .sus-scale-btn.active {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .sus-score-box {
+  background: #052e16;
+  border-color: #166534;
+  color: #86efac;
+}
+
+html.workshop-mode .sus-details,
+html.workshop-mode .sus-q-item {
+  background: #ffffff;
+  border: 2px solid #0f172a;
+}
+
+html.workshop-mode .sus-summary,
+html.workshop-mode .sus-q-text {
+  color: #0f172a;
+}
+
+html.workshop-mode .sus-scale-btn {
+  background: #ffffff;
+  border: 2px solid #0f172a;
+  color: #0f172a;
+}
+
+html.workshop-mode .sus-scale-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+html.workshop-mode .sus-score-box {
+  background: #dcfce7;
+  border: 2px solid #0f172a;
+  color: #0f172a;
+}
