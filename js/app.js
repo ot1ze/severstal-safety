@@ -107,25 +107,32 @@ document.addEventListener("DOMContentLoaded", () => {
   const SUPABASE_KEY = "sb_publishable_9OXj_DBXXLC39lzJeG5C5A_dYPITKHG";
 
   async function sbFetch(path, options = {}) {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-      ...options,
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        "Content-Type": "application/json",
-        ...(options.headers || {})
+    const controller = !options.signal && typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 10000) : null;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+        ...options,
+        signal: options.signal || (controller ? controller.signal : undefined),
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        }
+      });
+      const text = await res.text();
+      if (!res.ok) {
+        let msg = `HTTP ${res.status}`;
+        try {
+          const parsed = JSON.parse(text);
+          if (parsed && parsed.message) msg = parsed.message;
+        } catch {}
+        throw new Error(msg);
       }
-    });
-    const text = await res.text();
-    if (!res.ok) {
-      let msg = `HTTP ${res.status}`;
-      try {
-        const parsed = JSON.parse(text);
-        if (parsed && parsed.message) msg = parsed.message;
-      } catch {}
-      throw new Error(msg);
+      return text ? JSON.parse(text) : null;
+    } finally {
+      if (timer) clearTimeout(timer);
     }
-    return text ? JSON.parse(text) : null;
   }
 
   function mapRowToAccount(row) {
@@ -617,14 +624,19 @@ document.addEventListener("DOMContentLoaded", () => {
     // 2. Запрашиваем защищённый PDF через Cloudflare Worker по сохранённому паролю
     const pass = getStoredDocsPass();
     if (pass) {
-      const res = await fetch(`${getDocsWorkerUrl()}/docs/file`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Docs-Password": pass
-        },
-        body: JSON.stringify({ file: fileName })
-      });
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
+      let res;
+      try {
+        res = await fetch(`${getDocsWorkerUrl()}/docs/file`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ file: fileName, password: pass }),
+          signal: ctrl ? ctrl.signal : undefined
+        });
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
       if (res.status === 403) {
         try {
           sessionStorage.removeItem(DOCS_UNLOCK_KEY);
@@ -1633,10 +1645,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=185`;
+      return `${prof.briefingVideos[briefingId]}?v=186`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=185";
+      return "media/videos/vvodny.mp4?v=186";
     }
     return null;
   }
@@ -1846,7 +1858,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=185`;
+        const imgPath = `media/ppe/${key}.webp?v=186`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -2242,16 +2254,20 @@ document.addEventListener("DOMContentLoaded", () => {
     window.print();
   });
 
-  // Раздел PDF с защитой паролем и правами от администратора
+  // Раздел PDF с серверной проверкой пароля через Cloudflare Worker
   function getDocsAccessReason() {
+    const isLocalHost =
+      window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
     try {
-      if (localStorage.getItem(DOCS_BYPASS_KEY) === "1") return "admin_global";
+      if (sessionStorage.getItem(DOCS_UNLOCK_KEY) === "1" && getStoredDocsPass()) return "password";
     } catch {}
-    const acc = getActiveAccount();
-    if (acc && acc.canAccessDocs) return "account";
-    try {
-      if (sessionStorage.getItem(DOCS_UNLOCK_KEY) === "1") return "password";
-    } catch {}
+    if (isLocalHost) {
+      try {
+        if (localStorage.getItem(DOCS_BYPASS_KEY) === "1") return "admin_global";
+      } catch {}
+      const acc = getActiveAccount();
+      if (acc && acc.canAccessDocs) return "account";
+    }
     return null;
   }
 
@@ -2451,13 +2467,19 @@ document.addEventListener("DOMContentLoaded", () => {
     docsUnlockBtn.textContent = "Проверка...";
     docsPassError.hidden = true;
     try {
-      const res = await fetch(`${getDocsWorkerUrl()}/docs/verify`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Docs-Password": pass
-        }
-      });
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+      let res;
+      try {
+        res = await fetch(`${getDocsWorkerUrl()}/docs/verify`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: pass }),
+          signal: ctrl ? ctrl.signal : undefined
+        });
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
       if (res.ok) {
         try {
           sessionStorage.setItem(DOCS_UNLOCK_KEY, "1");
@@ -2466,11 +2488,12 @@ document.addEventListener("DOMContentLoaded", () => {
         docsPassInput.value = "";
         renderDocsState();
       } else {
-        docsPassError.textContent = "Неверный пароль. Попробуйте снова.";
+        const errData = await res.json().catch(() => ({}));
+        docsPassError.textContent = (errData && errData.error) || "Неверный пароль. Попробуйте снова.";
         docsPassError.hidden = false;
       }
     } catch {
-      docsPassError.textContent = "Нет связи с сервером проверки. Проверьте интернет.";
+      docsPassError.textContent = "Нет связи с сервером проверки. Проверьте интернет (или VPN).";
       docsPassError.hidden = false;
     } finally {
       docsUnlockBtn.disabled = false;
@@ -4015,7 +4038,9 @@ document.addEventListener("DOMContentLoaded", () => {
         setActiveAccountId(found.id);
         loginForm.reset();
         loginError.hidden = true;
-        refreshAllAfterAccountChange();
+        try {
+          refreshAllAfterAccountChange();
+        } catch {}
         if (getAccountRole(found) !== "worker" && !isAccountApproved(found)) {
           openAccountModal("profile");
         } else {

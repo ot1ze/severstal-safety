@@ -67,13 +67,13 @@ function timingSafeEqualStrings(a, b) {
   return diff === 0;
 }
 
-// Проверка пароля для PDF-документов
-function verifyDocsPassword(request, env) {
+// Проверка пароля для PDF-документов (принимает пароль из JSON-тела или заголовка X-Docs-Password)
+function verifyDocsPassword(request, env, bodyPassword = "") {
   const expected = env && env.DOCS_PASSWORD ? String(env.DOCS_PASSWORD) : "";
   if (!expected) {
     return { ok: false, status: 500, error: "На сервере не настроен секрет DOCS_PASSWORD." };
   }
-  const provided = request.headers.get("X-Docs-Password") || "";
+  const provided = bodyPassword ? String(bodyPassword) : request.headers.get("X-Docs-Password") || "";
   if (!provided || !timingSafeEqualStrings(provided, expected)) {
     return { ok: false, status: 403, error: "Неверный пароль доступа к ИОТ." };
   }
@@ -117,21 +117,6 @@ async function callGemini(apiKey, model, payload) {
 
 // Обработка выдачи приватного PDF из Supabase Storage
 async function handleDocsFileRequest(request, env, corsHeaders) {
-  const authCheck = verifyDocsPassword(request, env);
-  if (!authCheck.ok) {
-    return jsonResponse({ error: authCheck.error }, authCheck.status, corsHeaders);
-  }
-
-  const supabaseUrl = env && env.SUPABASE_URL ? String(env.SUPABASE_URL).trim().replace(/\/+$/, "") : "";
-  const serviceKey = env && env.SUPABASE_SERVICE_ROLE_KEY ? String(env.SUPABASE_SERVICE_ROLE_KEY).trim() : "";
-  if (!supabaseUrl || !serviceKey) {
-    return jsonResponse(
-      { error: "На сервере не настроены секреты SUPABASE_URL или SUPABASE_SERVICE_ROLE_KEY." },
-      500,
-      corsHeaders
-    );
-  }
-
   let bodyText = "";
   try {
     bodyText = await request.text();
@@ -147,6 +132,21 @@ async function handleDocsFileRequest(request, env, corsHeaders) {
     body = JSON.parse(bodyText);
   } catch {
     return jsonResponse({ error: "Некорректный JSON в запросе." }, 400, corsHeaders);
+  }
+
+  const authCheck = verifyDocsPassword(request, env, body && body.password ? body.password : "");
+  if (!authCheck.ok) {
+    return jsonResponse({ error: authCheck.error }, authCheck.status, corsHeaders);
+  }
+
+  const supabaseUrl = env && env.SUPABASE_URL ? String(env.SUPABASE_URL).trim().replace(/\/+$/, "") : "";
+  const serviceKey = env && env.SUPABASE_SERVICE_ROLE_KEY ? String(env.SUPABASE_SERVICE_ROLE_KEY).trim() : "";
+  if (!supabaseUrl || !serviceKey) {
+    return jsonResponse(
+      { error: "На сервере не настроены секреты SUPABASE_URL или SUPABASE_SERVICE_ROLE_KEY." },
+      500,
+      corsHeaders
+    );
   }
 
   const rawFile = String((body && body.file) || "").trim();
@@ -229,7 +229,15 @@ export default {
 
     // Маршрут проверки пароля к PDF ИОТ
     if (url.pathname === "/docs/verify") {
-      const authCheck = verifyDocsPassword(request, env);
+      let bodyPass = "";
+      try {
+        const raw = await request.text();
+        if (raw && raw.length <= 2048) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.password === "string") bodyPass = parsed.password;
+        }
+      } catch {}
+      const authCheck = verifyDocsPassword(request, env, bodyPass);
       if (!authCheck.ok) {
         return jsonResponse({ ok: false, error: authCheck.error }, authCheck.status, corsHeaders);
       }
