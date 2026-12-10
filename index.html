@@ -9,8 +9,8 @@
   <meta property="og:title" content="Инструктажи по ОТ: ПАО «Северсталь»">
   <meta property="og:description" content="Шпаргалка по охране труда: главные риски, СИЗ, чек-лист перед сменой, тест с кейсами и плакат с QR-кодом. Работает офлайн.">
   <title>Инструктажи по ОТ: ПАО «Северсталь»</title>
-  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=195">
-  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=195">
+  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=196">
+  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=196">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#002f6c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,14 +21,14 @@
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="css/01-base-layout.css?v=195">
-  <link rel="stylesheet" href="css/02-profession-features.css?v=195">
-  <link rel="stylesheet" href="css/03-workshop-mode.css?v=195">
-  <link rel="stylesheet" href="css/04-dark-theme-mobile.css?v=195">
-  <link rel="stylesheet" href="css/05-roles-and-polish.css?v=195">
-  <link rel="stylesheet" href="css/components.css?v=195">
-  <link rel="stylesheet" href="css/06-severstal-digital.css?v=195">
-  <link rel="stylesheet" href="css/07-ai-assistant.css?v=195">
+  <link rel="stylesheet" href="css/01-base-layout.css?v=196">
+  <link rel="stylesheet" href="css/02-profession-features.css?v=196">
+  <link rel="stylesheet" href="css/03-workshop-mode.css?v=196">
+  <link rel="stylesheet" href="css/04-dark-theme-mobile.css?v=196">
+  <link rel="stylesheet" href="css/05-roles-and-polish.css?v=196">
+  <link rel="stylesheet" href="css/components.css?v=196">
+  <link rel="stylesheet" href="css/06-severstal-digital.css?v=196">
+  <link rel="stylesheet" href="css/07-ai-assistant.css?v=196">
   <script>
     // Мгновенная преднастройка до первой отрисовки: тема, режим цеха, отключение авто-скролла и скрытие главной при ?prof=
     (function () {
@@ -836,40 +836,39 @@
       <button type="button" id="closeAboutTechBtn" class="btn-close" aria-label="Закрыть">&times;</button>
     </div>
     <div class="dialog-body about-tech-body">
-      <p class="about-tech-lead">Учебный проектный прототип «Цифровая медиатека инструктажей по охране труда» (разработан в ЧГУ для ПАО «Северсталь»). Ниже собраны основные сведения о работе портала без интернета, безопасности данных и технической архитектуре решения.</p>
+      <p class="about-tech-lead">Учебный проектный прототип «Цифровая медиатека инструктажей по охране труда» (разработан в Череповецком государственном университете для ПАО «Северсталь»). Ниже собраны актуальные сведения о работе портала без интернета, защите документов и технической архитектуре.</p>
 
       <details class="about-tech-sec" open>
         <summary>Работа без интернета и установка на устройство</summary>
         <ul>
-          <li>Портал можно установить на главный экран телефона или планшета, после чего он будет открываться как обычное приложение.</li>
-          <li>После первого открытия основные разделы работают без подключения к сети: доступны тексты инструктажей, иллюстрации СИЗ, тесты и кнопка SOS. Это особенно важно на участках с нестабильной связью.</li>
-          <li>Нужные инструкции можно заранее сохранить в памяти устройства, чтобы просматривать их в любое время без интернета.</li>
-          <li>Если отправить сообщение об опасности при отсутствии связи, оно сохранится на устройстве и автоматически передастся ответственному, как только сеть восстановится.</li>
+          <li>Портал можно установить на главный экран телефона или планшета как полноценное приложение (PWA) без скачивания установочных файлов.</li>
+          <li>После первого открытия основные разделы работают без сети: доступны тексты инструктажей, иллюстрации СИЗ, тренажёр, тесты, кнопка SOS и локальный ИИ-поиск по предзагруженным индексам ИОТ.</li>
+          <li>При слабом интернете в цеху Service Worker ждёт ответ сети не дольше 3 секунд и мгновенно переключается на кэш.</li>
+          <li>Оригиналы инструкций (после ввода пароля) можно сохранить в память устройства для офлайн-просмотра.</li>
+          <li>Сигналы «Охоты на риски», отправленные без связи, сохраняются в локальной очереди и безопасно объединяются с облаком после восстановления интернета без потери записей с других устройств.</li>
         </ul>
       </details>
 
       <details class="about-tech-sec">
         <summary>Безопасность данных и статус прототипа</summary>
         <ul>
-          <li>Портал является учебным демонстрационным прототипом и не используется в качестве действующей производственной системы.</li>
-          <li>Вход выполняется по табельному номеру и паролю. Пароли не хранятся в открытом виде, для их защиты применяется криптографическое хеширование.</li>
-          <li>Все учётные записи и показатели в системе носят демонстрационный характер, реальные персональные данные сотрудников не обрабатываются.</li>
-          <li>Для демонстрации задействована упрощённая облачная инфраструктура, поэтому корпоративные контуры защиты предприятия в прототипе не подключались.</li>
-          <li>При внедрении на предприятии портал можно развернуть на внутренних серверах и интегрировать с корпоративной системой входа без переработки интерфейса.</li>
+          <li>Портал является учебным демонстрационным прототипом (Постановление Правительства РФ № 2464): формируемый протокол отражает учебную готовность к смене, а официальный допуск оформляется в журнале или СДО предприятия.</li>
+          <li><strong>152-ФЗ:</strong> все учётные записи, ФИО и показатели носят демонстрационный характер, реальные персональные данные сотрудников в системе не обрабатываются.</li>
+          <li><strong>Защита оригиналов ИОТ:</strong> все 15 официальных PDF-документов скрыты из публичного репозитория GitHub, хранятся в приватном облачном хранилище и выдаются только после серверной проверки пароля (работает с российских IP без VPN).</li>
+          <li><strong>Российский ИИ:</strong> встроенный «Помощник ОТ» работает на базе Сбер GigaChat API без VPN, поэтому тексты инструкций не передаются зарубежным провайдерам ИИ.</li>
+          <li>При внедрении на предприятии портал переносится на внутренние серверы ПАО «Северсталь» и интегрируется с корпоративным входом (SSO / Active Directory) без переработки интерфейса.</li>
         </ul>
       </details>
 
       <details class="about-tech-sec">
         <summary>Техническая архитектура (для ИТ-специалистов)</summary>
         <ul>
-          <li><strong>Фронтенд:</strong> нативные HTML, CSS и JavaScript без тяжёлых фреймворков, что обеспечивает минимальный объём загрузки и стабильную работу на устройствах с ограниченными ресурсами.</li>
-          <li><strong>Офлайн-режим и установка:</strong> PWA и Service Worker. Интерфейс, тексты инструктажей, графика СИЗ и QR-коды кэшируются локально; объёмные видеофайлы и PDF загружаются по запросу для экономии памяти устройства.</li>
-          <li><strong>Хранение данных и синхронизация:</strong> Supabase (PostgreSQL + REST API) для хранения учётных записей, прогресса обучения и сообщений об опасностях с синхронизацией между устройствами.</li>
-          <li><strong>ИИ-помощник по материалам портала и PDF:</strong> встроенный чат-виджет на базе Google Gemini API, подключённый через сервер-посредник Cloudflare Workers (API-ключ хранится в зашифрованных секретах на стороне Cloudflare и не передаётся в браузер). Перед обращением к модели выполняется локальный поиск по базе портала и лениво подгружаемому текстовому индексу всех 15 официальных PDF-инструкций (1 329 страниц) с указанием номера страницы и быстрым открытием документа; при потере сети помощник автоматически переключается на офлайн-поиск.</li>
-          <li><strong>Хостинг и публикация:</strong> статический хостинг на GitHub Pages с автоматическим развёртыванием из репозитория.</li>
-          <li><strong>Авторизация в прототипе:</strong> вход по табельному номеру, хранение пароля в виде необратимого хеша SHA-256, подключение к БД через публичный ключ Supabase.</li>
-          <li><strong>Ограничения учебного контура:</strong> осознанно не внедрялись корпоративная авторизация (SSO / Active Directory), выделенный закрытый сервер, политики разграничения доступа на уровне БД (RLS), журналирование действий и резервное копирование.</li>
-          <li><strong>Сценарий промышленного внедрения:</strong> перенос на внутренние серверы предприятия, интеграция с корпоративным SSO/AD и включение политик доступа (RLS) на стороне бэкенда без переработки клиентской части.</li>
+          <li><strong>Фронтенд:</strong> нативные HTML5, CSS3 (8 слоёв стилей, дизайн-система «Северсталь Digital 2.0», 3 темы + «В цеху») и Vanilla JS (10 модулей без сборщиков и тяжёлых фреймворков).</li>
+          <li><strong>Офлайн-режим (PWA):</strong> Service Worker с таймаутом сети 3 сек, отдельным постоянным кэшем для PDF-индексов и фоновой предзагрузкой индекса текущей профессии.</li>
+          <li><strong>Бэкенд и приватное хранилище:</strong> Supabase (PostgreSQL + REST API + Private Storage + Edge Functions) для аккаунтов, прогресса, защищённой выдачи PDF, сигналов «Охоты на риски» (merge по id + защита localStorage) и отзывов с анкетой удобства SUS (0–100).</li>
+          <li><strong>ИИ-помощник (гибридный RAG):</strong> плавающий чат-виджет на базе российского <strong>Сбер GigaChat API</strong> через Supabase Edge Function (ключ в зашифрованных секретах, встроенные сертификаты НУЦ Минцифры РФ, строгий Origin, работа в РФ без VPN). Перед ответом выполняется поиск по базе портала и 3 038 фрагментам 15 PDF-инструкций (1 329 страниц); при потере сети включается локальный офлайн-поиск.</li>
+          <li><strong>Контроль качества и хостинг:</strong> автоматическая публикация на GitHub Pages; перед каждым релизом прогоняется скрипт автопроверки (491 проверка целостности 6 профессий, квот 120 вопросов, медиафайлов, SW и CSS).</li>
+          <li><strong>Авторизация и сценарий пилота:</strong> единый SHA-256 хэш паролей (с чистым JS-резервом), демо-вход в 1 клик и кнопка сброса демо-данных в Настройках. Для промышленного пилота предусмотрен перенос БД и ИИ во внутренний контур, подключение SSO/AD и включение политик RLS.</li>
         </ul>
       </details>
     </div>
@@ -883,7 +882,7 @@
     </div>
     <div class="dialog-body">
       <video id="quickVideoPlayer" class="briefing-video" controls playsinline preload="none" style="border-radius: 8px;">
-        <source src="media/videos/about_site.mp4?v=195" type="video/mp4">
+        <source src="media/videos/about_site.mp4?v=196" type="video/mp4">
       </video>
     </div>
   </dialog>
@@ -1435,25 +1434,25 @@
     </div>
   </dialog>
 
-  <script src="js/utils.js?v=195"></script>
-  <script src="js/data/base.js?v=195"></script>
-  <script src="js/data/steelmaker.js?v=195"></script>
-  <script src="js/data/roller.js?v=195"></script>
-  <script src="js/data/mechanic.js?v=195"></script>
-  <script src="js/data/blast_furnace.js?v=195"></script>
-  <script src="js/data/electrician.js?v=195"></script>
-  <script src="js/data/belaz.js?v=195"></script>
-  <script src="js/data/standards.js?v=195"></script>
-  <script src="js/modules/bg-theme.js?v=195"></script>
-  <script src="js/modules/global-search.js?v=195"></script>
-  <script src="js/modules/safety-standards.js?v=195"></script>
-  <script src="js/modules/onboarding.js?v=195"></script>
-  <script src="js/modules/ppe-trainer.js?v=195"></script>
-  <script src="js/modules/quiz.js?v=195"></script>
-  <script src="js/modules/glossary-sos.js?v=195"></script>
-  <script src="js/modules/master-team.js?v=195"></script>
-  <script src="js/modules/hazards.js?v=195"></script>
-  <script src="js/modules/ai-assistant.js?v=195"></script>
-  <script src="js/app.js?v=195"></script>
+  <script src="js/utils.js?v=196"></script>
+  <script src="js/data/base.js?v=196"></script>
+  <script src="js/data/steelmaker.js?v=196"></script>
+  <script src="js/data/roller.js?v=196"></script>
+  <script src="js/data/mechanic.js?v=196"></script>
+  <script src="js/data/blast_furnace.js?v=196"></script>
+  <script src="js/data/electrician.js?v=196"></script>
+  <script src="js/data/belaz.js?v=196"></script>
+  <script src="js/data/standards.js?v=196"></script>
+  <script src="js/modules/bg-theme.js?v=196"></script>
+  <script src="js/modules/global-search.js?v=196"></script>
+  <script src="js/modules/safety-standards.js?v=196"></script>
+  <script src="js/modules/onboarding.js?v=196"></script>
+  <script src="js/modules/ppe-trainer.js?v=196"></script>
+  <script src="js/modules/quiz.js?v=196"></script>
+  <script src="js/modules/glossary-sos.js?v=196"></script>
+  <script src="js/modules/master-team.js?v=196"></script>
+  <script src="js/modules/hazards.js?v=196"></script>
+  <script src="js/modules/ai-assistant.js?v=196"></script>
+  <script src="js/app.js?v=196"></script>
 </body>
 </html>
