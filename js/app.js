@@ -1316,6 +1316,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.documentElement.classList.remove("boot-prof");
     window.scrollTo({ top: 0, behavior: pushHistory ? "smooth" : "instant" });
+
+    // Фоновая предзагрузка PDF-индекса профессии для офлайн-работы ИИ-помощника
+    if (prof && prof.id && navigator.onLine !== false && typeof preloadAiPdfIndex === "function") {
+      const runPreload = () => {
+        if (typeof preloadAiPdfIndex === "function") preloadAiPdfIndex(prof.id);
+      };
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(runPreload, { timeout: 2500 });
+      } else {
+        setTimeout(runPreload, 1500);
+      }
+    }
   }
 
   // Возврат на главную (визуально)
@@ -1340,6 +1352,18 @@ document.addEventListener("DOMContentLoaded", () => {
     renderOnboardingState();
     document.documentElement.classList.remove("boot-prof");
     window.scrollTo({ top: 0, behavior: pushHistory ? "smooth" : "instant" });
+
+    // Фоновая предзагрузка PDF-индекса профессии для офлайн-работы ИИ-помощника
+    if (prof && prof.id && navigator.onLine !== false && typeof preloadAiPdfIndex === "function") {
+      const runPreload = () => {
+        if (typeof preloadAiPdfIndex === "function") preloadAiPdfIndex(prof.id);
+      };
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(runPreload, { timeout: 2500 });
+      } else {
+        setTimeout(runPreload, 1500);
+      }
+    }
   }
 
   // Кнопка "Все профессии" и логотип
@@ -1509,10 +1533,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=181`;
+      return `${prof.briefingVideos[briefingId]}?v=182`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=181";
+      return "media/videos/vvodny.mp4?v=182";
     }
     return null;
   }
@@ -1722,7 +1746,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=181`;
+        const imgPath = `media/ppe/${key}.webp?v=182`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -3981,6 +4005,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Виджет ИИ-помощника (справа снизу) вынесен в js/modules/ai-assistant.js
   var refreshAiAdminUI = null;
+  var preloadAiPdfIndex = null;
   if (window.OTModules && typeof window.OTModules.initAiAssistant === "function") {
     var aiApi = window.OTModules.initAiAssistant({
       data,
@@ -3999,6 +4024,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     if (aiApi && typeof aiApi.refreshAiAdminUI === "function") {
       refreshAiAdminUI = aiApi.refreshAiAdminUI;
+    }
+    if (aiApi && typeof aiApi.preloadPdfIndex === "function") {
+      preloadAiPdfIndex = aiApi.preloadPdfIndex;
     }
   }
 

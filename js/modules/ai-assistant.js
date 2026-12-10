@@ -1065,7 +1065,8 @@
     return {
       openAiAssistant: () => toggleChat(true),
       closeAiAssistant: () => toggleChat(false),
-      refreshAiAdminUI: syncAdminAccess
+      refreshAiAdminUI: syncAdminAccess,
+      preloadPdfIndex: (profId) => (profId ? loadPdfIndex(profId) : Promise.resolve(null))
     };
   };
 })();

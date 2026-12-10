@@ -2,41 +2,42 @@
 // Кэширует интерфейс, данные инструкций, картинки СИЗ и QR-коды.
 // Тяжёлые видео и PDF не кэшируются заранее, чтобы не перегружать память телефона.
 
-const CACHE_NAME = "severstal-ot-v181";
+const CACHE_NAME = "severstal-ot-v182";
 const DOCS_CACHE_NAME = "severstal-ot-docs-v1";
+const PDF_INDEX_CACHE = "severstal-ot-pdf-index-v1";
 
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./css/01-base-layout.css?v=181",
-  "./css/02-profession-features.css?v=181",
-  "./css/03-workshop-mode.css?v=181",
-  "./css/04-dark-theme-mobile.css?v=181",
-  "./css/05-roles-and-polish.css?v=181",
-  "./css/components.css?v=181",
-  "./css/06-severstal-digital.css?v=181",
-  "./css/07-ai-assistant.css?v=181",
-  "./js/utils.js?v=181",
-  "./js/data/base.js?v=181",
-  "./js/data/steelmaker.js?v=181",
-  "./js/data/roller.js?v=181",
-  "./js/data/mechanic.js?v=181",
-  "./js/data/blast_furnace.js?v=181",
-  "./js/data/electrician.js?v=181",
-  "./js/data/belaz.js?v=181",
-  "./js/data/standards.js?v=181",
-  "./js/modules/bg-theme.js?v=181",
-  "./js/modules/global-search.js?v=181",
-  "./js/modules/safety-standards.js?v=181",
-  "./js/modules/onboarding.js?v=181",
-  "./js/modules/ppe-trainer.js?v=181",
-  "./js/modules/quiz.js?v=181",
-  "./js/modules/glossary-sos.js?v=181",
-  "./js/modules/master-team.js?v=181",
-  "./js/modules/hazards.js?v=181",
-  "./js/modules/ai-assistant.js?v=181",
-  "./js/app.js?v=181",
+  "./css/01-base-layout.css?v=182",
+  "./css/02-profession-features.css?v=182",
+  "./css/03-workshop-mode.css?v=182",
+  "./css/04-dark-theme-mobile.css?v=182",
+  "./css/05-roles-and-polish.css?v=182",
+  "./css/components.css?v=182",
+  "./css/06-severstal-digital.css?v=182",
+  "./css/07-ai-assistant.css?v=182",
+  "./js/utils.js?v=182",
+  "./js/data/base.js?v=182",
+  "./js/data/steelmaker.js?v=182",
+  "./js/data/roller.js?v=182",
+  "./js/data/mechanic.js?v=182",
+  "./js/data/blast_furnace.js?v=182",
+  "./js/data/electrician.js?v=182",
+  "./js/data/belaz.js?v=182",
+  "./js/data/standards.js?v=182",
+  "./js/modules/bg-theme.js?v=182",
+  "./js/modules/global-search.js?v=182",
+  "./js/modules/safety-standards.js?v=182",
+  "./js/modules/onboarding.js?v=182",
+  "./js/modules/ppe-trainer.js?v=182",
+  "./js/modules/quiz.js?v=182",
+  "./js/modules/glossary-sos.js?v=182",
+  "./js/modules/master-team.js?v=182",
+  "./js/modules/hazards.js?v=182",
+  "./js/modules/ai-assistant.js?v=182",
+  "./js/app.js?v=182",
   "./media/brand/logo_color.png",
   "./media/brand/logo_white.png",
   "./media/brand/symbol_red.png",
@@ -141,11 +142,22 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== DOCS_CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((k) => k !== CACHE_NAME && k !== DOCS_CACHE_NAME && k !== PDF_INDEX_CACHE)
+          .map((k) => caches.delete(k))
+      )
     )
   );
   self.clients.claim();
 });
+
+// Запрос к сети с ограничением ожидания (по умолчанию 3 секунды для слабого интернета в цеху)
+function fetchWithTimeout(req, ms = 3000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  return fetch(req, { signal: controller.signal }).finally(() => clearTimeout(timer));
+}
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
@@ -156,7 +168,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith(".mp4")) return;
 
-  // Для HTML/CSS/JS — сначала сеть (чтобы получать свежие версии), при потере сети — кэш
+  // Для HTML/CSS/JS — сначала сеть с таймаутом 3 сек, при задержке или потере сети — кэш
   const isCodeOrDoc =
     req.mode === "navigate" ||
     url.pathname.endsWith(".html") ||
@@ -165,7 +177,7 @@ self.addEventListener("fetch", (event) => {
 
   if (isCodeOrDoc) {
     event.respondWith(
-      fetch(req)
+      fetchWithTimeout(req, 3000)
         .then((networkRes) => {
           if (networkRes && networkRes.ok) {
             const copy = networkRes.clone();
@@ -176,10 +188,39 @@ self.addEventListener("fetch", (event) => {
         .catch(() =>
           caches.match(req, { ignoreSearch: true }).then((cached) => {
             if (cached) return cached;
-            if (req.mode === "navigate") return caches.match("./index.html");
-            return new Response("", { status: 504 });
+            // При самом первом визите, если файла ещё нет в кэше, не обрываем медленный 3G насовсем
+            return fetch(req)
+              .then((fallbackRes) => {
+                if (fallbackRes && fallbackRes.ok) {
+                  const copy = fallbackRes.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+                }
+                return fallbackRes;
+              })
+              .catch(() => {
+                if (req.mode === "navigate") return caches.match("./index.html");
+                return new Response("", { status: 504 });
+              });
           })
         )
+    );
+    return;
+  }
+
+  // Лёгкие JSON-индексы ИОТ храним в отдельном постоянном кэше, чтобы они не стирались при обновлении версии
+  if (url.pathname.includes("/js/data/pdf-index/") && url.pathname.endsWith(".json")) {
+    event.respondWith(
+      caches.open(PDF_INDEX_CACHE).then((cache) =>
+        cache.match(req, { ignoreSearch: true }).then((cached) => {
+          if (cached) return cached;
+          return fetch(req).then((networkRes) => {
+            if (networkRes && networkRes.ok) {
+              cache.put(req, networkRes.clone());
+            }
+            return networkRes;
+          });
+        })
+      )
     );
     return;
   }
