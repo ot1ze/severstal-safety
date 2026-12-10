@@ -6,7 +6,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const JOURNAL_KEY = "severstal_demo_journal_v1";
   const FEEDBACK_KEY = "severstal_demo_feedback_v1";
   const DOCS_UNLOCK_KEY = "severstal_docs_unlocked_v1";
+  const DOCS_PASS_SESSION_KEY = "severstal_docs_pass_v1";
   const DOCS_BYPASS_KEY = "severstal_admin_docs_bypass_v1";
+  const DOCS_WORKER_URL = "https://severstal-ot-ai.exclusivfgm.workers.dev";
+  const AI_PROXY_URL_KEY = "severstal_ai_proxy_url_v1";
+  const pdfBlobCache = new Map();
   const ACCOUNTS_KEY = "severstal_worker_accounts_v1";
   const ACTIVE_ACC_KEY = "severstal_active_account_id_v1";
   const ACC_PROGRESS_KEY = "severstal_account_progress_v1";
@@ -17,9 +21,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let heroDueIdx = 0;
   let heroHazardIdx = 0;
   let pendingHazardPhotos = [];
-  // Хэши SHA-256 администратора и доступа к файлам ИОТ
+  // Хэш SHA-256 администратора (пароль к PDF проверяется на сервере в Cloudflare Worker)
   const ADMIN_PASS_HASH = "ec95e177f99cec044567e838340bae7a4c89371963d7c72bb9b3a48b3bf0ac04";
-  const DOCS_PASS_HASH = "25e41fe823700e204bedef5118c42054bf7606d2f3a94df0458042bda8755644";
 
   const ROLE_LABELS = {
     worker: "Работник",
@@ -318,9 +321,9 @@ document.addEventListener("DOMContentLoaded", () => {
   // Локальные демо-профили для быстрого ознакомления на съезде (без паролей, работают и офлайн)
   const DEMO_PROF_KEY = "severstal_demo_prof_v1";
   const DEMO_ACCOUNTS = [
-    { id: "demo_worker", fullName: "Соколов Дмитрий Сергеевич", tabNum: "Демо-01", profId: "steelmaker", role: "worker", approved: true, canAccessDocs: true, isDemo: true },
-    { id: "demo_master", fullName: "Кузнецов Андрей Николаевич", tabNum: "Демо-02", profId: "steelmaker", role: "master", approved: true, canAccessDocs: true, isDemo: true },
-    { id: "demo_ot", fullName: "Морозова Елена Викторовна", tabNum: "Демо-03", profId: "steelmaker", role: "ot", approved: true, canAccessDocs: true, isDemo: true }
+    { id: "demo_worker", fullName: "Соколов Дмитрий Сергеевич", tabNum: "Демо-01", profId: "steelmaker", role: "worker", approved: true, canAccessDocs: false, isDemo: true },
+    { id: "demo_master", fullName: "Кузнецов Андрей Николаевич", tabNum: "Демо-02", profId: "steelmaker", role: "master", approved: true, canAccessDocs: false, isDemo: true },
+    { id: "demo_ot", fullName: "Морозова Елена Викторовна", tabNum: "Демо-03", profId: "steelmaker", role: "ot", approved: true, canAccessDocs: false, isDemo: true }
   ];
 
   function getActiveAccount() {
@@ -564,10 +567,120 @@ document.addEventListener("DOMContentLoaded", () => {
   const pdfFallbackDownloadBtn = document.getElementById("pdfFallbackDownloadBtn");
   const closePdfViewerBtn = document.getElementById("closePdfViewerBtn");
 
+  function getDocsWorkerUrl() {
+    try {
+      const custom = localStorage.getItem(AI_PROXY_URL_KEY);
+      if (custom && custom.trim()) return custom.trim().replace(/\/+$/, "");
+    } catch {}
+    return DOCS_WORKER_URL;
+  }
+
+  function getStoredDocsPass() {
+    try {
+      return sessionStorage.getItem(DOCS_PASS_SESSION_KEY) || "";
+    } catch {
+      return "";
+    }
+  }
+
+  function clearPdfBlobCache() {
+    pdfBlobCache.forEach((url) => {
+      try {
+        URL.revokeObjectURL(url);
+      } catch {}
+    });
+    pdfBlobCache.clear();
+  }
+
+  async function fetchProtectedPdfBlobUrl(file) {
+    if (!file) return null;
+    const fileName = String(file).split("/").pop().split("?")[0];
+    if (pdfBlobCache.has(fileName)) {
+      return { url: pdfBlobCache.get(fileName), fileName };
+    }
+
+    // 1. Проверяем локальный офлайн-кэш браузера
+    if ("caches" in window) {
+      try {
+        const cache = await caches.open("severstal-ot-docs-v1");
+        const absUrl = new URL(file, window.location.href).href;
+        const cached = await cache.match(absUrl, { ignoreSearch: true });
+        if (cached) {
+          const blob = await cached.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          pdfBlobCache.set(fileName, blobUrl);
+          return { url: blobUrl, fileName };
+        }
+      } catch {}
+    }
+
+    // 2. Запрашиваем защищённый PDF через Cloudflare Worker по сохранённому паролю
+    const pass = getStoredDocsPass();
+    if (pass) {
+      const res = await fetch(`${getDocsWorkerUrl()}/docs/file`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Docs-Password": pass
+        },
+        body: JSON.stringify({ file: fileName })
+      });
+      if (res.status === 403) {
+        try {
+          sessionStorage.removeItem(DOCS_UNLOCK_KEY);
+          sessionStorage.removeItem(DOCS_PASS_SESSION_KEY);
+        } catch {}
+        clearPdfBlobCache();
+        renderDocsState();
+        throw new Error("Неверный пароль доступа к ИОТ.");
+      }
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error((errData && errData.error) || `Ошибка загрузки PDF (${res.status}).`);
+      }
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      pdfBlobCache.set(fileName, blobUrl);
+      return { url: blobUrl, fileName };
+    }
+
+    // 3. Резерв для локального стенда (localhost), если PDF лежат рядом на диске
+    const isLocalHost =
+      window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+    if (isLocalHost) {
+      try {
+        const localRes = await fetch(file);
+        if (localRes.ok) {
+          const blob = await localRes.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          pdfBlobCache.set(fileName, blobUrl);
+          return { url: blobUrl, fileName };
+        }
+      } catch {}
+    }
+
+    return null;
+  }
+
   // Единое открытие PDF-инструкций (на телефоне в новой вкладке, на ПК во встроенном окне)
-  function openPdfDocument(title, file, page) {
+  async function openPdfDocument(title, file, page) {
     if (!file) return;
-    const url = page ? `${file}#page=${page}` : file;
+    let resolved = null;
+    try {
+      resolved = await fetchProtectedPdfBlobUrl(file);
+    } catch (err) {
+      showAppAlert((err && err.message) || "Не удалось загрузить PDF-инструкцию.");
+      return;
+    }
+
+    if (!resolved) {
+      if (currentProfession) switchSection("docs");
+      if (docsPassInput) docsPassInput.focus();
+      showAppAlert("Введите пароль доступа к ИОТ в разделе «Документы», чтобы открыть оригинал инструкции.");
+      return;
+    }
+
+    const url = page ? `${resolved.url}#page=${page}` : resolved.url;
     const fullTitle = page ? `${title} · стр. ${page}` : title;
     const isMobilePdf =
       window.matchMedia("(max-width: 820px)").matches ||
@@ -581,9 +694,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!pdfViewerDialog || !pdfViewerFrame) return;
     pdfViewerTitle.textContent = fullTitle;
     if (pdfOpenTabLink) pdfOpenTabLink.href = url;
-    if (pdfDownloadLink) pdfDownloadLink.href = file;
+    if (pdfDownloadLink) {
+      pdfDownloadLink.href = resolved.url;
+      pdfDownloadLink.download = resolved.fileName;
+    }
     if (pdfFallbackOpenBtn) pdfFallbackOpenBtn.href = url;
-    if (pdfFallbackDownloadBtn) pdfFallbackDownloadBtn.href = file;
+    if (pdfFallbackDownloadBtn) {
+      pdfFallbackDownloadBtn.href = resolved.url;
+      pdfFallbackDownloadBtn.download = resolved.fileName;
+    }
 
     if (isMobilePdf && pdfMobileFallback) {
       pdfViewerFrame.src = "";
@@ -1526,10 +1645,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=183`;
+      return `${prof.briefingVideos[briefingId]}?v=184`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=183";
+      return "media/videos/vvodny.mp4?v=184";
     }
     return null;
   }
@@ -1739,7 +1858,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=183`;
+        const imgPath = `media/ppe/${key}.webp?v=184`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -2212,15 +2331,15 @@ document.addEventListener("DOMContentLoaded", () => {
           <button type="button" class="btn btn-primary-sm doc-view-btn" data-doc-idx="${idx}">
             &#128065; Открыть на сайте
           </button>
-          <a class="btn btn-secondary btn-sm" href="${esc(d.file)}" target="_blank" rel="noopener" style="text-decoration:none;">
+          <button type="button" class="btn btn-secondary btn-sm doc-tab-btn" data-doc-idx="${idx}">
             Открыть во весь экран
-          </a>
+          </button>
           <button type="button" class="btn btn-secondary btn-sm doc-offline-btn" data-doc-idx="${idx}">
             Сохранить офлайн
           </button>
-          <a class="btn btn-secondary btn-sm" href="${esc(d.file)}" download style="text-decoration:none;">
+          <button type="button" class="btn btn-secondary btn-sm doc-download-btn" data-doc-idx="${idx}">
             &#128229; Скачать PDF
-          </a>
+          </button>
         </div>
       </div>
     `
@@ -2232,6 +2351,52 @@ document.addEventListener("DOMContentLoaded", () => {
         const doc = docs[Number(btn.dataset.docIdx)];
         if (!doc) return;
         openPdfDocument(doc.title, doc.file);
+      });
+    });
+
+    docsDownloadList.querySelectorAll(".doc-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const doc = docs[Number(btn.dataset.docIdx)];
+        if (!doc) return;
+        btn.disabled = true;
+        try {
+          const res = await fetchProtectedPdfBlobUrl(doc.file);
+          if (!res) {
+            showAppAlert("Введите пароль доступа к ИОТ, чтобы открыть документ.");
+            return;
+          }
+          const win = window.open(res.url, "_blank", "noopener");
+          if (!win) openPdfDocument(doc.title, doc.file);
+        } catch (err) {
+          showAppAlert((err && err.message) || "Не удалось открыть документ.");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    docsDownloadList.querySelectorAll(".doc-download-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const doc = docs[Number(btn.dataset.docIdx)];
+        if (!doc) return;
+        btn.disabled = true;
+        try {
+          const res = await fetchProtectedPdfBlobUrl(doc.file);
+          if (!res) {
+            showAppAlert("Введите пароль доступа к ИОТ, чтобы скачать документ.");
+            return;
+          }
+          const a = document.createElement("a");
+          a.href = res.url;
+          a.download = res.fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } catch (err) {
+          showAppAlert((err && err.message) || "Не удалось скачать документ.");
+        } finally {
+          btn.disabled = false;
+        }
       });
     });
 
@@ -2259,9 +2424,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 btn.textContent = "Сохранить офлайн";
               } else {
                 btn.textContent = "Сохранение...";
-                const res = await fetch(absUrl);
-                if (!res || !res.ok) throw new Error("fetch");
-                await cache.put(absUrl, res);
+                const resolved = await fetchProtectedPdfBlobUrl(doc.file);
+                if (!resolved) throw new Error("auth");
+                const blobRes = await fetch(resolved.url);
+                const pdfBlob = await blobRes.blob();
+                const cacheRes = new Response(pdfBlob, {
+                  status: 200,
+                  headers: { "Content-Type": "application/pdf" }
+                });
+                await cache.put(absUrl, cacheRes);
                 btn.classList.add("is-cached");
                 btn.textContent = "✓ Сохранено офлайн";
               }
@@ -2282,15 +2453,40 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   docsUnlockBtn.addEventListener("click", async () => {
-    const hash = await sha256(docsPassInput.value);
-    if (hash === DOCS_PASS_HASH) {
-      try {
-        sessionStorage.setItem(DOCS_UNLOCK_KEY, "1");
-      } catch {}
-      docsPassInput.value = "";
-      renderDocsState();
-    } else {
+    const pass = docsPassInput.value;
+    if (!pass) {
+      docsPassError.textContent = "Введите пароль доступа.";
       docsPassError.hidden = false;
+      return;
+    }
+    docsUnlockBtn.disabled = true;
+    docsUnlockBtn.textContent = "Проверка...";
+    docsPassError.hidden = true;
+    try {
+      const res = await fetch(`${getDocsWorkerUrl()}/docs/verify`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Docs-Password": pass
+        }
+      });
+      if (res.ok) {
+        try {
+          sessionStorage.setItem(DOCS_UNLOCK_KEY, "1");
+          sessionStorage.setItem(DOCS_PASS_SESSION_KEY, pass);
+        } catch {}
+        docsPassInput.value = "";
+        renderDocsState();
+      } else {
+        docsPassError.textContent = "Неверный пароль. Попробуйте снова.";
+        docsPassError.hidden = false;
+      }
+    } catch {
+      docsPassError.textContent = "Нет связи с сервером проверки. Проверьте интернет.";
+      docsPassError.hidden = false;
+    } finally {
+      docsUnlockBtn.disabled = false;
+      docsUnlockBtn.textContent = "Разблокировать";
     }
   });
 
@@ -2301,7 +2497,9 @@ document.addEventListener("DOMContentLoaded", () => {
   docsLockAgainBtn.addEventListener("click", () => {
     try {
       sessionStorage.removeItem(DOCS_UNLOCK_KEY);
+      sessionStorage.removeItem(DOCS_PASS_SESSION_KEY);
     } catch {}
+    clearPdfBlobCache();
     renderDocsState();
   });
 

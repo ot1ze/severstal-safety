@@ -1,22 +1,14 @@
 /**
- * Сервер-посредник (Cloudflare Worker) для ИИ-помощника портала «Инструктажи по ОТ».
+ * Сервер-посредник (Cloudflare Worker) для ИИ-помощника и защищённого доступа к PDF ИОТ.
  *
- * Зачем он нужен:
- *   Сайт работает на GitHub Pages, поэтому его JavaScript-код виден любому пользователю.
- *   Если положить Google Gemini API-ключ прямо на сайт — его украдут.
- *   Этот Worker принимает вопрос от сайта, сам подставляет секретный ключ из настроек
- *   Cloudflare (env.GEMINI_API_KEY) и возвращает ответ обратно на сайт.
- *
- * Как развернуть:
- *   1. На сайте https://dash.cloudflare.com открыть Workers & Pages -> Create -> Start with Hello World!
- *   2. Заменить весь код на содержимое этого файла и нажать Deploy.
- *   3. В настройках Worker (Settings -> Variables and Secrets) добавить Secret:
- *      Имя: GEMINI_API_KEY
- *      Значение: ваш ключ из Google AI Studio (https://aistudio.google.com/apikey)
+ * Секретные переменные в Cloudflare (Settings -> Variables and Secrets):
+ *   - GEMINI_API_KEY            — ключ Google Gemini API
+ *   - DOCS_PASSWORD             — пароль для доступа к оригиналам PDF ИОТ
+ *   - SUPABASE_URL              — URL проекта Supabase (без / в конце)
+ *   - SUPABASE_SERVICE_ROLE_KEY — секретный ключ service_role для чтения приватного bucket iot-docs
  */
 
 // Разрешённые адреса сайтов, которым можно обращаться к этому посреднику.
-// Это защищает ваш ключ: чужой сайт не сможет пользоваться вашим Worker'ом.
 const ALLOWED_ORIGINS = [
   "https://ot1ze.github.io",
   "http://localhost",
@@ -26,23 +18,25 @@ const ALLOWED_ORIGINS = [
 // Основная (самая быстрая) и запасная модели Google Gemini для бесплатного тарифа
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const FALLBACK_MODEL = "gemini-flash-latest";
+const MAX_AI_BODY_BYTES = 40 * 1024; // 40 КБ
+const SUPABASE_DOCS_BUCKET = "iot-docs";
 
 // Проверяем, разрешён ли запрос с данного адреса (Origin)
 function getCorsOrigin(origin) {
-  if (!origin) return "*";
+  if (!origin) return "";
   const allowed = ALLOWED_ORIGINS.some(
     (prefix) => origin === prefix || origin.startsWith(prefix + ":")
   );
   return allowed ? origin : "";
 }
 
-// Формируем заголовки CORS, чтобы браузер разрешил сайту читать ответ посредника
+// Формируем заголовки CORS
 function buildCorsHeaders(origin) {
   const allowedOrigin = getCorsOrigin(origin);
   return {
     "Access-Control-Allow-Origin": allowedOrigin || "https://ot1ze.github.io",
     "Access-Control-Allow-Methods": "POST, OPTIONS, GET",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, X-Docs-Password",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin"
   };
@@ -59,7 +53,52 @@ function jsonResponse(data, status, corsHeaders) {
   });
 }
 
-// Запрос к Google Gemini REST API
+// Сравнение строк без раннего выхода по времени
+function timingSafeEqualStrings(a, b) {
+  const strA = String(a || "");
+  const strB = String(b || "");
+  const maxLen = Math.max(strA.length, strB.length);
+  let diff = strA.length ^ strB.length;
+  for (let i = 0; i < maxLen; i++) {
+    const codeA = i < strA.length ? strA.charCodeAt(i) : 0;
+    const codeB = i < strB.length ? strB.charCodeAt(i) : 0;
+    diff |= codeA ^ codeB;
+  }
+  return diff === 0;
+}
+
+// Проверка пароля для PDF-документов
+function verifyDocsPassword(request, env) {
+  const expected = env && env.DOCS_PASSWORD ? String(env.DOCS_PASSWORD) : "";
+  if (!expected) {
+    return { ok: false, status: 500, error: "На сервере не настроен секрет DOCS_PASSWORD." };
+  }
+  const provided = request.headers.get("X-Docs-Password") || "";
+  if (!provided || !timingSafeEqualStrings(provided, expected)) {
+    return { ok: false, status: 403, error: "Неверный пароль доступа к ИОТ." };
+  }
+  return { ok: true };
+}
+
+// Сборка тела запроса для Gemini (для запасной модели отключаем thinkingConfig)
+function buildGeminiPayload(systemPrompt, contents, useThinking) {
+  const generationConfig = {
+    temperature: 0.3,
+    maxOutputTokens: 1100
+  };
+  if (useThinking) {
+    generationConfig.thinkingConfig = { thinkingLevel: "low" };
+  }
+  return {
+    systemInstruction: {
+      parts: [{ text: systemPrompt }]
+    },
+    contents,
+    generationConfig
+  };
+}
+
+// Запрос к Google Gemini REST API с таймаутом 25 секунд
 async function callGemini(apiKey, model, payload) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
@@ -71,17 +110,96 @@ async function callGemini(apiKey, model, payload) {
       "Content-Type": "application/json",
       "x-goog-api-key": apiKey
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(25000)
   });
+}
+
+// Обработка выдачи приватного PDF из Supabase Storage
+async function handleDocsFileRequest(request, env, corsHeaders) {
+  const authCheck = verifyDocsPassword(request, env);
+  if (!authCheck.ok) {
+    return jsonResponse({ error: authCheck.error }, authCheck.status, corsHeaders);
+  }
+
+  const supabaseUrl = env && env.SUPABASE_URL ? String(env.SUPABASE_URL).trim().replace(/\/+$/, "") : "";
+  const serviceKey = env && env.SUPABASE_SERVICE_ROLE_KEY ? String(env.SUPABASE_SERVICE_ROLE_KEY).trim() : "";
+  if (!supabaseUrl || !serviceKey) {
+    return jsonResponse(
+      { error: "На сервере не настроены секреты SUPABASE_URL или SUPABASE_SERVICE_ROLE_KEY." },
+      500,
+      corsHeaders
+    );
+  }
+
+  let bodyText = "";
+  try {
+    bodyText = await request.text();
+  } catch {
+    return jsonResponse({ error: "Не удалось прочитать тело запроса." }, 400, corsHeaders);
+  }
+  if (new TextEncoder().encode(bodyText).length > 4096) {
+    return jsonResponse({ error: "Слишком большой запрос." }, 413, corsHeaders);
+  }
+
+  let body;
+  try {
+    body = JSON.parse(bodyText);
+  } catch {
+    return jsonResponse({ error: "Некорректный JSON в запросе." }, 400, corsHeaders);
+  }
+
+  const rawFile = String((body && body.file) || "").trim();
+  const fileName = rawFile.split("/").pop().split("?")[0];
+  if (!/^[a-z0-9_-]+\.pdf$/i.test(fileName)) {
+    return jsonResponse({ error: "Недопустимое имя PDF-файла." }, 400, corsHeaders);
+  }
+
+  try {
+    const storageUrl = `${supabaseUrl}/storage/v1/object/${SUPABASE_DOCS_BUCKET}/${encodeURIComponent(fileName)}`;
+    const supaRes = await fetch(storageUrl, {
+      method: "GET",
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`
+      },
+      signal: AbortSignal.timeout(20000)
+    });
+
+    if (!supaRes.ok) {
+      const status = supaRes.status === 404 || supaRes.status === 400 ? 404 : supaRes.status;
+      return jsonResponse(
+        { error: status === 404 ? "PDF-файл не найден в закрытом хранилище." : "Ошибка загрузки PDF из хранилища." },
+        status,
+        corsHeaders
+      );
+    }
+
+    return new Response(supaRes.body, {
+      status: 200,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `inline; filename="${fileName}"`,
+        "Cache-Control": "no-store",
+        ...corsHeaders
+      }
+    });
+  } catch {
+    return jsonResponse({ error: "Таймаут или ошибка соединения с хранилищем PDF." }, 502, corsHeaders);
+  }
 }
 
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     const corsHeaders = buildCorsHeaders(origin);
+    const url = new URL(request.url);
 
     // 1. Обработка предварительного CORS-запроса от браузера (preflight)
     if (request.method === "OPTIONS") {
+      if (!origin || !getCorsOrigin(origin)) {
+        return new Response(null, { status: 403, headers: corsHeaders });
+      }
       return new Response(null, { status: 204, headers: corsHeaders });
     }
 
@@ -90,25 +208,40 @@ export default {
       return jsonResponse(
         {
           ok: true,
-          service: "Severstal OT AI Proxy",
-          hasApiKey: Boolean(env && env.GEMINI_API_KEY)
+          service: "Severstal OT AI & Docs Proxy",
+          hasApiKey: Boolean(env && env.GEMINI_API_KEY),
+          hasDocsAuth: Boolean(env && env.DOCS_PASSWORD && env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY)
         },
         200,
         corsHeaders
       );
     }
 
-    // 3. Принимаем только POST-запросы от чат-виджета
+    // 3. Принимаем только POST-запросы
     if (request.method !== "POST") {
       return jsonResponse({ error: "Разрешены только POST-запросы." }, 405, corsHeaders);
     }
 
-    // Проверяем, что запрос пришёл именно с нашего сайта (или локального сервера)
-    if (origin && !getCorsOrigin(origin)) {
-      return jsonResponse({ error: "Доступ с этого домена запрещён." }, 403, corsHeaders);
+    // Строгая проверка Origin: запросы без Origin или с чужого домена блокируются
+    if (!origin || !getCorsOrigin(origin)) {
+      return jsonResponse({ error: "Доступ запрещён." }, 403, corsHeaders);
     }
 
-    // Проверяем, добавлен ли секретный ключ в настройках Cloudflare
+    // Маршрут проверки пароля к PDF ИОТ
+    if (url.pathname === "/docs/verify") {
+      const authCheck = verifyDocsPassword(request, env);
+      if (!authCheck.ok) {
+        return jsonResponse({ ok: false, error: authCheck.error }, authCheck.status, corsHeaders);
+      }
+      return jsonResponse({ ok: true }, 200, corsHeaders);
+    }
+
+    // Маршрут безопасной выдачи PDF-файла из приватного Supabase Storage
+    if (url.pathname === "/docs/file") {
+      return handleDocsFileRequest(request, env, corsHeaders);
+    }
+
+    // 4. Основной маршрут: ИИ-помощник
     const apiKey = env && env.GEMINI_API_KEY ? String(env.GEMINI_API_KEY).trim() : "";
     if (!apiKey) {
       return jsonResponse(
@@ -118,10 +251,20 @@ export default {
       );
     }
 
-    // Читаем тело запроса от сайта
+    // Читаем и ограничиваем размер тела запроса до парсинга JSON
+    let rawBody = "";
+    try {
+      rawBody = await request.text();
+    } catch {
+      return jsonResponse({ error: "Не удалось прочитать тело запроса." }, 400, corsHeaders);
+    }
+    if (new TextEncoder().encode(rawBody).length > MAX_AI_BODY_BYTES) {
+      return jsonResponse({ error: "Запрос слишком большой (максимум 40 КБ)." }, 413, corsHeaders);
+    }
+
     let body;
     try {
-      body = await request.json();
+      body = JSON.parse(rawBody);
     } catch {
       return jsonResponse({ error: "Некорректный JSON в запросе." }, 400, corsHeaders);
     }
@@ -138,7 +281,6 @@ export default {
       return jsonResponse({ error: "Вопрос слишком длинный (максимум 1500 символов)." }, 400, corsHeaders);
     }
 
-    // Системная инструкция: задаёт роль, стиль и строгую опору на материалы сайта
     const systemPrompt = [
       "Ты — встроенный ИИ-помощник учебного веб-портала «Инструктажи по охране труда» (студенческий проект ЧГУ для ПАО «Северсталь»).",
       "Твоя задача — быстро, понятно и кратко подсказывать работникам и студентам информацию с этого сайта: по 6 профессиям (Сталевар, Вальцовщик ПГА, Слесарь-ремонтник ГПМ, Горновой, Электромонтёр, Водитель БелАЗ), обязательным СИЗ, рискам, запретам, действиям при авариях/ЧС, бирочной системе (LOTO), правилам БПСЖ, Стоп-праву, SOS-телефонам и первой помощи.",
@@ -159,7 +301,6 @@ export default {
       .filter(Boolean)
       .join("\n");
 
-    // Собираем историю диалога в формате Gemini API
     const contents = [];
     for (const item of history) {
       const role = item && item.role === "model" ? "model" : "user";
@@ -170,28 +311,16 @@ export default {
     }
     contents.push({ role: "user", parts: [{ text: message }] });
 
-    const payload = {
-      systemInstruction: {
-        parts: [{ text: systemPrompt }]
-      },
-      contents,
-      generationConfig: {
-        temperature: 0.3,
-        maxOutputTokens: 1100,
-        thinkingConfig: {
-          thinkingLevel: "low"
-        }
-      }
-    };
-
     const primaryModel = (env && env.GEMINI_MODEL) || DEFAULT_MODEL;
 
     try {
-      let geminiRes = await callGemini(apiKey, primaryModel, payload);
+      const primaryPayload = buildGeminiPayload(systemPrompt, contents, true);
+      let geminiRes = await callGemini(apiKey, primaryModel, primaryPayload);
 
-      // Если основная модель временно недоступна или не найдена — пробуем запасную
+      // Если основная модель временно недоступна — пробуем запасную без thinkingConfig
       if (!geminiRes.ok && (geminiRes.status === 404 || geminiRes.status === 503)) {
-        geminiRes = await callGemini(apiKey, FALLBACK_MODEL, payload);
+        const fallbackPayload = buildGeminiPayload(systemPrompt, contents, false);
+        geminiRes = await callGemini(apiKey, FALLBACK_MODEL, fallbackPayload);
       }
 
       const geminiData = await geminiRes.json().catch(() => ({}));
@@ -207,7 +336,6 @@ export default {
         return jsonResponse({ error: userFriendly }, geminiRes.status, corsHeaders);
       }
 
-      // Извлекаем текст ответа из структуры Gemini API
       const parts =
         geminiData &&
         geminiData.candidates &&
