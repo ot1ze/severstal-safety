@@ -1,16 +1,14 @@
 // Модуль: встроенный ИИ-помощник (виджет справа снизу) с поиском по базе знаний портала
-// Общается с Google Gemini через безопасный посредник (Cloudflare Worker), а при отсутствии сети
-// работает в локальном режиме и находит нужные разделы прямо на сайте.
+// Общается с российским Сбер GigaChat через Supabase Edge Function (работает в РФ без VPN),
+// а при отсутствии сети работает в локальном режиме и находит нужные разделы прямо на сайте.
 
 (function () {
   window.OTModules = window.OTModules || {};
 
   // =========================================================================
-  // АДРЕС ВАШЕГО ПОСРЕДНИКА (Cloudflare Worker)
-  // После создания Worker на Cloudflare вставьте сюда его URL, например:
-  // const DEFAULT_PROXY_URL = "https://severstal-ot-ai.ваш-ник.workers.dev";
+  // АДРЕС ИИ-ПОСРЕДНИКА (Supabase Edge Function -> Сбер GigaChat API, РФ без VPN)
   // =========================================================================
-  const DEFAULT_PROXY_URL = "https://severstal-ot-ai.exclusivfgm.workers.dev";
+  const DEFAULT_PROXY_URL = "https://tciamdbjtowgszhtpmxv.supabase.co/functions/v1/ai-proxy";
   const STORAGE_URL_KEY = "severstal_ai_proxy_url";
 
   // Частые служебные слова и приветствия, которые не должны запускать поиск по инструкциям
@@ -589,9 +587,9 @@
       </div>
 
       <div id="aiConfigBar" class="ai-config-bar" hidden>
-        <label for="aiProxyUrlInput">Адрес посредника (Cloudflare Worker URL):</label>
+        <label for="aiProxyUrlInput">Адрес ИИ-посредника (Supabase Edge Function):</label>
         <div class="ai-config-row">
-          <input type="url" id="aiProxyUrlInput" class="ai-config-input" placeholder="https://severstal-ot-ai.имя.workers.dev">
+          <input type="url" id="aiProxyUrlInput" class="ai-config-input" placeholder="https://проект.supabase.co/functions/v1/ai-proxy">
           <button type="button" id="aiProxySaveBtn" class="ai-config-save">Сохранить</button>
         </div>
         <p class="ai-config-hint">
@@ -650,7 +648,7 @@
 
       if (hasUrl && online) {
         statusDot.classList.remove("is-local");
-        statusText.textContent = "Онлайн · поиск по порталу";
+        statusText.textContent = "Онлайн · GigaChat + база ИОТ";
         fabBtn.dataset.status = "online";
       } else if (!online) {
         statusDot.classList.add("is-local");
