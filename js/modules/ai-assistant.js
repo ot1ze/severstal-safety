@@ -974,13 +974,21 @@
         if (timeoutId) clearTimeout(timeoutId);
         isSending = false;
         sendBtn.disabled = false;
-        inputEl.focus();
+        focusInputOnDesktop();
       }
     }
 
     // -----------------------------------------------------------------------
     // 5. УПРАВЛЕНИЕ ОКНОМ И СОБЫТИЯМИ
     // -----------------------------------------------------------------------
+    // На телефонах и планшетах не вызываем inputEl.focus() автоматически, чтобы клавиатура не перекрывала чат
+    function focusInputOnDesktop() {
+      const isTouchOrSmall =
+        window.matchMedia("(max-width: 820px)").matches ||
+        window.matchMedia("(pointer: coarse)").matches;
+      if (!isTouchOrSmall) inputEl.focus();
+    }
+
     function autoResizeInput() {
       inputEl.style.height = "auto";
       inputEl.style.height = Math.min(inputEl.scrollHeight, 110) + "px";
@@ -996,7 +1004,7 @@
         syncAdminAccess();
         updateConnectionBadge();
         if (!hasGreeted) showGreeting();
-        setTimeout(() => inputEl.focus(), 40);
+        setTimeout(() => focusInputOnDesktop(), 40);
       } else {
         fabBtn.focus();
       }
@@ -1006,7 +1014,7 @@
     closeBtn.addEventListener("click", () => toggleChat(false));
     clearBtn.addEventListener("click", () => {
       showGreeting();
-      inputEl.focus();
+      focusInputOnDesktop();
     });
 
     configToggleBtn.addEventListener("click", () => {
@@ -1029,7 +1037,7 @@
           ? `Адрес посредника сохранён: \`${val}\`. Теперь можно задавать вопросы ИИ!`
           : "Адрес посредника очищен. Бот переведён в локальный режим поиска по сайту."
       );
-      inputEl.focus();
+      focusInputOnDesktop();
     });
 
     formEl.addEventListener("submit", (e) => {

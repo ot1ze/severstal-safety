@@ -1765,10 +1765,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=192`;
+      return `${prof.briefingVideos[briefingId]}?v=193`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=192";
+      return "media/videos/vvodny.mp4?v=193";
     }
     return null;
   }
@@ -1978,7 +1978,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=192`;
+        const imgPath = `media/ppe/${key}.webp?v=193`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
