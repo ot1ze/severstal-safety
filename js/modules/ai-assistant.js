@@ -1149,9 +1149,9 @@
       }
     }
 
-    // Если браузер заблокировал автозапуск звука до первого клика — проигрываем при первом же взаимодействии
+    // Если браузер заблокировал автозапуск звука до первого клика — проигрываем при первом клике, только пока облачко ещё видно
     function unlockChimeOnFirstGesture() {
-      if (!pendingChimeOnGesture || chimePlayed) return;
+      if (!pendingChimeOnGesture || chimePlayed || nudgeEl.hidden) return;
       playSoftChime();
     }
     document.addEventListener("pointerdown", unlockChimeOnFirstGesture, { passive: true });
@@ -1709,7 +1709,6 @@
 
       if (next) {
         hideNudge();
-        playSoftChime();
         syncAdminAccess();
         updateConnectionBadge();
         if (!hasGreeted) showGreeting();

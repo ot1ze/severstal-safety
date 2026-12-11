@@ -121,7 +121,10 @@
 
       if (quizPanelTitle && !isRetryWrong) {
         const ticketPreview = buildQuizTicket(questions);
-        quizPanelTitle.textContent = `Проверка знаний (${ticketPreview.length} заданий)`;
+        quizPanelTitle.textContent =
+          questions.length > ticketPreview.length
+            ? `Проверка знаний (билет ${ticketPreview.length} из ${questions.length} вопросов банка)`
+            : `Проверка знаний (${ticketPreview.length} заданий)`;
       }
 
       if (!forcedMode && !isRetryWrong) {
@@ -139,7 +142,11 @@
         picker.innerHTML = `
           <div class="quiz-mode-intro">
             <strong>Выберите режим проверки знаний</strong>
-            <span>${ticketQuestions.length} заданий в билете — порядок вопросов и вариантов ответа каждый раз перемешивается.</span>
+            <span>${
+              questions.length > ticketQuestions.length
+                ? `Билет из ${ticketQuestions.length} заданий формируется случайно из банка ${questions.length} вопросов ИОТ — порядок вопросов и ответов каждый раз новый.`
+                : `${ticketQuestions.length} заданий в билете — порядок вопросов и вариантов ответа каждый раз перемешивается.`
+            }</span>
           </div>
           <div class="quiz-mode-grid quiz-mode-grid-3">
             <button type="button" class="quiz-mode-card quiz-mode-learn" data-mode="learn">
@@ -151,7 +158,7 @@
             <button type="button" class="quiz-mode-card quiz-mode-exam" data-mode="exam">
               <span class="quiz-mode-badge quiz-mode-badge-exam">Экзамен</span>
               <strong>Режим экзамена</strong>
-              <p>Полный билет (${ticketQuestions.length} заданий) без подсказок. Баллы и разбор ошибок — в самом конце.</p>
+              <p>Случайный билет из ${ticketQuestions.length} заданий (банк: ${questions.length} вопросов ИОТ) без подсказок. Баллы и разбор — в конце.</p>
               <span class="quiz-mode-cta">Сдать экзамен &rarr;</span>
             </button>
             ${
@@ -170,7 +177,7 @@
               ? `<div class="quiz-topic-picker">
                   <div class="quiz-topic-picker-label">Для «Режима обучения» можно выбрать конкретный блок:</div>
                   <div class="quiz-topic-chips" role="group" aria-label="Тематические блоки для обучения">
-                    <button type="button" class="quiz-topic-chip active" data-topic="all">Все блоки (${ticketQuestions.length})</button>
+                    <button type="button" class="quiz-topic-chip active" data-topic="all">Все вопросы банка (${questions.length})</button>
                     ${QUIZ_TOPIC_ORDER.filter((key) => topicCounts[key] > 0)
                       .map(
                         (key) =>
@@ -205,6 +212,8 @@
             } else if (btn.dataset.mode === "learn" && selectedLearnTopic !== "all") {
               const topicPool = questions.filter((q) => q && q.topic === selectedLearnTopic);
               startQuizSession(topicPool.length ? topicPool : ticketQuestions, "learn", false, selectedLearnTopic);
+            } else if (btn.dataset.mode === "learn") {
+              startQuizSession(shuffleArray(questions), "learn", false);
             } else {
               startQuizSession(buildQuizTicket(questions), btn.dataset.mode, false);
             }
@@ -417,6 +426,7 @@
           const okCount = items.filter((a) => a.isCorrect).length;
           return {
             key,
+            key,
             label: QUIZ_TOPICS[key].short,
             ok: okCount,
             total: items.length,
@@ -494,6 +504,26 @@
         const fullBtn = quizContainer.querySelector(".quiz-full-reset-btn");
         if (fullBtn && currentProfession) {
           fullBtn.addEventListener("click", () => renderQuiz(currentProfession.quiz, false, null));
+        }
+
+        // Сохраняем агрегированную статистику ошибок по темам (для аналитики «Слабые места бригады» в D1)
+        if (!isStopMode && currentProfession && topicBreakdown.length) {
+          const progress = getProgress();
+          if (progress) {
+            if (!progress.topicStats || typeof progress.topicStats !== "object") progress.topicStats = {};
+            if (!progress.topicStats[currentProfession.id] || typeof progress.topicStats[currentProfession.id] !== "object") {
+              progress.topicStats[currentProfession.id] = {};
+            }
+            const profStats = progress.topicStats[currentProfession.id];
+            topicBreakdown.forEach((tb) => {
+              const prev = profStats[tb.key] || { total: 0, wrong: 0 };
+              profStats[tb.key] = {
+                total: (Number(prev.total) || 0) + tb.total,
+                wrong: (Number(prev.wrong) || 0) + (tb.total - tb.ok)
+              };
+            });
+            saveProgress();
+          }
         }
 
         if (examCredited && currentProfession) {

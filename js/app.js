@@ -426,6 +426,7 @@ document.addEventListener("DOMContentLoaded", () => {
         passedSignsTrainer: Boolean(raw.passedSignsTrainer),
         passedStopRight: Boolean(raw.passedStopRight),
         reportedHazard: Boolean(raw.reportedHazard),
+        topicStats: raw.topicStats && typeof raw.topicStats === "object" ? raw.topicStats : {},
         examDates: raw.examDates || {}
       };
       ensureDailyChecklist(p);
@@ -944,15 +945,16 @@ document.addEventListener("DOMContentLoaded", () => {
       sidebarSignsTrainerBadge.classList.toggle("side-badge-warn", !signsPassed);
     }
     const qTotal = (currentProfession.quiz || []).length;
+    const ticketSize = Math.min(20, qTotal || 20);
     if (sidebarQuizLabel) {
-      const quizLabel = `Тест (${qTotal}) и журнал`;
+      const quizLabel = `Тест (${ticketSize}) и журнал`;
       sidebarQuizLabel.textContent = quizLabel;
       if (currentSection === "quiz" && mobileCurrentSectionLabel) {
         mobileCurrentSectionLabel.textContent = quizLabel;
       }
     }
     if (sidebarQuizBadge) {
-      sidebarQuizBadge.textContent = quizPassed ? "✓ Сдан" : examInfo.expired ? "Просрочен" : `0/${qTotal}`;
+      sidebarQuizBadge.textContent = quizPassed ? "✓ Сдан" : examInfo.expired ? "Просрочен" : `0/${ticketSize}`;
       sidebarQuizBadge.classList.toggle("side-badge-ok", quizPassed);
       sidebarQuizBadge.classList.toggle("side-badge-warn", !quizPassed);
     }
@@ -1779,10 +1781,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=211`;
+      return `${prof.briefingVideos[briefingId]}?v=212`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=211";
+      return "media/videos/vvodny.mp4?v=212";
     }
     return null;
   }
@@ -1992,7 +1994,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=211`;
+        const imgPath = `media/ppe/${key}.webp?v=212`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
