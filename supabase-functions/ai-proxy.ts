@@ -178,12 +178,19 @@ function buildSystemPrompt(
     .join("\n");
 }
 
+// Быстрая проверка на явный бытовой/развлекательный оффтоп, чтобы не отправлять такие запросы во внешний веб-поиск
+const OBVIOUS_OFFTOP_RE =
+  /(?:^|[^а-яёa-z])(?:рецепт[а-яё]*|борщ[а-яё]*|блин(?:ов|ы|чик)[а-яё]*|котлет[а-яё]*|пельмен[а-яё]*|пицц[а-яё]*|суши|торт[а-яё]*|анекдот[а-яё]*|стих[а-яё]*|стишок|песн[яюией]|гороскоп[а-яё]*|погод[ауеы]|курс\s+(?:доллар|евро|валют)|биткоин|футбол[а-яё]*|хокке[йяю])(?:$|[^а-яёa-z])/i;
+
 // Лёгкий открытый поиск в интернете (API Русской Википедии, без ключей и капчи, таймаут 4 сек)
 async function searchOpenWeb(query: string): Promise<{
   text: string;
   sources: Array<{ title: string; url: string }>;
 }> {
-  const cleanQuery = String(query || "")
+  const rawStr = String(query || "");
+  if (OBVIOUS_OFFTOP_RE.test(rawStr)) return { text: "", sources: [] };
+
+  const cleanQuery = rawStr
     .replace(/[?!.,;:«»"()]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()

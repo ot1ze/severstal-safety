@@ -44,14 +44,28 @@
 
   const ALL_PROF_IDS = Object.keys(PROF_PATTERNS);
 
-  // Нормализация текста: нижний регистр и единая буква «е» вместо «ё» для точных совпадений
+  // Нормализация текста: нижний регистр, единая буква «е» вместо «ё» и замена подстрочных цифр в формулах (H₂→h2, O₂→o2, N₂→n2)
   function normalizeText(str) {
-    return String(str || "").toLowerCase().replace(/ё/g, "е");
+    return String(str || "")
+      .toLowerCase()
+      .replace(/ё/g, "е")
+      .replace(/₀/g, "0")
+      .replace(/₁/g, "1")
+      .replace(/₂/g, "2")
+      .replace(/₃/g, "3")
+      .replace(/₄/g, "4");
   }
 
   // Мягкая обрезка русских окончаний для слов длиной от 5 символов
   function stemWord(w) {
-    if (w.length >= 7) return w.slice(0, -2);
+    if (w.length >= 7) {
+      // Приводим однокоренные слова на -ость/-остн- («скорость» ↔ «скоростной», «опасность» ↔ «опасный») к общей основе
+      if (/(?:остн[а-я]*|ост[ьиюя]?)$/.test(w) && w.length >= 8) {
+        const base = w.replace(/(?:остн[а-я]*|ост[ьиюя]?)$/, "");
+        if (base.length >= 4) return base;
+      }
+      return w.slice(0, -2);
+    }
     if (w.length >= 5) return w.slice(0, -1);
     return w;
   }
@@ -630,6 +644,15 @@
     // -----------------------------------------------------------------------
     // 1.5. ЛЕНИВАЯ ЗАГРУЗКА И BM25-ПОИСК ПО ОФИЦИАЛЬНЫМ PDF-ИНСТРУКЦИЯМ (15 ИОТ)
     // -----------------------------------------------------------------------
+    // Аккуратная короткая подпись PDF-кнопки без обрыва предлогов («Изменение №5 к ИОТ-141-09-23» -> «Изменение №5 ИОТ-141-09-23»)
+    function formatPdfBtnLabel(docTitle, page) {
+      const words = String(docTitle || "").trim().split(/\s+/).filter(Boolean);
+      let take = Math.min(3, words.length);
+      while (take < words.length && take < 5 && /^(?:к|по|и|в|на|от|из|для|с|со|№)$/i.test(words[take - 1])) {
+        take += 1;
+      }
+      return `${words.slice(0, take).join(" ")} (стр. ${page})`;
+    }
     // Подгружает лёгкий JSON-индекс конкретной профессии один раз и кэширует в памяти
     async function loadPdfIndex(profId) {
       if (pdfIndexCache.has(profId)) return pdfIndexCache.get(profId);
@@ -698,7 +721,7 @@
               _score: score,
               _matchedWords: matchedWords,
               badge: `PDF · ${doc.t} · стр. ${ch.page}`,
-              btnLabel: `${doc.t.split(" ").slice(0, 3).join(" ")} (стр. ${ch.page})`,
+              btnLabel: formatPdfBtnLabel(doc.t, ch.page),
               title: `${doc.t}, стр. ${ch.page}`,
               text: ch.text,
               action: openPdfDoc ? () => openPdfDoc(doc.t, doc.f, ch.page) : null
@@ -722,7 +745,7 @@
       return picked;
     }
 
-    async function findRelevantPdfEntries(query, limit = 5, preDetectedProfs = null) {
+    async function findRelevantPdfEntries(query, limit = 5, preDetectedProfs = null, siteHints = []) {
       const tokens = extractQueryTokens(query);
       if (!tokens.length) return [];
 
@@ -736,12 +759,28 @@
         return scorePdfIndexes(targetIndexes, tokens, curProfId, detected, limit);
       }
 
-      // Если профессия не указана: сначала ищем в текущей открытой, при нехватке совпадений — по всем
-      const firstWaveIds = curProfId ? [curProfId] : ALL_PROF_IDS;
+      // Собираем приоритетные профессии: текущая открытая + профессии из топ-совпадений по базе сайта!
+      // Это гарантирует, что редкий норматив другой профессии (например, «30 секунд кожух пилы» или «H2 в КББ»)
+      // сразу подгрузит нужный PDF, даже если открыт другой специалист.
+      const waveSet = new Set();
+      if (curProfId) waveSet.add(curProfId);
+      if (Array.isArray(siteHints)) {
+        for (const sh of siteHints.slice(0, 3)) {
+          if (sh && sh.profId) waveSet.add(sh.profId);
+        }
+      }
+
+      const firstWaveIds = waveSet.size > 0 ? [...waveSet] : ALL_PROF_IDS;
       const firstIndexes = await Promise.all(firstWaveIds.map((id) => loadPdfIndex(id)));
       let results = scorePdfIndexes(firstIndexes, tokens, curProfId, [], limit);
 
-      if (results.length < 2 && firstWaveIds.length < ALL_PROF_IDS.length) {
+      // Расширяем поиск на остальные PDF, если совпадений мало ИЛИ совпало меньше половины слов вопроса
+      const bestMatched = results.length ? results[0]._matchedWords || 0 : 0;
+      const needExpand =
+        firstWaveIds.length < ALL_PROF_IDS.length &&
+        (results.length < 2 || (tokens.length >= 2 && bestMatched < Math.min(2, tokens.length)));
+
+      if (needExpand) {
         const restIds = ALL_PROF_IDS.filter((id) => !firstWaveIds.includes(id));
         const restIndexes = await Promise.all(restIds.map((id) => loadPdfIndex(id)));
         results = scorePdfIndexes([...firstIndexes, ...restIndexes], tokens, curProfId, [], limit);
@@ -750,7 +789,7 @@
       return results;
     }
 
-    // Определяет, является ли ответ бота отказом по оффтопу или коротким приветствием (тогда 0 кнопок!)
+    // Определяет, является ли ответ бота отказом по оффтопу, сообщением об отсутствии данных или коротким приветствием (тогда 0 кнопок!)
     function isRefusalOrGreeting(replyText) {
       const low = normalizeText(replyText).trim();
       if (!low) return true;
@@ -758,12 +797,30 @@
       const refusalPhrases = [
         "по посторонним темам помочь не могу",
         "помощник только по охране труда",
+        "отвечаю только на вопросы по",
+        "консультирую только по",
         "задайте вопрос про сиз",
+        "задайте вопрос по инструкц",
+        "задайте вопрос по охран",
         "не относится к охране труда",
         "выходит за рамки охраны труда",
-        "не могу помочь с посторонн"
+        "не входит в мои задачи",
+        "не входит в мою компетенц",
+        "по вопросам кулинарии",
+        "сочинение стихов",
+        "в загруженных инструкциях иот портала этой информации нет",
+        "в инструкциях портала этой информации нет"
       ];
       if (refusalPhrases.some((ph) => low.includes(ph))) return true;
+
+      // Общий шаблон вежливого отказа («к сожалению / извините ... не могу помочь / не помогу / не отвечаю»)
+      if (
+        low.length < 340 &&
+        /(?:извините|к сожалению|простите)/.test(low) &&
+        /(?:помочь не могу|не могу помочь|не помогу|не отвечаю|не консультирую)/.test(low)
+      ) {
+        return true;
+      }
 
       // Короткое приветствие без фактов по ОТ
       if (
@@ -843,9 +900,9 @@
       let text = String(rawReply || "").trim();
       let parsedSourceSpec = null;
 
-      // Ищем SOURCES: ... или [[SRC: ...]] на отдельной строке ИЛИ в конце той же строки через пробел (в т.ч. в обратных кавычках)
+      // Ищем SOURCES: ... / Источники: ... / [[SRC: ...]] на отдельной строке ИЛИ в конце строки (в т.ч. в **жирном** или `коде`)
       const sourceTagRe =
-        /(?:^|\r?\n|\s+)`?(?:\[\[SRC:\s*([^\]]+)\]\]|SOURCES\s*:\s*(none|нет|пусто|0|-|—|[\d,\s\[\]]+))`?\.?\s*(?=\r?\n|$)/gi;
+        /(?:^|\r?\n|\s+)[*`_~]*(?:\[\[SRC:\s*([^\]]+)\]\]|(?:SOURCES|ИСТОЧНИКИ)\s*:\s*(none|нет|пусто|0|-|—|[\d,\s\[\]]+))[*`_~]*\.?\s*(?=\r?\n|$)/gi;
       text = text
         .replace(sourceTagRe, (_, bracketVal, plainVal) => {
           parsedSourceSpec = String(bracketVal || plainVal || "").trim();
@@ -1147,13 +1204,16 @@
     // Безопасное и красивое форматирование ответа от ИИ (сначала экранируем весь HTML!)
     function formatRichText(rawText) {
       let cleaned = String(rawText || "").trim();
-      // Вырезаем техническую строку SOURCES / [[SRC:...]] даже если она написана в конце строки через пробел
+      // Вырезаем техническую строку SOURCES / Источники / [[SRC:...]] даже если она в **жирном**, `коде` или в конце строки
       cleaned = cleaned
-        .replace(/(?:^|\r?\n|\s+)`?(?:\[\[SRC:[^\]]*\]\]|SOURCES\s*:\s*(?:none|нет|пусто|0|-|—|[\d,\s\[\]]+))`?\.?\s*(?=\r?\n|$)/gi, "")
+        .replace(
+          /(?:^|\r?\n|\s+)[*`_~]*(?:\[\[SRC:[^\]]*\]\]|(?:SOURCES|ИСТОЧНИКИ)\s*:\s*(?:none|нет|пусто|0|-|—|[\d,\s\[\]]+))[*`_~]*\.?\s*(?=\r?\n|$)/gi,
+          ""
+        )
         .trim();
-      // Убираем технические теги контекста вроде [S5], [PDF-1], [PDF-1, стр. 146], если модель их повторила
+      // Убираем технические теги контекста вроде [1], [2], [S5], [PDF-1], [PDF-1, стр. 146], если модель их повторила
       cleaned = cleaned
-        .replace(/\s*\[(?:PDF-\d+|S\d+)(?:,\s*([^\]]+))?\]/gi, (_, extra) => (extra ? ` (${extra.trim()})` : ""))
+        .replace(/\s*\[(?:\d{1,2}|PDF-\d+|S\d+)(?:,\s*([^\]]+))?\]/gi, (_, extra) => (extra ? ` (${extra.trim()})` : ""))
         .replace(/\s+\./g, ".");
 
       const safe = esc(cleaned);
@@ -1420,7 +1480,7 @@
       // 1. Один раз определяем целевую профессию и ищем релевантные разделы сайта и PDF-инструкций через BM25
       const detectedProfs = detectTargetProfIds(question);
       const matchedSite = findRelevantEntries(question, 5, detectedProfs);
-      const matchedPdf = await findRelevantPdfEntries(question, 5, detectedProfs);
+      const matchedPdf = await findRelevantPdfEntries(question, 5, detectedProfs, matchedSite);
       const combinedSources = [...matchedPdf.slice(0, 2), ...matchedSite.slice(0, 2)];
 
       // Единый пронумерованный список кандидатов [1]..[N] для протокола SOURCES в ответе ИИ
