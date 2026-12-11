@@ -1194,7 +1194,7 @@
         const ok = await playSoftChime();
         if (!ok) pendingChimeOnGesture = true;
         nudgeHideTimer = setTimeout(() => hideNudge(), 9000);
-      }, 2500);
+      }, 10000);
     }
 
     const messagesEl = panel.querySelector("#aiChatMessages");
