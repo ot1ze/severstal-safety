@@ -947,7 +947,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const qTotal = (currentProfession.quiz || []).length;
     const ticketSize = Math.min(20, qTotal || 20);
     if (sidebarQuizLabel) {
-      const quizLabel = `Тест (${ticketSize}) и журнал`;
+      const quizLabel = "Тест и журнал";
       sidebarQuizLabel.textContent = quizLabel;
       if (currentSection === "quiz" && mobileCurrentSectionLabel) {
         mobileCurrentSectionLabel.textContent = quizLabel;
@@ -1781,10 +1781,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=218`;
+      return `${prof.briefingVideos[briefingId]}?v=219`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=218";
+      return "media/videos/vvodny.mp4?v=219";
     }
     return null;
   }
@@ -1994,7 +1994,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=218`;
+        const imgPath = `media/ppe/${key}.webp?v=219`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -2094,8 +2094,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const cases = currentProfession.emergencies || [];
     const emergCount = cases.length;
 
-    // Обновляем счётчик ЧС в боковом меню, мобильной панели и подзаголовке раздела
-    const emergLabel = `Аварии и ЧС (${emergCount})`;
+    // Обновляем название раздела ЧС в боковом меню, мобильной панели и подзаголовок раздела
+    const emergLabel = "Аварии и ЧС";
     if (sidebarEmergLabel) sidebarEmergLabel.textContent = emergLabel;
     if (currentSection === "emergency" && mobileCurrentSectionLabel) {
       mobileCurrentSectionLabel.textContent = emergLabel;

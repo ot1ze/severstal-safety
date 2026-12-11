@@ -70,7 +70,7 @@
 
       let stepIdx = 0;
       let solvedCount = 0;
-      const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=218`;
+      const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=219`;
 
       function resetTrainerAttempt() {
         const progress = getProgress();
@@ -171,9 +171,9 @@
 
         indexedOpts.forEach((opt) => {
           const imgPath = opt.img
-            ? `${opt.img}?v=218`
+            ? `${opt.img}?v=219`
             : currentProfession.id === "steelmaker"
-              ? `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=218`
+              ? `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=219`
               : "";
           const optHasPhoto = Boolean(imgPath);
           const svgHtml = getPpeSvgStub(opt.label);
