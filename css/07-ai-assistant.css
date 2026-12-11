@@ -632,6 +632,131 @@
   color: #ffffff;
 }
 
+/* Кнопка микрофона в чате (голосовой ввод) */
+.ai-voice-btn {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ai-voice-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.ai-voice-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ai-voice-btn.is-recording {
+  background: #e30613;
+  border-color: #e30613;
+  color: #ffffff;
+  animation: aiVoicePulse 1.2s ease-in-out infinite;
+}
+
+@keyframes aiVoicePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(227, 6, 19, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(227, 6, 19, 0);
+  }
+}
+
+.ai-voice-toast {
+  padding: 6px 12px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #0b3a75;
+  background: #eff6ff;
+  border-top: 1px solid #bfdbfe;
+  flex-shrink: 0;
+}
+
+.ai-voice-toast.is-error {
+  color: #991b1b;
+  background: #fef2f2;
+  border-top-color: #fecaca;
+}
+
+/* Кнопка озвучки ответа бота */
+.ai-msg-actions {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.35);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ai-speak-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 3px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.ai-speak-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.ai-speak-btn.is-speaking {
+  background: #e30613;
+  border-color: #e30613;
+  color: #ffffff;
+}
+
+/* Быстрые чипы-подсказки под приветствием */
+.ai-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+  max-width: 94%;
+}
+
+.ai-quick-chip {
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #0b3a75;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ai-quick-chip:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
 /* Тёмная тема */
 html.dark-theme:not(.workshop-mode) .ai-chat-panel {
   background: #0f172a;
@@ -721,6 +846,63 @@ html.dark-theme:not(.workshop-mode) .ai-source-btn.ai-source-web {
   background: #172554;
   border-color: #1e40af;
   color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-voice-btn {
+  background: #1e293b;
+  border-color: #475569;
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-voice-btn:hover {
+  border-color: #60a5fa;
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-voice-btn.is-recording {
+  background: #e30613;
+  border-color: #e30613;
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-voice-toast {
+  background: #172554;
+  border-top-color: #1e40af;
+  color: #bfdbfe;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-voice-toast.is-error {
+  background: #450a0a;
+  border-top-color: #7f1d1d;
+  color: #fecaca;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-speak-btn {
+  border-color: #475569;
+  color: #94a3b8;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-speak-btn:hover {
+  border-color: #60a5fa;
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-speak-btn.is-speaking {
+  background: #e30613;
+  border-color: #e30613;
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-quick-chip {
+  background: #1e293b;
+  border-color: #334155;
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-quick-chip:hover {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
 }
 
 html.dark-theme:not(.workshop-mode) .ai-chat-input,
@@ -836,6 +1018,35 @@ html.workshop-mode .ai-mode-hint {
   color: #000000;
 }
 
+html.workshop-mode .ai-voice-btn {
+  border: 2px solid #000000;
+  background: #ffffff;
+  color: #000000;
+}
+
+html.workshop-mode .ai-voice-btn.is-recording {
+  background: #e30613;
+  border-color: #000000;
+  color: #ffffff;
+}
+
+html.workshop-mode .ai-speak-btn,
+html.workshop-mode .ai-quick-chip {
+  border: 2px solid #000000;
+  background: #ffffff;
+  color: #000000;
+}
+
+html.workshop-mode .ai-speak-btn.is-speaking {
+  background: #e30613;
+  color: #ffffff;
+}
+
+html.workshop-mode .ai-quick-chip:hover {
+  background: #000000;
+  color: #ffffff;
+}
+
 html.workshop-mode .ai-msg-subhead {
   color: #000000;
 }
@@ -886,16 +1097,23 @@ html.workshop-mode .ai-callout {
 /* Крупные цели нажатия на сенсорных экранах */
 @media (pointer: coarse) {
   .ai-icon-btn,
+  .ai-voice-btn,
   .ai-send-btn {
-    min-block-size: 42px;
-    min-inline-size: 42px;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+
+  .ai-quick-chip,
+  .ai-speak-btn {
+    min-block-size: 40px;
   }
 }
 
 /* Уважаем настройку пользователя «Уменьшение движения» */
 @media (prefers-reduced-motion: reduce) {
   .ai-chat-panel,
-  .ai-typing-dot {
+  .ai-typing-dot,
+  .ai-voice-btn.is-recording {
     animation: none;
   }
   .ai-fab {

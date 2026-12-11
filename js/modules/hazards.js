@@ -30,6 +30,8 @@
     const hazardAreaSelect = document.getElementById("hazardAreaSelect");
     const hazardTypeSelect = document.getElementById("hazardTypeSelect");
     const hazardDescInput = document.getElementById("hazardDescInput");
+    const hazardVoiceBtn = document.getElementById("hazardVoiceBtn");
+    const hazardVoiceStatus = document.getElementById("hazardVoiceStatus");
     const hazardUrgentCheck = document.getElementById("hazardUrgentCheck");
     const hazardPhotoInput = document.getElementById("hazardPhotoInput");
     const hazardPhotoBtn = document.getElementById("hazardPhotoBtn");
@@ -127,6 +129,56 @@
         hazardPhotoInput.value = "";
         renderHazardPhotoPreviews();
       });
+    }
+
+    // Голосовой ввод для поля описания опасной ситуации (дописывает в конец, не затирая текст)
+    if (
+      hazardVoiceBtn &&
+      hazardDescInput &&
+      window.SAFETY_UTILS &&
+      typeof window.SAFETY_UTILS.createVoiceInput === "function"
+    ) {
+      let hazardBaseText = "";
+      const hazardVoice = window.SAFETY_UTILS.createVoiceInput({
+        onStart: () => {
+          hazardBaseText = hazardDescInput.value.trim();
+          hazardVoiceBtn.classList.add("is-recording");
+          hazardVoiceBtn.setAttribute("aria-pressed", "true");
+          hazardVoiceBtn.textContent = "⏹ Стоп";
+          if (hazardVoiceStatus) {
+            hazardVoiceStatus.textContent = "Слушаю... говорите описание риска";
+            hazardVoiceStatus.classList.remove("is-error");
+            hazardVoiceStatus.hidden = false;
+          }
+        },
+        onInterim: (text) => {
+          hazardDescInput.value = hazardBaseText ? `${hazardBaseText} ${text}` : text;
+        },
+        onFinal: (text) => {
+          hazardDescInput.value = hazardBaseText ? `${hazardBaseText} ${text}` : text;
+          hazardBaseText = hazardDescInput.value.trim();
+        },
+        onEnd: () => {
+          hazardVoiceBtn.classList.remove("is-recording");
+          hazardVoiceBtn.setAttribute("aria-pressed", "false");
+          hazardVoiceBtn.textContent = "🎤 Продиктовать";
+          if (hazardVoiceStatus && !hazardVoiceStatus.classList.contains("is-error")) {
+            hazardVoiceStatus.hidden = true;
+          }
+        },
+        onError: (msg) => {
+          if (hazardVoiceStatus) {
+            hazardVoiceStatus.textContent = msg;
+            hazardVoiceStatus.classList.add("is-error");
+            hazardVoiceStatus.hidden = false;
+          }
+        }
+      });
+
+      if (hazardVoice) {
+        hazardVoiceBtn.hidden = false;
+        hazardVoiceBtn.addEventListener("click", () => hazardVoice.start());
+      }
     }
 
     if (hazardAreaSelect) {

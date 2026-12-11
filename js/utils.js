@@ -180,6 +180,97 @@
     return showAppDialog({ title, message, isConfirm: true, confirmText, cancelText: "Отмена", danger });
   }
 
+  // Создание контроллера голосового ввода (Web Speech API, ru-RU)
+  // Возвращает null, если браузер не поддерживает распознавание речи
+  function createVoiceInput({ onStart, onInterim, onFinal, onEnd, onError } = {}) {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) return null;
+
+    let recognition = null;
+    let isListening = false;
+
+    const ERROR_MESSAGES = {
+      "not-allowed": "Доступ к микрофону запрещён. Разрешите микрофон в настройках браузера.",
+      "service-not-allowed": "Голосовой ввод заблокирован настройками браузера.",
+      "no-speech": "Речь не распознана. Попробуйте говорить ближе к микрофону.",
+      "audio-capture": "Микрофон не найден. Проверьте подключение гарнитуры или микрофона.",
+      "network": "Ошибка сети при распознавании речи. Проверьте подключение к интернету."
+    };
+
+    function stop() {
+      if (recognition && isListening) {
+        try {
+          recognition.stop();
+        } catch {}
+      }
+    }
+
+    function start() {
+      if (isListening) {
+        stop();
+        return false;
+      }
+
+      recognition = new SpeechRec();
+      recognition.lang = "ru-RU";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isListening = true;
+        if (typeof onStart === "function") onStart();
+      };
+
+      recognition.onresult = (event) => {
+        let interimText = "";
+        let finalText = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = String(event.results[i][0]?.transcript || "").trim();
+          if (!transcript) continue;
+          if (event.results[i].isFinal) {
+            finalText += (finalText ? " " : "") + transcript;
+          } else {
+            interimText += (interimText ? " " : "") + transcript;
+          }
+        }
+        if (interimText && typeof onInterim === "function") onInterim(interimText);
+        if (finalText && typeof onFinal === "function") onFinal(finalText);
+      };
+
+      recognition.onerror = (event) => {
+        const code = event && event.error ? String(event.error) : "unknown";
+        if (code === "aborted") return;
+        const msg = ERROR_MESSAGES[code] || "Не удалось распознать речь. Попробуйте ещё раз.";
+        if (typeof onError === "function") onError(msg, code);
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        recognition = null;
+        if (typeof onEnd === "function") onEnd();
+      };
+
+      try {
+        recognition.start();
+        return true;
+      } catch {
+        isListening = false;
+        recognition = null;
+        if (typeof onError === "function") {
+          onError("Не удалось запустить микрофон. Попробуйте ещё раз.", "start-failed");
+        }
+        return false;
+      }
+    }
+
+    return {
+      start,
+      stop,
+      isListening: () => isListening
+    };
+  }
+
   window.SAFETY_UTILS = {
     getTodayISO,
     formatShortDateRU,
@@ -187,6 +278,7 @@
     plural,
     sha256,
     showAppAlert,
-    showAppConfirm
+    showAppConfirm,
+    createVoiceInput
   };
 })();

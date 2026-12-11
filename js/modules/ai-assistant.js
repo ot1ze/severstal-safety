@@ -979,7 +979,7 @@
           class="ai-web-toggle"
           role="switch"
           aria-checked="false"
-          title="По умолчанию нейросеть обращается исключительно к 15 инструкциям ИОТ и материалам портала. Включите поиск в интернете, чтобы дополнительно искать общие нормы ОТ, ГОСТы и законы РФ."
+          title="По стандарту нейросеть обращается исключительно к инструкциям и материалам портала. Включите поиск в интернете, чтобы дополнительно искать общие нормы ОТ, ГОСТы и законы РФ."
         >
           <svg class="ai-web-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10"/>
@@ -989,8 +989,10 @@
           <span>Поиск в интернете</span>
           <span class="ai-web-state" id="aiWebSearchState">Выкл</span>
         </button>
-        <span class="ai-mode-hint" id="aiModeHint">По стандарту: только инструкции ИОТ портала</span>
+        <span class="ai-mode-hint" id="aiModeHint">По стандарту ИИ обращается только к инструкциям</span>
       </div>
+
+      <div id="aiVoiceToast" class="ai-voice-toast" hidden role="status"></div>
 
       <form id="aiChatForm" class="ai-chat-form">
         <label for="aiChatInput" class="ai-visually-hidden">Ваш вопрос по охране труда</label>
@@ -1001,6 +1003,22 @@
           maxlength="1200"
           placeholder="Задайте вопрос по ОТ..."
         ></textarea>
+        <button
+          type="button"
+          id="aiVoiceBtn"
+          class="ai-voice-btn"
+          title="Голосовой ввод вопроса"
+          aria-label="Надиктовать вопрос голосом"
+          aria-pressed="false"
+          hidden
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+        </button>
         <button type="submit" id="aiSendBtn" class="ai-send-btn" aria-label="Отправить сообщение">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="22" y1="2" x2="11" y2="13"/>
@@ -1029,6 +1047,74 @@
     const webSearchBtn = panel.querySelector("#aiWebSearchBtn");
     const webSearchState = panel.querySelector("#aiWebSearchState");
     const modeHintEl = panel.querySelector("#aiModeHint");
+    const voiceBtn = panel.querySelector("#aiVoiceBtn");
+    const voiceToastEl = panel.querySelector("#aiVoiceToast");
+
+    let activeSpeakBtn = null;
+    let voiceToastTimer = null;
+
+    function showVoiceToast(msg, isError = false) {
+      if (!voiceToastEl) return;
+      if (voiceToastTimer) clearTimeout(voiceToastTimer);
+      voiceToastEl.textContent = msg;
+      voiceToastEl.classList.toggle("is-error", Boolean(isError));
+      voiceToastEl.hidden = false;
+      voiceToastTimer = setTimeout(() => {
+        voiceToastEl.hidden = true;
+      }, 3600);
+    }
+
+    function stopSpeaking() {
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch {}
+      }
+      if (activeSpeakBtn) {
+        activeSpeakBtn.classList.remove("is-speaking");
+        activeSpeakBtn.textContent = "🔊 Озвучить";
+        activeSpeakBtn.setAttribute("aria-pressed", "false");
+        activeSpeakBtn = null;
+      }
+    }
+
+    function cleanTextForSpeech(rawText) {
+      return String(rawText || "")
+        .replace(/#{1,6}\s*/g, "")
+        .replace(/\*\*(.+?)\*\*/g, "$1")
+        .replace(/\*(.+?)\*/g, "$1")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/[⚠️⚠🚨📄↗🌐🔊⏹🎤]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function toggleSpeakMessage(rawText, btnEl) {
+      if (!("speechSynthesis" in window)) return;
+      if (activeSpeakBtn === btnEl) {
+        stopSpeaking();
+        return;
+      }
+      stopSpeaking();
+      const plain = cleanTextForSpeech(rawText);
+      if (!plain) return;
+
+      const utter = new SpeechSynthesisUtterance(plain);
+      utter.lang = "ru-RU";
+      utter.rate = 1.05;
+      utter.onend = () => {
+        if (activeSpeakBtn === btnEl) stopSpeaking();
+      };
+      utter.onerror = () => {
+        if (activeSpeakBtn === btnEl) stopSpeaking();
+      };
+
+      activeSpeakBtn = btnEl;
+      btnEl.classList.add("is-speaking");
+      btnEl.textContent = "⏹ Стоп";
+      btnEl.setAttribute("aria-pressed", "true");
+      window.speechSynthesis.speak(utter);
+    }
 
     // -----------------------------------------------------------------------
     // 3. ОФОРМЛЕНИЕ СООБЩЕНИЙ И СТАТУСА
@@ -1216,6 +1302,20 @@
           });
           bubble.appendChild(srcWrap);
         }
+
+        if ("speechSynthesis" in window && !isError) {
+          const actionsRow = document.createElement("div");
+          actionsRow.className = "ai-msg-actions";
+          const speakBtn = document.createElement("button");
+          speakBtn.type = "button";
+          speakBtn.className = "ai-speak-btn";
+          speakBtn.textContent = "🔊 Озвучить";
+          speakBtn.setAttribute("aria-pressed", "false");
+          speakBtn.title = "Прослушать ответ голосом";
+          speakBtn.addEventListener("click", () => toggleSpeakMessage(text, speakBtn));
+          actionsRow.appendChild(speakBtn);
+          bubble.appendChild(actionsRow);
+        }
       }
 
       messagesEl.appendChild(bubble);
@@ -1235,7 +1335,13 @@
       return el;
     }
 
+    function removeQuickChips() {
+      const chipsWrap = messagesEl.querySelector(".ai-quick-chips");
+      if (chipsWrap) chipsWrap.remove();
+    }
+
     function showGreeting() {
+      stopSpeaking();
       messagesEl.innerHTML = "";
       chatHistory = [];
       const curProf = typeof getCurrentProfession === "function" ? getCurrentProfession() : null;
@@ -1246,6 +1352,30 @@
         "bot",
         `Здравствуйте! Я **Виртуальный помощник портала по ОТ** на базе ИИ GigaChat.${profNote}\nСпросите меня про СИЗ, опасности, действия при ЧС, LOTO, правила БПСЖ, экстренные телефоны или **конкретные пункты из PDF-инструкций ИОТ** — я найду ответ и дам прямую ссылку на раздел или страницу документа.`
       );
+
+      // 4 быстрых чипа-подсказки под приветствием (адаптируются под открытую профессию)
+      const chips = [
+        curProf ? `СИЗ: ${curProf.title}` : "Обязательные СИЗ",
+        "Действия при утечке газа CO",
+        "5 шагов бирочной системы LOTO",
+        "Когда можно применить Стоп-право?"
+      ];
+      const chipsWrap = document.createElement("div");
+      chipsWrap.className = "ai-quick-chips";
+      chipsWrap.setAttribute("aria-label", "Быстрые вопросы");
+      chips.forEach((chipText) => {
+        const chipBtn = document.createElement("button");
+        chipBtn.type = "button";
+        chipBtn.className = "ai-quick-chip";
+        chipBtn.textContent = chipText;
+        chipBtn.addEventListener("click", () => {
+          removeQuickChips();
+          handleUserQuestion(chipText);
+        });
+        chipsWrap.appendChild(chipBtn);
+      });
+      messagesEl.appendChild(chipsWrap);
+      scrollToBottom();
       hasGreeted = true;
     }
 
@@ -1272,6 +1402,10 @@
     async function handleUserQuestion(rawQuestion) {
       const question = String(rawQuestion || "").trim();
       if (!question || isSending) return;
+
+      removeQuickChips();
+      stopSpeaking();
+      if (voiceController && voiceController.isListening()) voiceController.stop();
 
       isSending = true;
       sendBtn.disabled = true;
@@ -1440,6 +1574,8 @@
         if (!hasGreeted) showGreeting();
         setTimeout(() => focusInputOnDesktop(), 40);
       } else {
+        stopSpeaking();
+        if (voiceController && voiceController.isListening()) voiceController.stop();
         fabBtn.focus();
       }
     }
@@ -1470,10 +1606,54 @@
         if (webSearchState) webSearchState.textContent = webSearchEnabled ? "Вкл" : "Выкл";
         if (modeHintEl) {
           modeHintEl.textContent = webSearchEnabled
-            ? "ИОТ портала + поиск в интернете (ОТ и законы РФ)"
-            : "По стандарту: только инструкции ИОТ портала";
+            ? "Инструкции + поиск в интернете"
+            : "По стандарту ИИ обращается только к инструкциям";
         }
       });
+    }
+
+    // Голосовой ввод вопроса (Web Speech API, ru-RU)
+    const defaultInputPlaceholder = inputEl.placeholder;
+    let voiceBaseText = "";
+    let voiceRecognizedAny = false;
+    const voiceController =
+      voiceBtn && window.SAFETY_UTILS && typeof window.SAFETY_UTILS.createVoiceInput === "function"
+        ? window.SAFETY_UTILS.createVoiceInput({
+            onStart: () => {
+              voiceBaseText = inputEl.value.trim();
+              voiceRecognizedAny = false;
+              voiceBtn.classList.add("is-recording");
+              voiceBtn.setAttribute("aria-pressed", "true");
+              inputEl.placeholder = "Слушаю... говорите вопрос";
+            },
+            onInterim: (text) => {
+              inputEl.value = voiceBaseText ? `${voiceBaseText} ${text}` : text;
+              autoResizeInput();
+            },
+            onFinal: (text) => {
+              voiceRecognizedAny = true;
+              inputEl.value = voiceBaseText ? `${voiceBaseText} ${text}` : text;
+              voiceBaseText = inputEl.value.trim();
+              autoResizeInput();
+            },
+            onEnd: () => {
+              voiceBtn.classList.remove("is-recording");
+              voiceBtn.setAttribute("aria-pressed", "false");
+              inputEl.placeholder = defaultInputPlaceholder;
+              if (voiceRecognizedAny && inputEl.value.trim()) {
+                showVoiceToast("Текст распознан — проверьте и нажмите «Отправить»");
+                sendBtn.focus();
+              }
+            },
+            onError: (humanMessage) => {
+              showVoiceToast(humanMessage, true);
+            }
+          })
+        : null;
+
+    if (voiceBtn && voiceController) {
+      voiceBtn.hidden = false;
+      voiceBtn.addEventListener("click", () => voiceController.start());
     }
 
     configToggleBtn.addEventListener("click", () => {
