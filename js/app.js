@@ -1782,10 +1782,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=225`;
+      return `${prof.briefingVideos[briefingId]}?v=226`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=225";
+      return "media/videos/vvodny.mp4?v=226";
     }
     return null;
   }
@@ -1995,7 +1995,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=225`;
+        const imgPath = `media/ppe/${key}.webp?v=226`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -3099,10 +3099,18 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch {}
 
       try {
-        await sbFetch("safety_reviews", {
+        const resRows = await sbFetch("safety_reviews", {
           method: "POST",
+          headers: { Prefer: "return=representation" },
           body: JSON.stringify(entry)
         });
+        if (Array.isArray(resRows) && resRows[0] && resRows[0].id) {
+          const cur = JSON.parse(localStorage.getItem(FEEDBACK_KEY) || "[]");
+          if (cur[0] && cur[0].date === entry.date && !cur[0].id) {
+            cur[0].id = resRows[0].id;
+            localStorage.setItem(FEEDBACK_KEY, JSON.stringify(cur));
+          }
+        }
       } catch {}
 
       statusBox.textContent = currentSusScore !== null
@@ -3568,9 +3576,10 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
           const remote = await sbFetch("safety_reviews?select=*&order=id.desc", { timeoutMs: 20000 });
           if (Array.isArray(remote)) {
-            // Сохраняем облачные отзывы локально, чтобы они не пропадали при сбоях сети
-            list = remote;
-            saveLocalReviews(remote);
+            // Сохраняем локальные отзывы без id (не успевшие улететь в облако) и объединяем с базой
+            const unsynced = getLocalReviews().filter((x) => !x.id);
+            list = [...unsynced, ...remote];
+            saveLocalReviews(list);
           }
           cloudErr = "";
           break;
