@@ -1395,11 +1395,6 @@
       return el;
     }
 
-    function removeQuickChips() {
-      const chipsWrap = messagesEl.querySelector(".ai-quick-chips");
-      if (chipsWrap) chipsWrap.remove();
-    }
-
     function showGreeting() {
       stopSpeaking();
       messagesEl.innerHTML = "";
@@ -1412,30 +1407,6 @@
         "bot",
         `Здравствуйте! Я **Виртуальный помощник портала по ОТ** на базе ИИ GigaChat.${profNote}\nСпросите меня про СИЗ, опасности, действия при ЧС, LOTO, правила БПСЖ, экстренные телефоны или **конкретные пункты из PDF-инструкций ИОТ** — я найду ответ и дам прямую ссылку на раздел или страницу документа.`
       );
-
-      // 4 быстрых чипа-подсказки под приветствием (адаптируются под открытую профессию)
-      const chips = [
-        curProf ? `СИЗ: ${curProf.title}` : "Обязательные СИЗ",
-        "Действия при утечке газа CO",
-        "5 шагов бирочной системы LOTO",
-        "Когда можно применить Стоп-право?"
-      ];
-      const chipsWrap = document.createElement("div");
-      chipsWrap.className = "ai-quick-chips";
-      chipsWrap.setAttribute("aria-label", "Быстрые вопросы");
-      chips.forEach((chipText) => {
-        const chipBtn = document.createElement("button");
-        chipBtn.type = "button";
-        chipBtn.className = "ai-quick-chip";
-        chipBtn.textContent = chipText;
-        chipBtn.addEventListener("click", () => {
-          removeQuickChips();
-          handleUserQuestion(chipText);
-        });
-        chipsWrap.appendChild(chipBtn);
-      });
-      messagesEl.appendChild(chipsWrap);
-      scrollToBottom();
       hasGreeted = true;
     }
 
@@ -1463,7 +1434,6 @@
       const question = String(rawQuestion || "").trim();
       if (!question || isSending) return;
 
-      removeQuickChips();
       stopSpeaking();
       if (voiceController && voiceController.isListening()) voiceController.stop();
 

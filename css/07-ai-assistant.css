@@ -727,36 +727,6 @@
   color: #ffffff;
 }
 
-/* Быстрые чипы-подсказки под приветствием */
-.ai-quick-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 2px;
-  max-width: 94%;
-}
-
-.ai-quick-chip {
-  min-height: 34px;
-  padding: 6px 12px;
-  border: 1px solid #bfdbfe;
-  border-radius: 999px;
-  background: #eff6ff;
-  color: #0b3a75;
-  font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.ai-quick-chip:hover {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #ffffff;
-}
-
 /* Тёмная тема */
 html.dark-theme:not(.workshop-mode) .ai-chat-panel {
   background: #0f172a;
@@ -893,18 +863,6 @@ html.dark-theme:not(.workshop-mode) .ai-speak-btn.is-speaking {
   color: #ffffff;
 }
 
-html.dark-theme:not(.workshop-mode) .ai-quick-chip {
-  background: #1e293b;
-  border-color: #334155;
-  color: #93c5fd;
-}
-
-html.dark-theme:not(.workshop-mode) .ai-quick-chip:hover {
-  background: #2563eb;
-  border-color: #2563eb;
-  color: #ffffff;
-}
-
 html.dark-theme:not(.workshop-mode) .ai-chat-input,
 html.dark-theme:not(.workshop-mode) .ai-config-input {
   background: #1e293b;
@@ -1030,8 +988,7 @@ html.workshop-mode .ai-voice-btn.is-recording {
   color: #ffffff;
 }
 
-html.workshop-mode .ai-speak-btn,
-html.workshop-mode .ai-quick-chip {
+html.workshop-mode .ai-speak-btn {
   border: 2px solid #000000;
   background: #ffffff;
   color: #000000;
@@ -1039,11 +996,6 @@ html.workshop-mode .ai-quick-chip {
 
 html.workshop-mode .ai-speak-btn.is-speaking {
   background: #e30613;
-  color: #ffffff;
-}
-
-html.workshop-mode .ai-quick-chip:hover {
-  background: #000000;
   color: #ffffff;
 }
 
@@ -1103,7 +1055,6 @@ html.workshop-mode .ai-callout {
     min-inline-size: 44px;
   }
 
-  .ai-quick-chip,
   .ai-speak-btn {
     min-block-size: 40px;
   }
