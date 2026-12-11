@@ -1781,10 +1781,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=222`;
+      return `${prof.briefingVideos[briefingId]}?v=223`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=222";
+      return "media/videos/vvodny.mp4?v=223";
     }
     return null;
   }
@@ -1994,7 +1994,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=222`;
+        const imgPath = `media/ppe/${key}.webp?v=223`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -3552,15 +3552,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function loadAllReviews() {
       let list = getLocalReviews();
+      if (list.length) {
+        cachedReviews = list;
+        renderAdminReviews(list);
+      } else if (adminReviewsList) {
+        adminReviewsList.innerHTML = '<p class="muted">Загрузка отзывов из облака...</p>';
+      }
+      if (refreshReviewsBtn) {
+        refreshReviewsBtn.disabled = true;
+        refreshReviewsBtn.textContent = "Загрузка...";
+      }
+      let cloudErr = "";
       try {
         const remote = await sbFetch("safety_reviews?select=*&order=id.desc");
-        if (Array.isArray(remote)) list = remote;
-      } catch {}
+        if (Array.isArray(remote)) {
+          // Сохраняем облачные отзывы локально, чтобы они не пропадали при сбоях сети
+          list = remote;
+          saveLocalReviews(remote);
+        }
+      } catch (err) {
+        cloudErr = (err && err.message) || "Нет ответа от сервера";
+      } finally {
+        if (refreshReviewsBtn) {
+          refreshReviewsBtn.disabled = false;
+          refreshReviewsBtn.textContent = "Обновить";
+        }
+      }
       cachedReviews = list;
-      renderAdminReviews(list);
+      renderAdminReviews(list, cloudErr);
     }
 
-    function renderAdminReviews(list) {
+    function renderAdminReviews(list, cloudErr = "") {
       const total = list.length;
       const avg = total ? (list.reduce((s, r) => s + Number(r.rating || 0), 0) / total).toFixed(1) : "-";
       const positive = total ? Math.round((list.filter((r) => Number(r.rating) >= 4).length / total) * 100) : 0;
@@ -3581,7 +3603,9 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
 
       if (!total) {
-        adminReviewsList.innerHTML = '<p class="muted">Отзывов пока нет.</p>';
+        adminReviewsList.innerHTML = cloudErr
+          ? `<p class="muted" style="color:var(--accent);">Не удалось загрузить отзывы из облака (${esc(cloudErr)}). Нажмите «Обновить».</p>`
+          : '<p class="muted">Отзывов пока нет.</p>';
         return;
       }
 
