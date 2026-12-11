@@ -68,8 +68,8 @@
     saveProgress,
     onProgressUpdated
   }) {
-    const rootEl = document.getElementById("safetyTabTrainer");
-    const tabBtnEl = document.getElementById("safetyTrainerTabBtn");
+    const rootEl = document.getElementById("signsTrainerBox");
+    const sidebarBadgeEl = document.getElementById("sidebarSignsTrainerBadge");
 
     let rounds = [];
     let currentIdx = 0;
@@ -83,12 +83,12 @@
     let lotoMistakes = 0;
 
     function updateTabBadge() {
-      if (!tabBtnEl) return;
+      if (!sidebarBadgeEl) return;
       const prog = typeof getProgress === "function" ? getProgress() : null;
       const passed = Boolean(prog && prog.passedSignsTrainer);
-      tabBtnEl.innerHTML = passed
-        ? 'Тренажёр (игра) <span class="safety-tab-done-badge" title="Тренажёр пройден">✓</span>'
-        : "Тренажёр (игра)";
+      sidebarBadgeEl.textContent = passed ? "✓ 6/6" : "0/6";
+      sidebarBadgeEl.classList.toggle("side-badge-ok", passed);
+      sidebarBadgeEl.classList.toggle("side-badge-warn", !passed);
     }
 
     // Формирует новую случайную партию из 6 раундов: 3 знака ГОСТ + 1 труба + 1 сигнал + пазл 5 шагов LOTO
@@ -115,7 +115,7 @@
           type: "sign",
           badge: "Раунд: Знак ГОСТ",
           question: "Что означает этот знак безопасности?",
-          img: correctSign.img ? `${correctSign.img}?v=210` : "",
+          img: correctSign.img ? `${correctSign.img}?v=211` : "",
           explanation: correctSign.text || "",
           options
         });
@@ -225,7 +225,10 @@
           ${
             round.type === "sign" && round.img
               ? `<div class="st-sign-stage">
-                   <img src="${esc(round.img)}" alt="Знак безопасности ГОСТ — угадайте значение" class="st-sign-img" width="170" height="228">
+                   <div class="st-sign-crop" id="stSignCrop">
+                     <img src="${esc(round.img)}" alt="Пиктограмма знака безопасности ГОСТ — угадайте значение" class="st-sign-img" width="240" height="320">
+                   </div>
+                   <div class="st-sign-crop-hint" id="stSignCropHint">Текст и рамка скрыты — определите знак по пиктограмме</div>
                  </div>`
               : ""
           }
@@ -235,17 +238,7 @@
               .map(
                 (opt, i) => `
               <button type="button" class="st-opt-btn" data-opt-idx="${i}">
-                ${
-                  opt.pipeColor
-                    ? `<span class="st-pipe-dot" style="background:${esc(opt.pipeColor)};" aria-hidden="true"></span>`
-                    : ""
-                }
                 <span class="st-opt-content">
-                  ${
-                    opt.badge && round.type === "sign"
-                      ? `<span class="signal-badge ${esc(opt.kind || "")}">${esc(opt.badge)}</span>`
-                      : ""
-                  }
                   <strong>${esc(opt.label)}</strong>
                   ${opt.sub ? `<span class="st-opt-sub">${esc(opt.sub)}</span>` : ""}
                 </span>
@@ -284,6 +277,12 @@
             if (round.options[i].correct) b.classList.add("is-correct");
             else if (i === idx && !isRight) b.classList.add("is-wrong");
           });
+
+          // После ответа плавно открываем полный знак ГОСТ с текстом для визуального закрепления
+          const cropEl = rootEl.querySelector("#stSignCrop");
+          if (cropEl) cropEl.classList.add("is-revealed");
+          const cropHintEl = rootEl.querySelector("#stSignCropHint");
+          if (cropHintEl) cropHintEl.hidden = true;
 
           if (fbEl) {
             fbEl.className = `st-feedback ${isRight ? "is-ok" : "is-err"}`;

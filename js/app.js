@@ -424,6 +424,8 @@ document.addEventListener("DOMContentLoaded", () => {
         passedQuizzes: raw.passedQuizzes || {},
         passedTrainers: raw.passedTrainers || {},
         passedSignsTrainer: Boolean(raw.passedSignsTrainer),
+        passedStopRight: Boolean(raw.passedStopRight),
+        reportedHazard: Boolean(raw.reportedHazard),
         examDates: raw.examDates || {}
       };
       ensureDailyChecklist(p);
@@ -644,6 +646,7 @@ document.addEventListener("DOMContentLoaded", () => {
     risks: document.getElementById("secPanelRisks"),
     mistakes: document.getElementById("secPanelMistakes"),
     trainer: document.getElementById("secPanelTrainer"),
+    signs_trainer: document.getElementById("secPanelSignsTrainer"),
     emergency: document.getElementById("secPanelEmergency"),
     checklist: document.getElementById("secPanelChecklist"),
     poster: document.getElementById("secPanelPoster"),
@@ -672,6 +675,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const checklistProgress = document.getElementById("checklistProgress");
   const sidebarCheckBadge = document.getElementById("sidebarCheckBadge");
   const sidebarTrainerBadge = document.getElementById("sidebarTrainerBadge");
+  const sidebarSignsTrainerBadge = document.getElementById("sidebarSignsTrainerBadge");
   const sidebarQuizLabel = document.getElementById("sidebarQuizLabel");
   const sidebarQuizBadge = document.getElementById("sidebarQuizBadge");
   const mobileBottomNav = document.getElementById("mobileBottomNav");
@@ -932,6 +936,12 @@ document.addEventListener("DOMContentLoaded", () => {
       sidebarTrainerBadge.textContent = trainerPassed ? `✓ ${tTotal}/${tTotal}` : `0/${tTotal}`;
       sidebarTrainerBadge.classList.toggle("side-badge-ok", trainerPassed);
       sidebarTrainerBadge.classList.toggle("side-badge-warn", !trainerPassed);
+    }
+    if (sidebarSignsTrainerBadge) {
+      const signsPassed = Boolean(progress && progress.passedSignsTrainer);
+      sidebarSignsTrainerBadge.textContent = signsPassed ? "✓ 6/6" : "0/6";
+      sidebarSignsTrainerBadge.classList.toggle("side-badge-ok", signsPassed);
+      sidebarSignsTrainerBadge.classList.toggle("side-badge-warn", !signsPassed);
     }
     const qTotal = (currentProfession.quiz || []).length;
     if (sidebarQuizLabel) {
@@ -1690,6 +1700,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (target !== "video") {
       briefingVideo.pause();
     }
+    if (target === "signs_trainer" && signsTrainerApi && typeof signsTrainerApi.renderSignsTrainer === "function") {
+      signsTrainerApi.renderSignsTrainer();
+    }
     sideButtons.forEach((b) => {
       const isActive = b.dataset.section === target;
       b.classList.toggle("active", isActive);
@@ -1766,10 +1779,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=210`;
+      return `${prof.briefingVideos[briefingId]}?v=211`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=210";
+      return "media/videos/vvodny.mp4?v=211";
     }
     return null;
   }
@@ -1979,7 +1992,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=210`;
+        const imgPath = `media/ppe/${key}.webp?v=211`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -3861,6 +3874,49 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
+    // Генерация и скачивание .ics файла-напоминания в календарь за 3 дня до пересдачи экзамена
+    function downloadExamReminderIcs(profTitle, nextAtTs) {
+      if (!nextAtTs) return;
+      const remindTs = Math.max(Date.now() + 60_000, nextAtTs - 3 * 24 * 60 * 60 * 1000);
+      const pad2 = (n) => String(n).padStart(2, "0");
+      const toIcsDate = (ts) => {
+        const d = new Date(ts);
+        return `${d.getUTCFullYear()}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}T090000Z`;
+      };
+      const toIcsEnd = (ts) => {
+        const d = new Date(ts);
+        return `${d.getUTCFullYear()}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}T093000Z`;
+      };
+      const uid = `severstal-ot-${nextAtTs}@ot1ze.github.io`;
+      const portalUrl = `${window.location.origin}${window.location.pathname}`;
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Severstal OT Portal//ChSU//RU",
+        "CALSCALE:GREGORIAN",
+        "BEGIN:VEVENT",
+        `UID:${uid}`,
+        `DTSTAMP:${toIcsDate(Date.now())}`,
+        `DTSTART:${toIcsDate(remindTs)}`,
+        `DTEND:${toIcsEnd(remindTs)}`,
+        `SUMMARY:Пересдача экзамена по ОТ — ${String(profTitle || "").replace(/[\r\n,;]+/g, " ")}`,
+        `DESCRIPTION:Через 3 дня истекает срок действия учебного допуска по ОТ (${formatShortDateRU(nextAtTs)}). Пройдите «Режим экзамена» на портале: ${portalUrl}`,
+        `URL:${portalUrl}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "severstal-ot-exam-reminder.ics";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     function renderProfileView(acc) {
       const role = getAccountRole(acc);
       const approved = isAccountApproved(acc);
@@ -3963,6 +4019,8 @@ document.addEventListener("DOMContentLoaded", () => {
           `;
 
         const permitCard = document.getElementById("accPermitCard");
+        const achBox = document.getElementById("accAchievementsBox");
+        if (achBox) achBox.hidden = true;
         if (permitCard) {
           permitCard.innerHTML = `
             <div class="acc-permit-title">Права доступа руководителя</div>
@@ -4008,6 +4066,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if (permitCard) {
           const nextBriefDate = getNextBriefingDateLabel(acc);
           const readyToWork = status.testPassed && status.doneChecks === status.totalChecks;
+          const examSoonWarn =
+            ex.passed && typeof ex.daysLeft === "number" && ex.daysLeft <= 7
+              ? `<div class="acc-exam-soon-warn">⚠️ До окончания срока допуска осталось <strong>${ex.daysLeft} дн.</strong> — запланируйте пересдачу «Режима экзамена».</div>`
+              : "";
           const examDateLine = ex.passed
             ? `Экзамен сдан: <strong>${ex.passedAt ? formatShortDateRU(ex.passedAt) : "зачтён"}</strong> • Следующая пересдача: <strong>${ex.nextAt ? formatShortDateRU(ex.nextAt) : "через 30 дн."}</strong>`
             : ex.expired
@@ -4019,8 +4081,88 @@ document.addEventListener("DOMContentLoaded", () => {
               readyToWork ? "Готовность к смене (учебный протокол): экзамен и чек-лист выполнены" : "Требуется завершить чек-лист дня и экзамен"
             }</span></div>
             <div>${examDateLine}</div>
+            ${examSoonWarn}
             <div>Чек-лист смены: <strong>сбрасывается ежедневно</strong> (${getTodayISO()})</div>
             <div>Базовая инструкция: <strong>${status.prof.iotNumber}</strong> • Инструктаж (3 мес.): <strong>${nextBriefDate}</strong></div>
+            ${
+              ex.passed && ex.nextAt
+                ? `<div class="acc-ics-row">
+                     <button type="button" id="accDownloadIcsBtn" class="btn btn-secondary btn-sm">📅 Добавить напоминание в календарь (.ics)</button>
+                   </div>`
+                : ""
+            }
+          `;
+          const icsBtn = permitCard.querySelector("#accDownloadIcsBtn");
+          if (icsBtn) {
+            icsBtn.addEventListener("click", () => downloadExamReminderIcs(cleanTitle, ex.nextAt));
+          }
+        }
+
+        // Блок «Достижения по охране труда» (6 корпоративных значков, сетка 3×2)
+        const achBox = document.getElementById("accAchievementsBox");
+        if (achBox) {
+          const accProg = getAccountProgress(acc.id);
+          const achievements = [
+            {
+              title: "Экипирован по ИОТ",
+              hint: "Пройдите Тренажёр СИЗ",
+              done: Boolean(accProg.passedTrainers && accProg.passedTrainers[status.prof.id]),
+              ico: "🦺"
+            },
+            {
+              title: "Знаток знаков и LOTO",
+              hint: "Пройдите Тренажёр знаков и LOTO",
+              done: Boolean(accProg.passedSignsTrainer),
+              ico: "🚧"
+            },
+            {
+              title: "Готов к смене",
+              hint: "Закройте чек-лист смены сегодня",
+              done: status.totalChecks > 0 && status.doneChecks === status.totalChecks,
+              ico: "✅"
+            },
+            {
+              title: "Экзамен сдан",
+              hint: "Сдайте «Режим экзамена»",
+              done: Boolean(ex.passed),
+              ico: "🎓"
+            },
+            {
+              title: "Хранитель Стоп-права",
+              hint: "Пройдите кейсы «Стоп-право»",
+              done: Boolean(accProg.passedStopRight),
+              ico: "🛑"
+            },
+            {
+              title: "Охотник на риски",
+              hint: "Отправьте сигнал об опасности",
+              done: Boolean(accProg.reportedHazard),
+              ico: "🛡️"
+            }
+          ];
+          const doneCount = achievements.filter((a) => a.done).length;
+          achBox.hidden = false;
+          achBox.innerHTML = `
+            <div class="acc-ach-head">
+              <strong>Достижения по охране труда</strong>
+              <span class="acc-ach-counter">Достижения: <strong>${doneCount} из ${achievements.length}</strong></span>
+            </div>
+            <div class="acc-ach-grid">
+              ${achievements
+                .map(
+                  (a) => `
+                <div class="acc-ach-item ${a.done ? "is-unlocked" : "is-locked"}" title="${esc(a.done ? "Получено" : a.hint)}">
+                  <div class="acc-ach-top">
+                    <span class="acc-ach-ico" aria-hidden="true">${a.ico}</span>
+                    ${a.done ? '<span class="acc-ach-check" aria-label="Получено">✓</span>' : ""}
+                  </div>
+                  <strong class="acc-ach-title">${esc(a.title)}</strong>
+                  <span class="acc-ach-hint">${esc(a.done ? "Выполнено" : a.hint)}</span>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
           `;
         }
       }
@@ -4477,10 +4619,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const fallbackProf = (acc && data.professions.find((p) => p.id === acc.profId)) || data.professions[0];
       if (fallbackProf) openProfession(fallbackProf, targetSec, true);
     }
+    if (tab === "trainer") {
+      switchSection("signs_trainer", true);
+      return;
+    }
     if (isBpszh) {
       if (typeof switchRisksTab === "function") switchRisksTab("bpszh");
     } else if (typeof switchSafetyTab === "function") {
-      switchSafetyTab(tab === "loto" ? "loto" : tab === "trainer" ? "trainer" : "signs");
+      switchSafetyTab(tab === "loto" ? "loto" : "signs");
     }
   }
 
@@ -4610,12 +4756,7 @@ document.addEventListener("DOMContentLoaded", () => {
     switchSection,
     startQuizSession,
     openHazardModal: () => openHazardModal(),
-    shuffleQuestionOptions,
-    onTrainerTabOpened: () => {
-      if (signsTrainerApi && typeof signsTrainerApi.renderSignsTrainer === "function") {
-        signsTrainerApi.renderSignsTrainer();
-      }
-    }
+    shuffleQuestionOptions
   });
 
   // Модуль «Охота на риски» и лент Мастера/ОТиПБ вынесен в js/modules/hazards.js
@@ -4644,7 +4785,14 @@ document.addEventListener("DOMContentLoaded", () => {
     syncHazardsToCloud,
     hasPendingHazardsSync,
     syncAccountsFromCloud,
-    openTeamMonitorModal
+    openTeamMonitorModal,
+    onHazardSubmitted: () => {
+      if (progress && !progress.reportedHazard) {
+        progress.reportedHazard = true;
+        saveProgress();
+        updateHomeDashboard();
+      }
+    }
   });
 
   // Первичная отрисовка лент Мастера/ОТиПБ, если аккаунт уже был активен при загрузке страницы
@@ -4670,8 +4818,10 @@ document.addEventListener("DOMContentLoaded", () => {
         history.pushState({ screen: "prof", profId: found.id, section: startSec }, "", `?${qs.toString()}`);
       } catch {}
       openProfession(found, startSec, false);
-      if (startSec === "safety" && (startTab === "loto" || startTab === "trainer") && typeof switchSafetyTab === "function") {
-        switchSafetyTab(startTab);
+      if (startSec === "safety" && startTab === "trainer") {
+        switchSection("signs_trainer", false);
+      } else if (startSec === "safety" && startTab === "loto" && typeof switchSafetyTab === "function") {
+        switchSafetyTab("loto");
       } else if (startSec === "risks" && startTab === "bpszh" && typeof switchRisksTab === "function") {
         switchRisksTab("bpszh");
       } else if (startSec === "emergency" && startCase !== null && startCase !== "") {

@@ -1478,22 +1478,62 @@ html.workshop-mode .hazard-voice-status {
 
 .st-sign-stage {
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 14px;
+  gap: 8px;
+  padding: 16px;
   margin-bottom: 14px;
   border-radius: 14px;
   background: #f8fafc;
   border: 1px dashed #cbd5e1;
 }
 
-.st-sign-img {
-  width: 170px;
+/* До ответа вырезаем только центральную пиктограмму знака (без шапки и нижней подписи!) */
+.st-sign-crop {
+  width: 196px;
+  height: 196px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  transition: width 0.25s ease, height 0.25s ease, border-radius 0.25s ease;
+}
+
+.st-sign-crop .st-sign-img {
+  width: 284px;
   height: auto;
-  max-height: 230px;
-  object-fit: contain;
+  max-height: none;
+  margin-top: -86px;
+  flex-shrink: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transition: width 0.25s ease, margin-top 0.25s ease;
+}
+
+/* После ответа плавно раскрываем знак целиком с текстом ГОСТ для закрепления */
+.st-sign-crop.is-revealed {
+  width: 174px;
+  height: 234px;
+  border-radius: 12px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.st-sign-crop.is-revealed .st-sign-img {
+  width: 174px;
+  margin-top: 0;
   border-radius: 10px;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+
+.st-sign-crop-hint {
+  font-size: 0.76rem;
+  color: var(--muted, #64748b);
+  text-align: center;
 }
 
 .st-options {
@@ -1810,10 +1850,170 @@ html.workshop-mode .st-loto-card.is-shake-wrong {
   .st-card {
     padding: 14px;
   }
-  .st-sign-img {
-    width: 146px;
+  .st-sign-crop {
+    width: 176px;
+    height: 176px;
+  }
+  .st-sign-crop .st-sign-img {
+    width: 256px;
+    margin-top: -78px;
   }
   .safety-go-trainer-btn {
     width: 100%;
   }
+}
+
+/* =========================================================================
+   ДОСТИЖЕНИЯ ПО ОХРАНЕ ТРУДА (6 ЗНАЧКОВ) И .ICS КАЛЕНДАРЬ (Задача B3)
+   ========================================================================= */
+.acc-exam-soon-warn {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  font-size: 0.82rem;
+}
+
+.acc-ics-row {
+  margin-top: 10px;
+}
+
+.acc-ics-row .btn {
+  min-height: 40px;
+}
+
+.acc-achievements-box {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--surface, #ffffff);
+}
+
+.acc-ach-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+}
+
+.acc-ach-counter {
+  font-size: 0.8rem;
+  color: var(--muted, #475569);
+}
+
+.acc-ach-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.acc-ach-item {
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.acc-ach-item.is-unlocked {
+  background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+  border-color: #86efac;
+}
+
+.acc-ach-item.is-locked {
+  background: #f8fafc;
+  border-style: dashed;
+  opacity: 0.72;
+}
+
+.acc-ach-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+
+.acc-ach-ico {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.acc-ach-item.is-locked .acc-ach-ico {
+  filter: grayscale(1);
+  opacity: 0.65;
+}
+
+.acc-ach-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.acc-ach-title {
+  font-size: 0.78rem;
+  line-height: 1.25;
+  color: var(--text, #0f172a);
+}
+
+.acc-ach-hint {
+  font-size: 0.7rem;
+  line-height: 1.25;
+  color: var(--muted, #64748b);
+}
+
+@media (max-width: 560px) {
+  .acc-ach-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+html.dark-theme:not(.workshop-mode) .acc-achievements-box {
+  background: #131c2e;
+  border-color: #24324a;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-ach-item.is-unlocked {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: #22c55e;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-ach-item.is-locked {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-ach-title {
+  color: #f1f5f9;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-exam-soon-warn {
+  background: rgba(217, 119, 6, 0.16);
+  border-color: #f59e0b;
+  color: #fde68a;
+}
+
+html.workshop-mode .acc-achievements-box,
+html.workshop-mode .acc-ach-item {
+  background: #ffffff;
+  border: 2px solid #000000;
+  color: #000000;
+}
+
+html.workshop-mode .acc-ach-item.is-unlocked {
+  background: #dcfce7;
 }

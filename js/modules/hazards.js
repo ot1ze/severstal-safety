@@ -21,7 +21,8 @@
     syncHazardsToCloud,
     hasPendingHazardsSync,
     syncAccountsFromCloud,
-    openTeamMonitorModal
+    openTeamMonitorModal,
+    onHazardSubmitted
   }) {
     const hazardDialog = document.getElementById("hazardDialog");
     const closeHazardBtn = document.getElementById("closeHazardBtn");
@@ -512,6 +513,7 @@
           date: new Date(nowTs).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
         });
         saveHazardReports(list);
+        if (typeof onHazardSubmitted === "function") onHazardSubmitted();
         hazardDescInput.value = "";
         if (hazardUrgentCheck) hazardUrgentCheck.checked = false;
         if (hazardUnionCheck) hazardUnionCheck.checked = false;

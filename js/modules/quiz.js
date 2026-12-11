@@ -508,6 +508,15 @@
             updateHomeDashboard();
           }
         }
+
+        if (mode === "stop" && passed) {
+          const progress = getProgress();
+          if (progress && !progress.passedStopRight) {
+            progress.passedStopRight = true;
+            saveProgress();
+            updateHomeDashboard();
+          }
+        }
       }
 
       renderStep();

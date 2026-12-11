@@ -1096,7 +1096,7 @@
     nudgeEl.hidden = true;
     nudgeEl.innerHTML = `
       <button type="button" class="ai-nudge-body" id="aiNudgeOpenBtn">
-        <strong>Есть вопрос по ИОТ, СИЗ или LOTO?</strong>
+        <strong>Есть вопросы?</strong>
         <span>Спросите виртуального помощника</span>
       </button>
       <button type="button" class="ai-nudge-close" id="aiNudgeCloseBtn" aria-label="Скрыть подсказку">&times;</button>
@@ -1107,16 +1107,18 @@
     const nudgeCloseBtn = nudgeEl.querySelector("#aiNudgeCloseBtn");
     let nudgeHideTimer = null;
     let chimePlayed = false;
+    let pendingChimeOnGesture = false;
 
     // Мягкий корпоративный двухтоновый звук уведомления через Web Audio API (без внешних файлов)
-    function playSoftChime() {
-      if (chimePlayed) return false;
+    async function playSoftChime() {
+      if (chimePlayed) return true;
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return false;
+      let ctx = null;
       try {
-        const ctx = new AudioCtx();
+        ctx = new AudioCtx();
         if (ctx.state === "suspended") {
-          ctx.resume().catch(() => {});
+          await ctx.resume();
         }
         if (ctx.state !== "running") {
           ctx.close().catch(() => {});
@@ -1128,22 +1130,32 @@
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
-          gain.gain.setValueAtTime(0.0001, now + idx * 0.09);
-          gain.gain.exponentialRampToValueAtTime(0.055, now + idx * 0.09 + 0.025);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.24);
+          osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.15, now + idx * 0.1 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.1 + 0.28);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(now + idx * 0.09);
-          osc.stop(now + idx * 0.09 + 0.26);
+          osc.start(now + idx * 0.1);
+          osc.stop(now + idx * 0.1 + 0.3);
         });
         chimePlayed = true;
-        setTimeout(() => ctx.close().catch(() => {}), 600);
+        pendingChimeOnGesture = false;
+        setTimeout(() => ctx && ctx.close().catch(() => {}), 700);
         return true;
       } catch {
+        if (ctx) ctx.close().catch(() => {});
         return false;
       }
     }
+
+    // Если браузер заблокировал автозапуск звука до первого клика — проигрываем при первом же взаимодействии
+    function unlockChimeOnFirstGesture() {
+      if (!pendingChimeOnGesture || chimePlayed) return;
+      playSoftChime();
+    }
+    document.addEventListener("pointerdown", unlockChimeOnFirstGesture, { passive: true });
+    document.addEventListener("keydown", unlockChimeOnFirstGesture, { passive: true });
 
     function hideNudge() {
       if (nudgeHideTimer) {
@@ -1172,15 +1184,15 @@
       alreadyNudged = sessionStorage.getItem(NUDGE_SESSION_KEY) === "1";
     } catch {}
     if (!alreadyNudged) {
-      setTimeout(() => {
+      setTimeout(async () => {
         if (isOpen) return;
         try {
           sessionStorage.setItem(NUDGE_SESSION_KEY, "1");
         } catch {}
         nudgeEl.hidden = false;
         fabBtn.classList.add("has-nudge");
-        // Пытаемся мягко озвучить (если браузер уже разрешил звук; иначе сработает тихо без ошибок)
-        playSoftChime();
+        const ok = await playSoftChime();
+        if (!ok) pendingChimeOnGesture = true;
         nudgeHideTimer = setTimeout(() => hideNudge(), 9000);
       }, 2500);
     }
