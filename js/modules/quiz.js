@@ -158,7 +158,7 @@
               stopCases.length
                 ? `<button type="button" class="quiz-mode-card quiz-mode-stop" data-mode="stop">
                     <span class="quiz-mode-badge quiz-mode-badge-stop">Стоп-право · ${stopCases.length}</span>
-                    <strong>Стоп-право (${stopCases.length} кейса)</strong>
+                    <strong>Стоп-право (${stopCases.length} ${stopCases.length === 1 ? "кейс" : stopCases.length >= 2 && stopCases.length <= 4 ? "кейса" : "кейсов"})</strong>
                     <p>Право на отказ от опасной работы: разбор ${stopCases.length} реальных ситуаций ПАО «Северсталь».</p>
                     <span class="quiz-mode-cta">Разобрать кейсы &rarr;</span>
                   </button>`

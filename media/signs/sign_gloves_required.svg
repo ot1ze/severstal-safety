@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 716 960" width="716" height="960" role="img" aria-label="Работать в защитных перчатках и крагах">
+  <rect width="716" height="960" fill="#e5e7eb"/>
+  <rect x="40" y="36" width="636" height="888" rx="34" fill="#ffffff" stroke="#00529b" stroke-width="14"/>
+  <circle cx="76" cy="72" r="10" fill="#cbd5e1"/>
+  <circle cx="640" cy="72" r="10" fill="#cbd5e1"/>
+  <circle cx="76" cy="888" r="10" fill="#cbd5e1"/>
+  <circle cx="640" cy="888" r="10" fill="#cbd5e1"/>
+  <rect x="64" y="60" width="588" height="142" rx="20" fill="#00529b"/>
+  <text x="358" y="150" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="900" letter-spacing="1">ОБЯЗАТЕЛЬНО</text>
+
+  <!-- Синий круг ГОСТ с двумя защитными перчатками -->
+  <g transform="translate(358, 445)">
+    <circle cx="0" cy="0" r="206" fill="#00529b"/>
+    <circle cx="0" cy="0" r="192" fill="none" stroke="#ffffff" stroke-width="10"/>
+    <!-- Левая перчатка -->
+    <g transform="translate(-54, 8)">
+      <path d="M-42,96 L-46,-18 C-46,-28 -32,-28 -32,-16 L-30,22 L-24,-78 C-24,-90 -8,-90 -8,-78 L-8,6 L-2,-92 C-2,-104 14,-104 14,-92 L14,6 L20,-78 C20,-90 36,-90 36,-78 L34,12 L48,-38 C52,-50 66,-44 62,-32 L40,56 L36,96 Z" fill="#ffffff"/>
+      <rect x="-44" y="104" width="82" height="22" rx="8" fill="#ffffff"/>
+    </g>
+    <!-- Правая перчатка (зеркально) -->
+    <g transform="translate(54, 8) scale(-1, 1)">
+      <path d="M-42,96 L-46,-18 C-46,-28 -32,-28 -32,-16 L-30,22 L-24,-78 C-24,-90 -8,-90 -8,-78 L-8,6 L-2,-92 C-2,-104 14,-104 14,-92 L14,6 L20,-78 C20,-90 36,-90 36,-78 L34,12 L48,-38 C52,-50 66,-44 62,-32 L40,56 L36,96 Z" fill="#ffffff"/>
+      <rect x="-44" y="104" width="82" height="22" rx="8" fill="#ffffff"/>
+    </g>
+  </g>
+
+  <text x="358" y="746" text-anchor="middle" fill="#00529b" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="900">РАБОТАТЬ В ЗАЩИТНЫХ</text>
+  <text x="358" y="808" text-anchor="middle" fill="#00529b" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="900">ПЕРЧАТКАХ / КРАГАХ</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 716 960" width="716" height="960" role="img" aria-label="Работать в страховочной привязи (на высоте)">
+  <rect width="716" height="960" fill="#e5e7eb"/>
+  <rect x="40" y="36" width="636" height="888" rx="34" fill="#ffffff" stroke="#00529b" stroke-width="14"/>
+  <circle cx="76" cy="72" r="10" fill="#cbd5e1"/>
+  <circle cx="640" cy="72" r="10" fill="#cbd5e1"/>
+  <circle cx="76" cy="888" r="10" fill="#cbd5e1"/>
+  <circle cx="640" cy="888" r="10" fill="#cbd5e1"/>
+  <rect x="64" y="60" width="588" height="142" rx="20" fill="#00529b"/>
+  <text x="358" y="150" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="900" letter-spacing="1">ОБЯЗАТЕЛЬНО</text>
+
+  <!-- Синий круг ГОСТ: работник на привязи (строп к точке анкера) -->
+  <g transform="translate(358, 445)">
+    <circle cx="0" cy="0" r="206" fill="#00529b"/>
+    <circle cx="0" cy="0" r="192" fill="none" stroke="#ffffff" stroke-width="10"/>
+    <!-- Анкерная линия и строп -->
+    <circle cx="-116" cy="-86" r="14" fill="none" stroke="#ffffff" stroke-width="10"/>
+    <path d="M-104,-78 C-74,-54 -52,-32 -28,-14" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <!-- Голова и корпус работника -->
+    <circle cx="14" cy="-94" r="24" fill="#ffffff"/>
+    <path d="M-18,-56 L46,-56 L68,14 L46,24 L30,-16 L26,38 L46,134 L20,138 L6,58 L-8,138 L-34,134 L-14,38 L-26,-12 L-44,24 L-64,14 Z" fill="#ffffff"/>
+    <!-- Пояс и лямки привязи поверх корпуса -->
+    <rect x="-24" y="16" width="60" height="14" rx="5" fill="#00529b" stroke="#ffffff" stroke-width="4"/>
+  </g>
+
+  <text x="358" y="746" text-anchor="middle" fill="#00529b" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="900">РАБОТАТЬ В СТРАХОВОЧНОЙ</text>
+  <text x="358" y="808" text-anchor="middle" fill="#00529b" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="900">ПРИВЯЗИ (ВЫСОТА)</text>
+</svg>

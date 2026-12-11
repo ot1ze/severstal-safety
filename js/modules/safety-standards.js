@@ -69,8 +69,8 @@
               <div class="sign-card">
                 ${
                   sg.img
-                    ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=207" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
-                        <img src="${sg.img}?v=207" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
+                    ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=208" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
+                        <img src="${sg.img}?v=208" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
                         <span class="sign-zoom-badge" aria-hidden="true">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                         </span>
@@ -178,7 +178,7 @@
               </div>
             </div>
             <div class="bpszh-stop-actions">
-              <button type="button" id="bpszhGoStopBtn" class="btn btn-primary-sm">Пройти 4 кейса «Стоп-право» &rarr;</button>
+              <button type="button" id="bpszhGoStopBtn" class="btn btn-primary-sm">Пройти ${(st.stopRightCases || []).length} кейсов «Стоп-право» &rarr;</button>
               <button type="button" id="bpszhReportHazardBtn" class="btn btn-secondary btn-sm">Сообщить об опасности</button>
             </div>
           </div>
@@ -242,9 +242,15 @@
     function renderStopRightCases() {
       const st = data.safetyStandards;
       if (!st || !stopRightQuizBody) return;
+      const casesList = st.stopRightCases || [];
+      const sumEl = document.getElementById("stopRightSummary");
+      if (sumEl) {
+        const word = casesList.length === 1 ? "кейс" : casesList.length >= 2 && casesList.length <= 4 ? "кейса" : "кейсов";
+        sumEl.textContent = `Стоп-право: право на отказ от опасной работы (${casesList.length} ${word})`;
+      }
       stopRightQuizBody.innerHTML = `
         <p class="muted" style="font-size:0.84rem; margin-top:0;">
-          Работник ПАО «Северсталь» имеет право и обязан отказаться от выполнения работы при непосредственной угрозе жизни и здоровью. Проверьте себя на 4 ситуациях:
+          Работник ПАО «Северсталь» имеет право и обязан отказаться от выполнения работы при непосредственной угрозе жизни и здоровью. Проверьте себя на ${casesList.length} ситуациях:
         </p>
         <div class="stop-cases-list" id="stopCasesWrap"></div>
       `;
