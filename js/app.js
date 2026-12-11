@@ -106,8 +106,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const SUPABASE_KEY = "sb_publishable_9OXj_DBXXLC39lzJeG5C5A_dYPITKHG";
 
   async function sbFetch(path, options = {}) {
+    const timeoutMs = Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : 20000;
     const controller = !options.signal && typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), 10000) : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
         ...options,
@@ -1781,10 +1782,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=223`;
+      return `${prof.briefingVideos[briefingId]}?v=225`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=223";
+      return "media/videos/vvodny.mp4?v=225";
     }
     return null;
   }
@@ -1994,7 +1995,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=223`;
+        const imgPath = `media/ppe/${key}.webp?v=225`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -3563,20 +3564,26 @@ document.addEventListener("DOMContentLoaded", () => {
         refreshReviewsBtn.textContent = "Загрузка...";
       }
       let cloudErr = "";
-      try {
-        const remote = await sbFetch("safety_reviews?select=*&order=id.desc");
-        if (Array.isArray(remote)) {
-          // Сохраняем облачные отзывы локально, чтобы они не пропадали при сбоях сети
-          list = remote;
-          saveLocalReviews(remote);
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const remote = await sbFetch("safety_reviews?select=*&order=id.desc", { timeoutMs: 20000 });
+          if (Array.isArray(remote)) {
+            // Сохраняем облачные отзывы локально, чтобы они не пропадали при сбоях сети
+            list = remote;
+            saveLocalReviews(remote);
+          }
+          cloudErr = "";
+          break;
+        } catch (err) {
+          const msg = (err && err.message) || "Нет ответа от сервера";
+          cloudErr = /abort/i.test(msg)
+            ? "Сервер Supabase не ответил вовремя (проверьте интернет или VPN)"
+            : msg;
         }
-      } catch (err) {
-        cloudErr = (err && err.message) || "Нет ответа от сервера";
-      } finally {
-        if (refreshReviewsBtn) {
-          refreshReviewsBtn.disabled = false;
-          refreshReviewsBtn.textContent = "Обновить";
-        }
+      }
+      if (refreshReviewsBtn) {
+        refreshReviewsBtn.disabled = false;
+        refreshReviewsBtn.textContent = "Обновить";
       }
       cachedReviews = list;
       renderAdminReviews(list, cloudErr);
