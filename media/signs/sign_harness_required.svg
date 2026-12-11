@@ -22,6 +22,6 @@
     <rect x="-24" y="16" width="60" height="14" rx="5" fill="#00529b" stroke="#ffffff" stroke-width="4"/>
   </g>
 
-  <text x="358" y="746" text-anchor="middle" fill="#00529b" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="900">РАБОТАТЬ В СТРАХОВОЧНОЙ</text>
-  <text x="358" y="808" text-anchor="middle" fill="#00529b" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="900">ПРИВЯЗИ (ВЫСОТА)</text>
+  <text x="358" y="746" text-anchor="middle" fill="#00529b" font-family="Arial, Helvetica, sans-serif" font-size="33" font-weight="900">РАБОТАТЬ В СТРАХОВОЧНОЙ</text>
+  <text x="358" y="806" text-anchor="middle" fill="#00529b" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="900">ПРИВЯЗИ (ВЫСОТА)</text>
 </svg>

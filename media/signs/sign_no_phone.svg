@@ -21,6 +21,6 @@
     <line x1="-138" y1="-138" x2="138" y2="138" stroke="#dc0b15" stroke-width="34" stroke-linecap="butt"/>
   </g>
 
-  <text x="358" y="758" text-anchor="middle" fill="#111827" font-family="Arial, Helvetica, sans-serif" font-size="42" font-weight="900">ПОЛЬЗОВАТЬСЯ</text>
-  <text x="358" y="822" text-anchor="middle" fill="#111827" font-family="Arial, Helvetica, sans-serif" font-size="42" font-weight="900">МОБИЛЬНЫМ ТЕЛЕФОНОМ</text>
+  <text x="358" y="758" text-anchor="middle" fill="#111827" font-family="Arial, Helvetica, sans-serif" font-size="36" font-weight="900">ПОЛЬЗОВАТЬСЯ</text>
+  <text x="358" y="818" text-anchor="middle" fill="#111827" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="900">МОБИЛЬНЫМ ТЕЛЕФОНОМ</text>
 </svg>
