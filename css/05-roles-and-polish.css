@@ -1398,15 +1398,29 @@ html.dark-theme:not(.workshop-mode) .five-min-weak-banner {
 }
 
 html.workshop-mode .weak-topics-card {
-  background: #141820;
-  border-color: #334155;
+  background: #ffffff;
+  border: 2px solid #0f172a;
+  color: #000000;
 }
-html.workshop-mode .weak-topic-pct.is-high { color: #f87171; }
-html.workshop-mode .weak-topic-pct.is-mid  { color: #facc15; }
-html.workshop-mode .weak-topic-pct.is-low  { color: #38bdf8; }
+html.workshop-mode .weak-topic-name {
+  color: #000000;
+}
+html.workshop-mode .weak-topics-sub {
+  color: #1e293b;
+}
+html.workshop-mode .weak-topic-track {
+  background: #e2e8f0;
+  border: 1px solid #0f172a;
+  height: 10px;
+}
+html.workshop-mode .weak-topic-pct.is-high { color: #b91c1c; }
+html.workshop-mode .weak-topic-pct.is-mid  { color: #92400e; }
+html.workshop-mode .weak-topic-pct.is-low  { color: #0b3a75; }
 html.workshop-mode .five-min-weak-banner {
-  background: rgba(56, 189, 248, 0.14);
-  border-color: #38bdf8;
+  background: #eff6ff;
+  border: 2px solid #0f172a;
+  color: #000000;
+  font-weight: 600;
 }
 
 @media (max-width: 600px) {
