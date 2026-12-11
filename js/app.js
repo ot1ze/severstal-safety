@@ -1781,10 +1781,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=219`;
+      return `${prof.briefingVideos[briefingId]}?v=220`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=219";
+      return "media/videos/vvodny.mp4?v=220";
     }
     return null;
   }
@@ -1994,7 +1994,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=219`;
+        const imgPath = `media/ppe/${key}.webp?v=220`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -2784,6 +2784,7 @@ document.addEventListener("DOMContentLoaded", () => {
     isAccountApproved,
     isAdminSession,
     loadAccounts,
+    getAccountProgress,
     computeAccountStatus,
     splitProfTitleRank,
     syncAccountsFromCloud,
@@ -4779,6 +4780,7 @@ document.addEventListener("DOMContentLoaded", () => {
     isAccountApproved,
     isAdminSession,
     loadAccounts,
+    getAccountProgress,
     computeAccountStatus,
     splitProfTitleRank,
     formatShortWorkerName,

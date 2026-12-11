@@ -14,6 +14,7 @@
     isAccountApproved,
     isAdminSession,
     loadAccounts,
+    getAccountProgress,
     computeAccountStatus,
     splitProfTitleRank,
     syncAccountsFromCloud,
@@ -27,6 +28,7 @@
     const masterGuideList = document.getElementById("masterGuideList");
     const fiveMinProfSelect = document.getElementById("fiveMinProfSelect");
     const fiveMinGenerateBtn = document.getElementById("fiveMinGenerateBtn");
+    const fiveMinWeakBtn = document.getElementById("fiveMinWeakBtn");
     const fiveMinCopyBtn = document.getElementById("fiveMinCopyBtn");
     const fiveMinShareBtn = document.getElementById("fiveMinShareBtn");
     const fiveMinCard = document.getElementById("fiveMinCard");
@@ -61,39 +63,148 @@
         .join("");
     }
 
+    const WEAK_TOPIC_LABELS = {
+      video: "Видео-инструктаж и допуск",
+      ppe: "Обязательные СИЗ",
+      risks: "Риски, запреты и БПСЖ",
+      signs: "Знаки, сигналы и LOTO",
+      mistakes: "Типовые нарушения",
+      emergency: "Аварии и ЧС",
+      cases: "Ситуационные кейсы"
+    };
+    const WEAK_TOPIC_ORDER = Object.keys(WEAK_TOPIC_LABELS);
+    const DEMO_WEAK_PROFILE = [
+      { key: "emergency", errorPct: 42, total: 12, wrong: 5 },
+      { key: "risks", errorPct: 31, total: 16, wrong: 5 },
+      { key: "signs", errorPct: 25, total: 8, wrong: 2 },
+      { key: "mistakes", errorPct: 17, total: 12, wrong: 2 },
+      { key: "cases", errorPct: 14, total: 14, wrong: 2 },
+      { key: "ppe", errorPct: 10, total: 10, wrong: 1 },
+      { key: "video", errorPct: 5, total: 10, wrong: 0 }
+    ];
+
+    // Агрегация слабых мест по результатам тестов работников (topicStats)
+    function computeWeakTopics(accounts, filterProfId = "all") {
+      const sums = {};
+      WEAK_TOPIC_ORDER.forEach((k) => {
+        sums[k] = { total: 0, wrong: 0 };
+      });
+      const list = (accounts || []).filter((w) => {
+        if (filterProfId && filterProfId !== "all") return w.profId === filterProfId;
+        return true;
+      });
+      list.forEach((w) => {
+        const prog = typeof getAccountProgress === "function" ? getAccountProgress(w.id) : null;
+        const ts = prog && prog.topicStats && typeof prog.topicStats === "object" ? prog.topicStats : null;
+        if (!ts) return;
+        const profKeys = filterProfId && filterProfId !== "all" ? [filterProfId] : Object.keys(ts);
+        profKeys.forEach((pid) => {
+          const profStats = ts[pid];
+          if (!profStats || typeof profStats !== "object") return;
+          WEAK_TOPIC_ORDER.forEach((topicKey) => {
+            const entry = profStats[topicKey];
+            if (!entry) return;
+            sums[topicKey].total += Number(entry.total) || 0;
+            sums[topicKey].wrong += Number(entry.wrong) || 0;
+          });
+        });
+      });
+
+      const realTopics = WEAK_TOPIC_ORDER
+        .filter((k) => sums[k].total > 0)
+        .map((k) => ({
+          key: k,
+          label: WEAK_TOPIC_LABELS[k],
+          total: sums[k].total,
+          wrong: sums[k].wrong,
+          errorPct: Math.round((sums[k].wrong / sums[k].total) * 100)
+        }))
+        .sort((a, b) => b.errorPct - a.errorPct || b.wrong - a.wrong);
+
+      if (!realTopics.length) {
+        return {
+          isDemo: true,
+          topics: DEMO_WEAK_PROFILE.map((d) => ({
+            ...d,
+            label: WEAK_TOPIC_LABELS[d.key]
+          }))
+        };
+      }
+      return { isDemo: false, topics: realTopics };
+    }
+
     let fiveMinVariantOffset = 0;
+    let fiveMinWeakMode = false;
     let currentFiveMinPlainText = "";
 
-    function buildFiveMinuteText(prof, risk, mistake, ppeA, ppeB, q1, q2) {
-      return [
-        `ПЯТИМИНУТКА БЕЗОПАСНОСТИ (${prof.title}, ${prof.iotNumber})`,
+    function buildFiveMinuteText(prof, risk, mistake, ppeA, ppeB, q1, q2, weakBannerText) {
+      const lines = [`ПЯТИМИНУТКА БЕЗОПАСНОСТИ (${prof.title}, ${prof.iotNumber})`];
+      if (weakBannerText) lines.push(weakBannerText);
+      lines.push(
         `1. Тема дня (ключевой риск): ${risk}`,
         `2. Разбор ошибки: ${mistake.action} -> Последствие: ${mistake.consequence}`,
         `3. Проверить СИЗ перед сменой: ${ppeA}; ${ppeB}`,
         `4. Вопрос 1: ${q1.question} (Ответ: ${q1.options[q1.correctIndex]})`,
         `5. Вопрос 2: ${q2.question} (Ответ: ${q2.options[q2.correctIndex]})`
-      ].join("\n");
+      );
+      return lines.join("\n");
     }
 
-    function renderFiveMinBriefing() {
+    function renderFiveMinBriefing(options = {}) {
       if (!fiveMinProfSelect || !fiveMinCard) return;
+      if (typeof options.weakMode === "boolean") fiveMinWeakMode = options.weakMode;
       const prof = data.professions.find((p) => p.id === fiveMinProfSelect.value) || data.professions[0];
       if (!prof) return;
-      const rIdx = fiveMinVariantOffset % prof.risks.length;
-      const mIdx = fiveMinVariantOffset % prof.mistakes.length;
-      const qIdx1 = (fiveMinVariantOffset * 2) % prof.quiz.length;
-      const qIdx2 = (fiveMinVariantOffset * 2 + 1) % prof.quiz.length;
+
+      let rIdx = fiveMinVariantOffset % prof.risks.length;
+      let mIdx = fiveMinVariantOffset % prof.mistakes.length;
+      let q1 = prof.quiz[(fiveMinVariantOffset * 2) % prof.quiz.length];
+      let q2 = prof.quiz[(fiveMinVariantOffset * 2 + 1) % prof.quiz.length];
+      let weakBannerHtml = "";
+      let weakBannerText = "";
+
+      if (fiveMinWeakMode) {
+        const workers = loadAccounts().filter((w) => getAccountRole(w) === "worker");
+        const weakData = computeWeakTopics(workers, prof.id);
+        const topWeak = weakData.topics[0];
+        if (topWeak) {
+          const topicQuestions = prof.quiz.filter((q) => q.topic === topWeak.key);
+          const pool = topicQuestions.length >= 2 ? topicQuestions : prof.quiz;
+          q1 = pool[(fiveMinVariantOffset * 2) % pool.length];
+          q2 = pool[(fiveMinVariantOffset * 2 + 1) % pool.length];
+          if (topWeak.key === "emergency" && prof.emergencies && prof.emergencies.length) {
+            const em = prof.emergencies[fiveMinVariantOffset % prof.emergencies.length];
+            rIdx = prof.risks.findIndex((r) => /авар|пожар|газ|ток|ожог|взрыв|разнос/i.test(r));
+            if (rIdx < 0) rIdx = 0;
+            if (em && em.cause) {
+              // Направляем внимание на реальную причину ЧС
+            }
+          } else if (topWeak.key === "ppe") {
+            const ppeRiskIdx = prof.risks.findIndex((r) => /сиз|ожог|глаз|каск|щиток|респиратор|костюм/i.test(r));
+            if (ppeRiskIdx >= 0) rIdx = ppeRiskIdx;
+          } else if (topWeak.key === "signs") {
+            const signRiskIdx = prof.risks.findIndex((r) => /loto|бирк|знак|сигнал|блокир/i.test(r));
+            if (signRiskIdx >= 0) rIdx = signRiskIdx;
+          }
+          const demoTag = weakData.isDemo ? " (демо-статистика)" : ` (${topWeak.errorPct}% ошибок)`;
+          weakBannerText = `Собрано по аналитике ошибок бригады: блок «${topWeak.label}»${demoTag}`;
+          weakBannerHtml = `<div class="five-min-weak-banner">&#127919; Собрано по аналитике ошибок бригады: блок <strong>«${esc(topWeak.label)}»</strong>${weakData.isDemo ? " <span class=\"muted\">(демо-статистика)</span>" : ` <strong>(${topWeak.errorPct}% ошибок)</strong>`}</div>`;
+        }
+      }
+
+      if (fiveMinWeakBtn) {
+        fiveMinWeakBtn.classList.toggle("is-active", fiveMinWeakMode);
+      }
 
       const risk = prof.risks[rIdx];
       const mistake = prof.mistakes[mIdx];
       const ppeA = prof.ppe[0] || "";
       const ppeB = prof.ppe[1] || prof.ppe[0] || "";
-      const q1 = prof.quiz[qIdx1];
-      const q2 = prof.quiz[qIdx2];
 
-      currentFiveMinPlainText = buildFiveMinuteText(prof, risk, mistake, ppeA, ppeB, q1, q2);
+      currentFiveMinPlainText = buildFiveMinuteText(prof, risk, mistake, ppeA, ppeB, q1, q2, weakBannerText);
 
       fiveMinCard.innerHTML = `
+        ${weakBannerHtml}
         <div><strong>Профессия:</strong> ${esc(prof.title)} (${esc(prof.iotNumber)})</div>
         <div><strong>1. Тема дня (риск):</strong> ${esc(risk)}</div>
         <div><strong>2. Частая ошибка:</strong> ${esc(mistake.action)} &rarr; <em>${esc(mistake.consequence)}</em></div>
@@ -118,7 +229,13 @@
     if (fiveMinGenerateBtn) {
       fiveMinGenerateBtn.addEventListener("click", () => {
         fiveMinVariantOffset++;
-        renderFiveMinBriefing();
+        renderFiveMinBriefing({ weakMode: false });
+      });
+    }
+    if (fiveMinWeakBtn) {
+      fiveMinWeakBtn.addEventListener("click", () => {
+        fiveMinVariantOffset = fiveMinWeakMode ? fiveMinVariantOffset + 1 : 0;
+        renderFiveMinBriefing({ weakMode: true });
       });
     }
     if (fiveMinCopyBtn) {
@@ -331,6 +448,8 @@
           <div class="team-kpi-card"><strong>${noCheckCount}</strong><span>Без чек-листа</span></div>
         </div>
 
+        <div id="teamWeakTopicsWrap"></div>
+
         <div class="team-filters-bar">
           <input type="search" id="teamSearchInput" value="${esc(teamSearchQuery)}" placeholder="Поиск по ФИО или табельному №...">
           ${
@@ -360,6 +479,56 @@
         <div id="teamWorkersRows" class="team-workers-list"></div>
       `;
 
+      function renderTeamWeakTopics(filterProfId) {
+        const weakWrap = document.getElementById("teamWeakTopicsWrap");
+        if (!weakWrap) return;
+        const weakData = computeWeakTopics(allWorkers, filterProfId);
+        const top3 = weakData.topics.slice(0, 3);
+        const targetProf = filterProfId && filterProfId !== "all" ? filterProfId : profObj.id;
+        weakWrap.innerHTML = `
+          <div class="weak-topics-card">
+            <div class="weak-topics-head">
+              <div>
+                <strong>&#128202; Слабые места бригады (Топ-3 по ошибкам)</strong>
+                <div class="weak-topics-sub">
+                  ${weakData.isDemo ? "Демо-статистика (обновится после первых экзаменов бригады)" : "Агрегировано по тестам работников выбранного участка"}
+                </div>
+              </div>
+              <button type="button" id="teamWeakFiveMinBtn" class="btn btn-primary-sm">&#9889; Провести 5-минутку по слабой теме &rarr;</button>
+            </div>
+            <div class="weak-topics-bars">
+              ${top3
+                .map((t) => {
+                  const sev = t.errorPct >= 35 ? "is-high" : t.errorPct >= 20 ? "is-mid" : "is-low";
+                  const statText = weakData.isDemo ? `${t.errorPct}% ошибок` : `${t.errorPct}% (${t.wrong}/${t.total})`;
+                  return `
+                    <div class="weak-topic-row">
+                      <div class="weak-topic-meta">
+                        <span class="weak-topic-name">${esc(t.label)}</span>
+                        <span class="weak-topic-pct mono ${sev}">${statText}</span>
+                      </div>
+                      <div class="weak-topic-track">
+                        <div class="weak-topic-fill ${sev}" style="width: ${Math.max(4, Math.min(100, t.errorPct))}%"></div>
+                      </div>
+                    </div>
+                  `;
+                })
+                .join("")}
+            </div>
+          </div>
+        `;
+        const weakBtn = document.getElementById("teamWeakFiveMinBtn");
+        if (weakBtn) {
+          weakBtn.addEventListener("click", () => {
+            if (teamMonitorDialog && teamMonitorDialog.open) teamMonitorDialog.close();
+            openMasterModal("guide", { weakMode: true, profId: targetProf });
+            const box = masterPaneGuide ? masterPaneGuide.querySelector(".five-min-box") : null;
+            if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        }
+      }
+
+      renderTeamWeakTopics(teamFilterSpec);
       renderTeamWorkersRows(scopedWorkers);
 
       const searchEl = document.getElementById("teamSearchInput");
@@ -377,6 +546,7 @@
       if (specEl) {
         specEl.addEventListener("change", () => {
           teamFilterSpec = specEl.value;
+          renderTeamWeakTopics(teamFilterSpec);
           renderTeamWorkersRows(scopedWorkers);
         });
       }
@@ -441,12 +611,13 @@
       if (isJournal) renderAllJournal();
     }
 
-    function openMasterModal(preferredTab = "guide") {
+    function openMasterModal(preferredTab = "guide", opts = {}) {
       const acc = typeof getActiveAccount === "function" ? getActiveAccount() : null;
       const curProf = getCurrentProfession();
-      const targetProfId = curProf ? curProf.id : acc && acc.profId ? acc.profId : "";
+      const targetProfId = opts.profId || (curProf ? curProf.id : acc && acc.profId ? acc.profId : "");
       if (targetProfId && fiveMinProfSelect) fiveMinProfSelect.value = targetProfId;
-      renderFiveMinBriefing();
+      fiveMinVariantOffset = 0;
+      renderFiveMinBriefing({ weakMode: Boolean(opts.weakMode) });
       renderAllJournal();
       switchMasterTab(preferredTab === "journal" ? "journal" : "guide");
       if (masterDialog && !masterDialog.open) masterDialog.showModal();

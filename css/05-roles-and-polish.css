@@ -1302,3 +1302,120 @@ html.dark-theme:not(.workshop-mode) .about-tech-sec[open] > summary { border-bot
   .about-tech-sec > summary { font-size: 0.9rem; }
   .about-tech-sec ul { padding-left: 18px; }
 }
+
+/* =========================================================
+   D1: Виджет «Слабые места бригады» и умная 5-минутка
+   ========================================================= */
+.weak-topics-card {
+  background: var(--surface, #f8fafc);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.weak-topics-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.weak-topics-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.weak-topics-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.weak-topic-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.weak-topic-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+}
+.weak-topic-name {
+  font-weight: 600;
+  color: var(--text);
+}
+.weak-topic-pct {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.weak-topic-pct.is-high { color: #dc2626; }
+.weak-topic-pct.is-mid  { color: #d97706; }
+.weak-topic-pct.is-low  { color: #2563eb; }
+.weak-topic-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+}
+.weak-topic-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+.weak-topic-fill.is-high { background: #dc2626; }
+.weak-topic-fill.is-mid  { background: #d97706; }
+.weak-topic-fill.is-low  { background: #2563eb; }
+
+.five-min-weak-banner {
+  background: rgba(37, 99, 235, 0.1);
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  font-size: 0.84rem;
+}
+#fiveMinWeakBtn.is-active {
+  background: var(--primary, #1d4ed8);
+  color: #ffffff;
+  border-color: var(--primary, #1d4ed8);
+}
+
+html.dark-theme:not(.workshop-mode) .weak-topics-card {
+  background: #0f172a;
+  border-color: rgba(148, 163, 184, 0.24);
+}
+html.dark-theme:not(.workshop-mode) .weak-topic-pct.is-high { color: #f87171; }
+html.dark-theme:not(.workshop-mode) .weak-topic-pct.is-mid  { color: #fbbf24; }
+html.dark-theme:not(.workshop-mode) .weak-topic-pct.is-low  { color: #60a5fa; }
+html.dark-theme:not(.workshop-mode) .five-min-weak-banner {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(96, 165, 250, 0.4);
+}
+
+html.workshop-mode .weak-topics-card {
+  background: #141820;
+  border-color: #334155;
+}
+html.workshop-mode .weak-topic-pct.is-high { color: #f87171; }
+html.workshop-mode .weak-topic-pct.is-mid  { color: #facc15; }
+html.workshop-mode .weak-topic-pct.is-low  { color: #38bdf8; }
+html.workshop-mode .five-min-weak-banner {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: #38bdf8;
+}
+
+@media (max-width: 600px) {
+  .weak-topics-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .weak-topics-head .btn {
+    width: 100%;
+    text-align: center;
+  }
+}
