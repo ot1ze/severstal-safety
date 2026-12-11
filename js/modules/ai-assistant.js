@@ -210,6 +210,7 @@
     let isSending = false;
     let isOpen = false;
     let hasGreeted = false;
+    let webSearchEnabled = false;
 
     function isAdmin() {
       return typeof isAdminSession === "function" && Boolean(isAdminSession());
@@ -837,15 +838,16 @@
       return picked.slice(0, 3);
     }
 
-    // Разбирает ответ ИИ: вырезает техническую строку `SOURCES: ...` и подбирает строго релевантные кнопки
+    // Разбирает ответ ИИ: вырезает техническую строку `SOURCES: ...` (даже в конце строки через пробел) и подбирает строго релевантные кнопки
     function parseReplyAndSources(rawReply, candidateSources, matchedPdf, matchedSite, detectedProfs = []) {
       let text = String(rawReply || "").trim();
       let parsedSourceSpec = null;
 
-      // Ищем строку SOURCES: ... (или [[SRC: ...]]) в тексте ответа и полностью вырезаем её
-      const sourceLineRe = /(?:^|\r?\n)\s*(?:\[\[SRC:\s*([^\]]+)\]\]|SOURCES\s*:\s*([^\r\n]+))\s*(?=\r?\n|$)/gi;
+      // Ищем SOURCES: ... или [[SRC: ...]] на отдельной строке ИЛИ в конце той же строки через пробел (в т.ч. в обратных кавычках)
+      const sourceTagRe =
+        /(?:^|\r?\n|\s+)`?(?:\[\[SRC:\s*([^\]]+)\]\]|SOURCES\s*:\s*(none|нет|пусто|0|-|—|[\d,\s\[\]]+))`?\.?\s*(?=\r?\n|$)/gi;
       text = text
-        .replace(sourceLineRe, (_, bracketVal, plainVal) => {
+        .replace(sourceTagRe, (_, bracketVal, plainVal) => {
           parsedSourceSpec = String(bracketVal || plainVal || "").trim();
           return "";
         })
@@ -970,6 +972,26 @@
 
       <div id="aiChatMessages" class="ai-chat-messages" aria-live="polite" aria-relevant="additions"></div>
 
+      <div class="ai-mode-bar">
+        <button
+          type="button"
+          id="aiWebSearchBtn"
+          class="ai-web-toggle"
+          role="switch"
+          aria-checked="false"
+          title="По умолчанию нейросеть обращается исключительно к 15 инструкциям ИОТ и материалам портала. Включите поиск в интернете, чтобы дополнительно искать общие нормы ОТ, ГОСТы и законы РФ."
+        >
+          <svg class="ai-web-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          <span>Поиск в интернете</span>
+          <span class="ai-web-state" id="aiWebSearchState">Выкл</span>
+        </button>
+        <span class="ai-mode-hint" id="aiModeHint">По стандарту: только инструкции ИОТ портала</span>
+      </div>
+
       <form id="aiChatForm" class="ai-chat-form">
         <label for="aiChatInput" class="ai-visually-hidden">Ваш вопрос по охране труда</label>
         <textarea
@@ -1004,6 +1026,9 @@
     const proxySaveBtn = panel.querySelector("#aiProxySaveBtn");
     const statusDot = panel.querySelector("#aiStatusDot");
     const statusText = panel.querySelector("#aiStatusText");
+    const webSearchBtn = panel.querySelector("#aiWebSearchBtn");
+    const webSearchState = panel.querySelector("#aiWebSearchState");
+    const modeHintEl = panel.querySelector("#aiModeHint");
 
     // -----------------------------------------------------------------------
     // 3. ОФОРМЛЕНИЕ СООБЩЕНИЙ И СТАТУСА
@@ -1036,9 +1061,9 @@
     // Безопасное и красивое форматирование ответа от ИИ (сначала экранируем весь HTML!)
     function formatRichText(rawText) {
       let cleaned = String(rawText || "").trim();
-      // Вырезаем техническую строку SOURCES / [[SRC:...]], если она попала в текст
+      // Вырезаем техническую строку SOURCES / [[SRC:...]] даже если она написана в конце строки через пробел
       cleaned = cleaned
-        .replace(/(?:^|\r?\n)\s*(?:\[\[SRC:[^\]]*\]\]|SOURCES\s*:[^\r\n]*)\s*(?=\r?\n|$)/gi, "")
+        .replace(/(?:^|\r?\n|\s+)`?(?:\[\[SRC:[^\]]*\]\]|SOURCES\s*:\s*(?:none|нет|пусто|0|-|—|[\d,\s\[\]]+))`?\.?\s*(?=\r?\n|$)/gi, "")
         .trim();
       // Убираем технические теги контекста вроде [S5], [PDF-1], [PDF-1, стр. 146], если модель их повторила
       cleaned = cleaned
@@ -1174,12 +1199,18 @@
           uniqueSources.forEach((src) => {
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.className = `ai-source-btn${src.isPdf ? " ai-source-pdf" : ""}`;
-            btn.textContent = src.isPdf ? `📄 ${src.btnLabel}` : `↗ ${src.btnLabel}`;
+            btn.className = `ai-source-btn${
+              src.isWeb ? " ai-source-web" : src.isPdf ? " ai-source-pdf" : ""
+            }`;
+            btn.textContent = src.isWeb
+              ? `🌐 ${src.btnLabel}`
+              : src.isPdf
+                ? `📄 ${src.btnLabel}`
+                : `↗ ${src.btnLabel}`;
             btn.addEventListener("click", () => {
               src.action();
               // На узких экранах сворачиваем чат, чтобы сразу видеть открытый раздел
-              if (window.innerWidth <= 768) toggleChat(false);
+              if (!src.isWeb && window.innerWidth <= 768) toggleChat(false);
             });
             srcWrap.appendChild(btn);
           });
@@ -1315,6 +1346,7 @@
             message: question,
             context: contextText,
             currentProfession: curProf ? curProf.title : "",
+            webSearch: webSearchEnabled,
             history: chatHistory.slice(-6)
           })
         });
@@ -1334,11 +1366,31 @@
             matchedSite,
             detectedProfs
           );
+
+          // Если включён «Поиск в интернете» и ответ не является отказом — добавляем до 2 ссылок на открытые источники
+          const finalSources = [...relevantSources];
+          if (
+            webSearchEnabled &&
+            !isRefusalOrGreeting(cleanReply) &&
+            Array.isArray(payload.webSources) &&
+            payload.webSources.length
+          ) {
+            for (const ws of payload.webSources.slice(0, 2)) {
+              if (!ws || !ws.title || !ws.url || !/^https:\/\//i.test(ws.url)) continue;
+              if (finalSources.length >= 3) break;
+              finalSources.push({
+                isWeb: true,
+                btnLabel: ws.title.length > 34 ? ws.title.slice(0, 31) + "..." : ws.title,
+                action: () => window.open(ws.url, "_blank", "noopener,noreferrer")
+              });
+            }
+          }
+
           chatHistory.push({ role: "user", text: question });
           chatHistory.push({ role: "model", text: cleanReply });
           if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
 
-          appendMessage("bot", cleanReply, { sources: relevantSources });
+          appendMessage("bot", cleanReply, { sources: finalSources });
         }
       } catch (err) {
         typingEl.remove();
@@ -1409,6 +1461,20 @@
       showGreeting();
       focusInputOnDesktop();
     });
+
+    if (webSearchBtn) {
+      webSearchBtn.addEventListener("click", () => {
+        webSearchEnabled = !webSearchEnabled;
+        webSearchBtn.setAttribute("aria-checked", String(webSearchEnabled));
+        webSearchBtn.classList.toggle("is-active", webSearchEnabled);
+        if (webSearchState) webSearchState.textContent = webSearchEnabled ? "Вкл" : "Выкл";
+        if (modeHintEl) {
+          modeHintEl.textContent = webSearchEnabled
+            ? "ИОТ портала + поиск в интернете (ОТ и законы РФ)"
+            : "По стандарту: только инструкции ИОТ портала";
+        }
+      });
+    }
 
     configToggleBtn.addEventListener("click", () => {
       if (!isAdmin()) return;

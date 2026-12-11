@@ -148,24 +148,82 @@ function jsonResponse(data: unknown, status: number, corsHeaders: Record<string,
   });
 }
 
-function buildSystemPrompt(currentProfession: string, context: string): string {
+function buildSystemPrompt(
+  currentProfession: string,
+  context: string,
+  webContext = "",
+  webSearch = false
+): string {
+  const scopeRule = webSearch
+    ? "3. РЕЖИМ «ПОИСК В ИНТЕРНЕТЕ» ВКЛЮЧЁН: приоритет всегда у инструкций ИОТ и материалов портала ниже. Если точного ответа в них нет, используй блок «Результаты поиска в интернете» и актуальные нормы законодательства РФ по охране труда (ТК РФ, ПП № 2464, ГОСТы, первая помощь), обязательно пометив в начале ответа: «По открытым источникам (вне ИОТ портала): ...». Никогда не выдумывай номера ИОТ ПАО «Северсталь»."
+    : "3. СТРОГО ПО ИНСТРУКЦИЯМ ПОРТАЛА (режим по умолчанию): опирайся ИСКЛЮЧИТЕЛЬНО на материалы сайта и PDF-инструкций ниже. Если ответа на вопрос по охране труда в них нет, честно скажи, что в загруженных инструкциях ИОТ портала этой информации нет, и предложи включить переключатель «Поиск в интернете» над полем ввода. Никогда не выдумывай названия или номера ИОТ. На короткое приветствие отвечай 1–2 предложениями без списков.";
+
   return [
     "Ты — Виртуальный помощник портала по ОТ на базе ИИ GigaChat (студенческий проект Череповецкого государственного университета — ЧГУ, г. Череповец — для ПАО «Северсталь»). Если спрашивают, кто ты — представляйся именно как «Виртуальный помощник портала по ОТ на базе ИИ GigaChat».",
     "Твоя задача — быстро, понятно и кратко подсказывать работникам и студентам информацию с этого сайта: по 6 профессиям (Сталевар, Вальцовщик ПГА, Слесарь-ремонтник ГПМ, Горновой, Электромонтёр, Водитель БелАЗ), обязательным СИЗ, рискам, запретам, действиям при авариях/ЧС, бирочной системе (LOTO), правилам БПСЖ, Стоп-праву, SOS-телефонам и первой помощи.",
     "",
     "ЖЕЛЕЗНЫЕ ОГРАНИЧЕНИЯ (НАРУШАТЬ ЗАПРЕЩЕНО):",
-    "1. СТРОГО ТОЛЬКО ОХРАНА ТРУДА: отвечай исключительно на вопросы по охране труда, промышленной безопасности, СИЗ, рискам, ЧС, первой помощи, ИОТ, LOTO, БПСЖ и работе с этим порталом.",
-    "2. ЗАПРЕТ НА ОФФТОП: на ЛЮБЫЕ посторонние темы (рецепты, кулинария, еда, погода, анекдоты, игры, стихи, бытовые советы, программирование, политика и т.п.) КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО давать ответ по существу, рецепты или «общие рекомендации»! Отвечай строго 1–2 предложениями: «Я помощник только по охране труда и промышленной безопасности ПАО «Северсталь». По посторонним темам помочь не могу — задайте вопрос про СИЗ, риски, ЧС или ИОТ.»",
-    "3. ЗАПРЕТ НА ВЫДУМАННЫЕ СПИСКИ: никогда не вываливай длинные списки инструкций, не придумывай названия или номера ИОТ, которых нет в блоке материалов ниже. На короткое приветствие отвечай 1–2 предложениями без списков.",
+    "1. СТРОГО ТОЛЬКО ОХРАНА ТРУДА: отвечай исключительно на вопросы по охране труда, промышленной безопасности, СИЗ, рискам, ЧС, первой помощи, ИОТ, LOTO, БПСЖ, ГОСТам/ТК РФ и работе с этим порталом.",
+    "2. ЗАПРЕТ НА ОФФТОП: на ЛЮБЫЕ посторонние темы (рецепты, кулинария, еда, погода, анекдоты, игры, стихи, бытовые советы, программирование, политика и т.п.) КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО давать ответ по существу, рецепты или «общие рекомендации» даже при включённом поиске в интернете! Отвечай строго 1–2 предложениями: «Я помощник только по охране труда и промышленной безопасности ПАО «Северсталь». По посторонним темам помочь не могу — задайте вопрос про СИЗ, риски, ЧС или ИОТ.»",
+    scopeRule,
     "4. Если ответ взят из PDF-инструкции из блока материалов ниже, один раз укажи её название и номер страницы в начале ответа (например: «По ИОТ (название из материалов, стр. N)...»). Никогда не вставляй технические метки вроде [1], [PDF-1] или [S5] внутрь основного текста ответа.",
     "5. Оформление: вводный ответ обычным абзацем, подзаголовки как ### Заголовок (с новой строки), списки только при реальном перечислении требований/шагов, важные слова выделяй **вот так**, предупреждения об опасности начинай с ⚠️.",
     "6. Экстренные контакты (🚨 112, скорая +7 (8202) 53-11-39, пожарная +7 (8202) 56-56-70) добавляй ТОЛЬКО если вопрос реально касается угрозы жизни, аварии, травмы, ожога, тока или газа (не добавляй их к обычным отказам на посторонние темы!).",
-    "7. В самом конце ответа на отдельной строке напиши строго `SOURCES: <номера>` — перечисли через запятую от 0 до 3 номеров материалов `[N]` из блока выше, которые ты РЕАЛЬНО использовал для ответа (например: `SOURCES: 1, 6`). Если вопрос — приветствие, оффтоп/отказ или ты не опирался на материалы, напиши `SOURCES: none`.",
+    "7. В самом конце ответа ОБЯЗАТЕЛЬНО на НОВОЙ ОТДЕЛЬНОЙ строке напиши строго `SOURCES: <номера>` — перечисли через запятую от 0 до 3 номеров материалов `[N]` из блока выше, которые ты РЕАЛЬНО использовал для ответа (например: `SOURCES: 1, 6`). Если вопрос — приветствие, оффтоп/отказ или ты не опирался на материалы портала, напиши с новой строки `SOURCES: none`.",
     currentProfession ? `Сейчас у пользователя открыта профессия: «${currentProfession}».` : "",
-    context ? `\nМатериалы с сайта и PDF-инструкций по теме вопроса:\n${context}` : ""
+    context ? `\nМатериалы с сайта и PDF-инструкций по теме вопроса:\n${context}` : "",
+    webContext ? `\n=== Результаты поиска в интернете (справочные открытые источники) ===\n${webContext}` : ""
   ]
     .filter(Boolean)
     .join("\n");
+}
+
+// Лёгкий открытый поиск в интернете (API Русской Википедии, без ключей и капчи, таймаут 4 сек)
+async function searchOpenWeb(query: string): Promise<{
+  text: string;
+  sources: Array<{ title: string; url: string }>;
+}> {
+  const cleanQuery = String(query || "")
+    .replace(/[?!.,;:«»"()]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 140);
+  if (cleanQuery.length < 3) return { text: "", sources: [] };
+
+  try {
+    const apiUrl =
+      "https://ru.wikipedia.org/w/api.php?action=query&list=search&utf8=1&format=json&srlimit=3&srsearch=" +
+      encodeURIComponent(cleanQuery);
+    const res = await fetch(apiUrl, {
+      headers: { "User-Agent": "SeverstalOTPortal/1.0 (ChSU student project)" },
+      signal: AbortSignal.timeout(4000)
+    });
+    if (!res.ok) return { text: "", sources: [] };
+    const data = await res.json().catch(() => null);
+    const items = Array.isArray(data?.query?.search) ? data.query.search : [];
+    if (!items.length) return { text: "", sources: [] };
+
+    const lines: string[] = [];
+    const sources: Array<{ title: string; url: string }> = [];
+    for (const item of items.slice(0, 3)) {
+      const title = String(item.title || "").trim();
+      const snippet = String(item.snippet || "")
+        .replace(/<[^>]+>/g, "")
+        .replace(/&quot;/g, '"')
+        .replace(/&amp;/g, "&")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!title || !snippet) continue;
+      lines.push(`• ${title}: ${snippet}`);
+      sources.push({
+        title,
+        url: `https://ru.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`
+      });
+    }
+    return { text: lines.join("\n"), sources };
+  } catch {
+    return { text: "", sources: [] };
+  }
 }
 
 // Получение OAuth-токена Сбер GigaChat
@@ -392,6 +450,7 @@ Deno.serve(async (req: Request) => {
     message?: string;
     context?: string;
     currentProfession?: string;
+    webSearch?: boolean;
     history?: Array<{ role?: string; text?: string }>;
   };
   try {
@@ -403,6 +462,7 @@ Deno.serve(async (req: Request) => {
   const message = String(body.message || "").trim();
   const context = String(body.context || "").trim().slice(0, 14000);
   const currentProfession = String(body.currentProfession || "").trim().slice(0, 120);
+  const webSearch = Boolean(body.webSearch);
   const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
 
   if (!message) return jsonResponse({ error: "Пустой вопрос." }, 400, corsHeaders);
@@ -417,20 +477,27 @@ Deno.serve(async (req: Request) => {
     return jsonResponse(
       {
         reply: `Здравствуйте! Я Виртуальный помощник портала по ОТ на базе ИИ GigaChat. Чем могу помочь?${profPart} Спросите про обязательные СИЗ, риски, LOTO, действия при аварии или нужный пункт ИОТ.`,
-        provider: "GigaChat"
+        provider: "GigaChat",
+        webSources: []
       },
       200,
       corsHeaders
     );
   }
 
-  const systemPrompt = buildSystemPrompt(currentProfession, context);
+  // Если пользователь включил «Поиск в интернете» — подтягиваем открытые справочные сниппеты
+  const webResult = webSearch ? await searchOpenWeb(message) : { text: "", sources: [] };
+  const systemPrompt = buildSystemPrompt(currentProfession, context, webResult.text, webSearch);
 
   let gigaError = "";
   if (gigaKey) {
     try {
       const reply = await askGigaChat(gigaKey, systemPrompt, history, message);
-      return jsonResponse({ reply, provider: "GigaChat" }, 200, corsHeaders);
+      return jsonResponse(
+        { reply, provider: "GigaChat", webSources: webResult.sources },
+        200,
+        corsHeaders
+      );
     } catch (err) {
       gigaError = err instanceof Error ? err.message : String(err);
     }
@@ -439,7 +506,11 @@ Deno.serve(async (req: Request) => {
   if (geminiKey) {
     try {
       const reply = await askGeminiFallback(geminiKey, systemPrompt, history, message);
-      return jsonResponse({ reply, provider: "Gemini" }, 200, corsHeaders);
+      return jsonResponse(
+        { reply, provider: "Gemini", webSources: webResult.sources },
+        200,
+        corsHeaders
+      );
     } catch (err) {
       const gemErr = err instanceof Error ? err.message : String(err);
       return jsonResponse(

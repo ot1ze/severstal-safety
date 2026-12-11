@@ -553,6 +553,85 @@
   height: 18px;
 }
 
+/* Панель переключения режима «Поиск в интернете» над полем ввода */
+.ai-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 7px 12px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.ai-web-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ai-web-toggle:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.ai-web-toggle.is-active {
+  background: rgba(11, 58, 117, 0.1);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.ai-web-ico {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.ai-web-state {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.ai-web-toggle.is-active .ai-web-state {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.ai-mode-hint {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.ai-source-btn.ai-source-web {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.ai-source-btn.ai-source-web:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
 /* Тёмная тема */
 html.dark-theme:not(.workshop-mode) .ai-chat-panel {
   background: #0f172a;
@@ -609,6 +688,39 @@ html.dark-theme:not(.workshop-mode) .ai-source-btn.ai-source-pdf:hover {
 html.dark-theme:not(.workshop-mode) .ai-chat-form {
   background: #0f172a;
   border-color: #334155;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-mode-bar {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-web-toggle {
+  background: #1e293b;
+  border-color: #475569;
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-web-toggle.is-active {
+  background: rgba(37, 99, 235, 0.22);
+  border-color: #60a5fa;
+  color: #bfdbfe;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-web-state {
+  background: #334155;
+  color: #cbd5e1;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-web-toggle.is-active .ai-web-state {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-source-btn.ai-source-web {
+  background: #172554;
+  border-color: #1e40af;
+  color: #93c5fd;
 }
 
 html.dark-theme:not(.workshop-mode) .ai-chat-input,
@@ -692,6 +804,36 @@ html.workshop-mode .ai-source-btn {
   color: #000000;
   background: #ffffff;
   font-size: 0.86rem;
+}
+
+html.workshop-mode .ai-mode-bar {
+  background: #ffffff;
+  border-top: 2px solid #000000;
+}
+
+html.workshop-mode .ai-web-toggle {
+  border: 2px solid #000000;
+  background: #ffffff;
+  color: #000000;
+}
+
+html.workshop-mode .ai-web-toggle.is-active {
+  background: #000000;
+  color: #ffffff;
+}
+
+html.workshop-mode .ai-web-state {
+  background: #e5e7eb;
+  color: #000000;
+}
+
+html.workshop-mode .ai-web-toggle.is-active .ai-web-state {
+  background: #ffffff;
+  color: #000000;
+}
+
+html.workshop-mode .ai-mode-hint {
+  color: #000000;
 }
 
 html.workshop-mode .ai-msg-subhead {
