@@ -423,6 +423,7 @@ document.addEventListener("DOMContentLoaded", () => {
         checkDate: raw.checkDate || "",
         passedQuizzes: raw.passedQuizzes || {},
         passedTrainers: raw.passedTrainers || {},
+        passedSignsTrainer: Boolean(raw.passedSignsTrainer),
         examDates: raw.examDates || {}
       };
       ensureDailyChecklist(p);
@@ -1765,10 +1766,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=209`;
+      return `${prof.briefingVideos[briefingId]}?v=210`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=209";
+      return "media/videos/vvodny.mp4?v=210";
     }
     return null;
   }
@@ -1978,7 +1979,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=209`;
+        const imgPath = `media/ppe/${key}.webp?v=210`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -4479,7 +4480,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (isBpszh) {
       if (typeof switchRisksTab === "function") switchRisksTab("bpszh");
     } else if (typeof switchSafetyTab === "function") {
-      switchSafetyTab(tab === "loto" ? "loto" : "signs");
+      switchSafetyTab(tab === "loto" ? "loto" : tab === "trainer" ? "trainer" : "signs");
     }
   }
 
@@ -4586,6 +4587,21 @@ document.addEventListener("DOMContentLoaded", () => {
     mbnMenuBtn.addEventListener("click", openDrawer);
   }
 
+  // Модуль «Тренажёр знаков, сигналов и LOTO» вынесен в js/modules/signs-trainer.js
+  var signsTrainerApi =
+    window.OTModules && typeof window.OTModules.initSignsTrainer === "function"
+      ? window.OTModules.initSignsTrainer({
+          data,
+          esc,
+          getProgress: () => progress,
+          saveProgress,
+          onProgressUpdated: () => {
+            updateHomeDashboard();
+            updateAccountUi();
+          }
+        })
+      : null;
+
   // Модуль «Знаки, LOTO, БПСЖ и Стоп-право» вынесен в js/modules/safety-standards.js
   var { renderSafetyRulesContent, renderStopRightCases, switchSafetyTab, switchRisksTab } = window.OTModules.initSafetyStandards({
     data,
@@ -4594,7 +4610,12 @@ document.addEventListener("DOMContentLoaded", () => {
     switchSection,
     startQuizSession,
     openHazardModal: () => openHazardModal(),
-    shuffleQuestionOptions
+    shuffleQuestionOptions,
+    onTrainerTabOpened: () => {
+      if (signsTrainerApi && typeof signsTrainerApi.renderSignsTrainer === "function") {
+        signsTrainerApi.renderSignsTrainer();
+      }
+    }
   });
 
   // Модуль «Охота на риски» и лент Мастера/ОТиПБ вынесен в js/modules/hazards.js
@@ -4649,8 +4670,8 @@ document.addEventListener("DOMContentLoaded", () => {
         history.pushState({ screen: "prof", profId: found.id, section: startSec }, "", `?${qs.toString()}`);
       } catch {}
       openProfession(found, startSec, false);
-      if (startSec === "safety" && startTab === "loto" && typeof switchSafetyTab === "function") {
-        switchSafetyTab("loto");
+      if (startSec === "safety" && (startTab === "loto" || startTab === "trainer") && typeof switchSafetyTab === "function") {
+        switchSafetyTab(startTab);
       } else if (startSec === "risks" && startTab === "bpszh" && typeof switchRisksTab === "function") {
         switchRisksTab("bpszh");
       } else if (startSec === "emergency" && startCase !== null && startCase !== "") {

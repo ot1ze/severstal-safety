@@ -9,11 +9,13 @@
     switchSection,
     startQuizSession,
     openHazardModal,
-    shuffleQuestionOptions
+    shuffleQuestionOptions,
+    onTrainerTabOpened
   }) {
     const safetyTabBtns = Array.from(document.querySelectorAll("#secPanelSafety .safety-tab-btn"));
     const safetyTabSigns = document.getElementById("safetyTabSigns");
     const safetyTabLoto = document.getElementById("safetyTabLoto");
+    const safetyTabTrainer = document.getElementById("safetyTabTrainer");
     const riskTabBtns = Array.from(document.querySelectorAll("#secPanelRisks .risk-tab-btn"));
     const riskTabMain = document.getElementById("riskTabMain");
     const safetyTabBpszh = document.getElementById("safetyTabBpszh");
@@ -69,8 +71,8 @@
               <div class="sign-card">
                 ${
                   sg.img
-                    ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=209" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
-                        <img src="${sg.img}?v=209" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
+                    ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=210" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
+                        <img src="${sg.img}?v=210" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
                         <span class="sign-zoom-badge" aria-hidden="true">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                         </span>
@@ -89,7 +91,17 @@
               )
               .join("")}
           </div>
+          <div class="safety-trainer-cta">
+            <div>
+              <strong>Закрепите знаки, трубы и сигналы в игре</strong>
+              <div class="muted" style="font-size:0.82rem; margin-top:2px;">6 интерактивных раундов + пазл 5 шагов LOTO с сохранением в профиль</div>
+            </div>
+            <button type="button" class="btn btn-primary-sm safety-go-trainer-btn">Проверьте себя: тренажёр знаков, трубопроводов и пазл LOTO &rarr;</button>
+          </div>
         `;
+        safetyTabSigns.querySelectorAll(".safety-go-trainer-btn").forEach((ctaBtn) => {
+          ctaBtn.addEventListener("click", () => switchSafetyTab("trainer"));
+        });
         safetyTabSigns.querySelectorAll(".sign-thumb-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             if (!imageZoomDialog || !zoomImage) return;
@@ -133,7 +145,17 @@
               )
               .join("")}
           </div>
+          <div class="safety-trainer-cta">
+            <div>
+              <strong>Проверьте порядок 5 шагов LOTO на практике</strong>
+              <div class="muted" style="font-size:0.82rem; margin-top:2px;">Интерактивный мини-пазл LOTO + угадай знаки ГОСТ и сигналы цеха</div>
+            </div>
+            <button type="button" class="btn btn-primary-sm safety-go-trainer-btn">Проверьте себя: тренажёр знаков, трубопроводов и пазл LOTO &rarr;</button>
+          </div>
         `;
+        safetyTabLoto.querySelectorAll(".safety-go-trainer-btn").forEach((ctaBtn) => {
+          ctaBtn.addEventListener("click", () => switchSafetyTab("trainer"));
+        });
       }
 
       if (safetyTabBpszh && st.bpszhRules) {
@@ -300,13 +322,18 @@
     }
 
     function switchSafetyTab(tab) {
+      const target = tab === "loto" ? "loto" : tab === "trainer" ? "trainer" : "signs";
       safetyTabBtns.forEach((b) => {
-        const active = b.dataset.stab === tab;
+        const active = b.dataset.stab === target;
         b.classList.toggle("active", active);
         b.setAttribute("aria-selected", String(active));
       });
-      if (safetyTabSigns) safetyTabSigns.hidden = tab !== "signs";
-      if (safetyTabLoto) safetyTabLoto.hidden = tab !== "loto";
+      if (safetyTabSigns) safetyTabSigns.hidden = target !== "signs";
+      if (safetyTabLoto) safetyTabLoto.hidden = target !== "loto";
+      if (safetyTabTrainer) safetyTabTrainer.hidden = target !== "trainer";
+      if (target === "trainer" && typeof onTrainerTabOpened === "function") {
+        onTrainerTabOpened();
+      }
     }
 
     function switchRisksTab(tab) {

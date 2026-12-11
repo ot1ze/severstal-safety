@@ -1375,3 +1375,445 @@ html.workshop-mode .hazard-voice-btn.is-recording {
 html.workshop-mode .hazard-voice-status {
   color: #000000;
 }
+
+/* =========================================================================
+   ТРЕНАЖЁР ЗНАКОВ ГОСТ, СИГНАЛОВ И ПАЗЛ 5 ШАГОВ LOTO (js/modules/signs-trainer.js)
+   ========================================================================= */
+.safety-tab-done-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.safety-trainer-cta {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(11, 58, 117, 0.2);
+  background: linear-gradient(135deg, #f4f8ff 0%, #eaf2ff 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.safety-go-trainer-btn {
+  min-height: 44px;
+}
+
+.st-card {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 4px 16px rgba(11, 58, 117, 0.06);
+}
+
+.st-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.st-head-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.st-round-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--primary, #0b3a75);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.st-type-tag {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted, #475569);
+}
+
+.st-score-pill {
+  font-size: 0.84rem;
+  color: var(--text, #0f172a);
+}
+
+.st-progress-track {
+  height: 7px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.st-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0b3a75 0%, #2563eb 100%);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.st-question {
+  margin: 0 0 14px;
+  font-size: 1.02rem;
+  line-height: 1.4;
+  color: var(--text, #0f172a);
+}
+
+.st-sign-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 14px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+}
+
+.st-sign-img {
+  width: 170px;
+  height: auto;
+  max-height: 230px;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+
+.st-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.st-opt-btn {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  background: var(--surface, #ffffff);
+  color: var(--text, #0f172a);
+  font-family: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+
+.st-opt-btn:hover:not(:disabled) {
+  border-color: var(--primary, #0b3a75);
+  background: #f8fbff;
+}
+
+.st-opt-btn.is-correct {
+  border-color: #16a34a;
+  background: #f0fdf4;
+  color: #14532d;
+}
+
+.st-opt-btn.is-wrong {
+  border-color: #dc2626;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.st-opt-content {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.st-opt-sub {
+  font-size: 0.8rem;
+  color: var(--muted, #475569);
+  line-height: 1.35;
+}
+
+.st-pipe-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 2px solid rgba(15, 23, 42, 0.18);
+}
+
+.st-feedback {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.st-feedback p {
+  margin: 4px 0 0;
+}
+
+.st-feedback.is-ok {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  color: #14532d;
+}
+
+.st-feedback.is-err {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #7f1d1d;
+}
+
+.st-footer-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.st-footer-actions .btn {
+  min-height: 46px;
+}
+
+/* Пазл 5 шагов LOTO */
+.st-loto-sub {
+  margin: -6px 0 12px;
+  font-size: 0.84rem;
+}
+
+.st-loto-chain {
+  padding: 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1.5px dashed #94a3b8;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.st-loto-chain-head {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary, #0b3a75);
+}
+
+.st-loto-empty {
+  font-size: 0.84rem;
+  color: var(--muted, #64748b);
+  padding: 6px 2px;
+}
+
+.st-loto-done-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  color: #14532d;
+}
+
+.st-loto-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.st-loto-pool {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.st-loto-card {
+  width: 100%;
+  min-height: 52px;
+  padding: 11px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  background: var(--surface, #ffffff);
+  color: var(--text, #0f172a);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.st-loto-card:hover {
+  border-color: var(--primary, #0b3a75);
+  background: #f8fbff;
+}
+
+.st-loto-card.is-shake-wrong {
+  border-color: #dc2626;
+  background: #fef2f2;
+  animation: stShake 0.36s ease;
+}
+
+@keyframes stShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-4px); }
+}
+
+.st-final-card {
+  text-align: center;
+  padding: 24px 18px;
+}
+
+.st-final-badge {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.st-final-badge.is-ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.st-final-badge.is-warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.st-final-title {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+}
+
+.st-final-text {
+  max-width: 520px;
+  margin: 0 auto 16px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.st-final-actions .btn {
+  min-height: 46px;
+}
+
+/* Тёмная тема для Тренажёра знаков и LOTO */
+html.dark-theme:not(.workshop-mode) .safety-trainer-cta {
+  background: linear-gradient(135deg, #131c2e 0%, #172554 100%);
+  border-color: #334155;
+}
+
+html.dark-theme:not(.workshop-mode) .st-card {
+  background: #131c2e;
+  border-color: #24324a;
+}
+
+html.dark-theme:not(.workshop-mode) .st-sign-stage,
+html.dark-theme:not(.workshop-mode) .st-loto-chain {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+html.dark-theme:not(.workshop-mode) .st-progress-track {
+  background: #1e293b;
+}
+
+html.dark-theme:not(.workshop-mode) .st-opt-btn,
+html.dark-theme:not(.workshop-mode) .st-loto-card {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+html.dark-theme:not(.workshop-mode) .st-opt-btn:hover:not(:disabled),
+html.dark-theme:not(.workshop-mode) .st-loto-card:hover {
+  border-color: #60a5fa;
+  background: #172554;
+}
+
+html.dark-theme:not(.workshop-mode) .st-opt-btn.is-correct,
+html.dark-theme:not(.workshop-mode) .st-loto-done-item,
+html.dark-theme:not(.workshop-mode) .st-feedback.is-ok {
+  background: rgba(22, 163, 74, 0.16);
+  border-color: #22c55e;
+  color: #bbf7d0;
+}
+
+html.dark-theme:not(.workshop-mode) .st-opt-btn.is-wrong,
+html.dark-theme:not(.workshop-mode) .st-loto-card.is-shake-wrong,
+html.dark-theme:not(.workshop-mode) .st-feedback.is-err {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: #ef4444;
+  color: #fecaca;
+}
+
+html.dark-theme:not(.workshop-mode) .st-loto-chain-head {
+  color: #93c5fd;
+}
+
+/* Цеховой режим (высокий контраст) */
+html.workshop-mode .safety-trainer-cta,
+html.workshop-mode .st-card,
+html.workshop-mode .st-opt-btn,
+html.workshop-mode .st-loto-card,
+html.workshop-mode .st-loto-chain {
+  background: #ffffff;
+  border: 2px solid #000000;
+  color: #000000;
+}
+
+html.workshop-mode .st-opt-btn.is-correct,
+html.workshop-mode .st-loto-done-item {
+  background: #dcfce7;
+  border: 2px solid #000000;
+  color: #000000;
+}
+
+html.workshop-mode .st-opt-btn.is-wrong,
+html.workshop-mode .st-loto-card.is-shake-wrong {
+  background: #fee2e2;
+  border: 2px solid #000000;
+  color: #000000;
+}
+
+@media (max-width: 480px) {
+  .st-card {
+    padding: 14px;
+  }
+  .st-sign-img {
+    width: 146px;
+  }
+  .safety-go-trainer-btn {
+    width: 100%;
+  }
+}

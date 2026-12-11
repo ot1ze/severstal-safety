@@ -727,6 +727,110 @@
   color: #ffffff;
 }
 
+/* Визуальное облачко-приветствие над кнопкой «Помощник ОТ» */
+.ai-nudge-bubble {
+  position: fixed;
+  right: 20px;
+  bottom: 84px;
+  z-index: 1200;
+  max-width: 276px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 10px 10px 14px;
+  border-radius: 14px;
+  background: var(--surface, #ffffff);
+  border: 1px solid rgba(11, 58, 117, 0.22);
+  box-shadow: 0 12px 30px rgba(11, 58, 117, 0.18);
+  animation: aiNudgeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ai-nudge-bubble[hidden] {
+  display: none !important;
+}
+
+.ai-nudge-bubble::after {
+  content: "";
+  position: absolute;
+  right: 26px;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: var(--surface, #ffffff);
+  border-right: 1px solid rgba(11, 58, 117, 0.22);
+  border-bottom: 1px solid rgba(11, 58, 117, 0.22);
+  transform: rotate(45deg);
+}
+
+.ai-nudge-body {
+  border: none;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text, #0f172a);
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ai-nudge-body strong {
+  font-size: 0.82rem;
+  line-height: 1.25;
+  color: var(--primary, #0b3a75);
+}
+
+.ai-nudge-body span {
+  font-size: 0.74rem;
+  color: var(--muted, #475569);
+}
+
+.ai-nudge-close {
+  border: none;
+  background: transparent;
+  color: var(--muted, #64748b);
+  font-size: 1.15rem;
+  line-height: 1;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ai-nudge-close:hover {
+  background: rgba(148, 163, 184, 0.2);
+  color: var(--text, #0f172a);
+}
+
+.ai-fab.has-nudge {
+  animation: aiFabNudgePulse 1.4s ease-in-out 2;
+}
+
+@keyframes aiNudgeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes aiFabNudgePulse {
+  0%, 100% {
+    box-shadow: 0 8px 22px rgba(11, 58, 117, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(227, 6, 19, 0.22), 0 10px 26px rgba(11, 58, 117, 0.36);
+  }
+}
+
 /* Тёмная тема */
 html.dark-theme:not(.workshop-mode) .ai-chat-panel {
   background: #0f172a;
@@ -861,6 +965,26 @@ html.dark-theme:not(.workshop-mode) .ai-speak-btn.is-speaking {
   background: #e30613;
   border-color: #e30613;
   color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-nudge-bubble {
+  background: #1e293b;
+  border-color: #334155;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+}
+
+html.dark-theme:not(.workshop-mode) .ai-nudge-bubble::after {
+  background: #1e293b;
+  border-right-color: #334155;
+  border-bottom-color: #334155;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-nudge-body strong {
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-nudge-body span {
+  color: #cbd5e1;
 }
 
 html.dark-theme:not(.workshop-mode) .ai-chat-input,
@@ -999,6 +1123,23 @@ html.workshop-mode .ai-speak-btn.is-speaking {
   color: #ffffff;
 }
 
+html.workshop-mode .ai-nudge-bubble {
+  background: #ffffff;
+  border: 2px solid #000000;
+  color: #000000;
+}
+
+html.workshop-mode .ai-nudge-bubble::after {
+  background: #ffffff;
+  border-right: 2px solid #000000;
+  border-bottom: 2px solid #000000;
+}
+
+html.workshop-mode .ai-nudge-body strong,
+html.workshop-mode .ai-nudge-body span {
+  color: #000000;
+}
+
 html.workshop-mode .ai-msg-subhead {
   color: #000000;
 }
@@ -1028,6 +1169,16 @@ html.workshop-mode .ai-callout {
   /* Когда на телефоне открыта карточка профессии с нижней панелью навигации — поднимаем кнопку выше */
   body:has(.mobile-bottom-nav:not([hidden])) .ai-fab {
     bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .ai-nudge-bubble {
+    right: 12px;
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 24px);
+  }
+
+  body:has(.mobile-bottom-nav:not([hidden])) .ai-nudge-bubble {
+    bottom: calc(138px + env(safe-area-inset-bottom, 0px));
   }
 
   .ai-chat-panel {
@@ -1075,7 +1226,8 @@ html.workshop-mode .ai-callout {
 /* При печати плакатов и протоколов скрываем виджет чата */
 @media print {
   .ai-fab,
-  .ai-chat-panel {
+  .ai-chat-panel,
+  .ai-nudge-bubble {
     display: none !important;
   }
 }

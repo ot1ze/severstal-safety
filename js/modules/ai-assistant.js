@@ -1088,6 +1088,103 @@
     document.body.appendChild(fabBtn);
     document.body.appendChild(panel);
 
+    // Визуальное облачко-приветствие над кнопкой «Помощник ОТ» (появляется с задержкой 2.5 сек один раз за сессию)
+    const nudgeEl = document.createElement("div");
+    nudgeEl.id = "aiNudgeBubble";
+    nudgeEl.className = "ai-nudge-bubble";
+    nudgeEl.setAttribute("role", "status");
+    nudgeEl.hidden = true;
+    nudgeEl.innerHTML = `
+      <button type="button" class="ai-nudge-body" id="aiNudgeOpenBtn">
+        <strong>Есть вопрос по ИОТ, СИЗ или LOTO?</strong>
+        <span>Спросите виртуального помощника</span>
+      </button>
+      <button type="button" class="ai-nudge-close" id="aiNudgeCloseBtn" aria-label="Скрыть подсказку">&times;</button>
+    `;
+    document.body.appendChild(nudgeEl);
+
+    const nudgeOpenBtn = nudgeEl.querySelector("#aiNudgeOpenBtn");
+    const nudgeCloseBtn = nudgeEl.querySelector("#aiNudgeCloseBtn");
+    let nudgeHideTimer = null;
+    let chimePlayed = false;
+
+    // Мягкий корпоративный двухтоновый звук уведомления через Web Audio API (без внешних файлов)
+    function playSoftChime() {
+      if (chimePlayed) return false;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return false;
+      try {
+        const ctx = new AudioCtx();
+        if (ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        if (ctx.state !== "running") {
+          ctx.close().catch(() => {});
+          return false;
+        }
+        const now = ctx.currentTime;
+        const notes = [587.33, 880.0]; // D5 -> A5 (мягкая чистая квинта)
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.055, now + idx * 0.09 + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.26);
+        });
+        chimePlayed = true;
+        setTimeout(() => ctx.close().catch(() => {}), 600);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function hideNudge() {
+      if (nudgeHideTimer) {
+        clearTimeout(nudgeHideTimer);
+        nudgeHideTimer = null;
+      }
+      nudgeEl.hidden = true;
+      fabBtn.classList.remove("has-nudge");
+    }
+
+    if (nudgeOpenBtn) {
+      nudgeOpenBtn.addEventListener("click", () => {
+        hideNudge();
+        playSoftChime();
+        toggleChat(true);
+      });
+    }
+    if (nudgeCloseBtn) {
+      nudgeCloseBtn.addEventListener("click", () => hideNudge());
+    }
+
+    // Показываем приветственное уведомление через 2.5 сек после открытия сайта (1 раз за сессию)
+    const NUDGE_SESSION_KEY = "severstal_ai_nudge_shown";
+    let alreadyNudged = false;
+    try {
+      alreadyNudged = sessionStorage.getItem(NUDGE_SESSION_KEY) === "1";
+    } catch {}
+    if (!alreadyNudged) {
+      setTimeout(() => {
+        if (isOpen) return;
+        try {
+          sessionStorage.setItem(NUDGE_SESSION_KEY, "1");
+        } catch {}
+        nudgeEl.hidden = false;
+        fabBtn.classList.add("has-nudge");
+        // Пытаемся мягко озвучить (если браузер уже разрешил звук; иначе сработает тихо без ошибок)
+        playSoftChime();
+        nudgeHideTimer = setTimeout(() => hideNudge(), 9000);
+      }, 2500);
+    }
+
     const messagesEl = panel.querySelector("#aiChatMessages");
     const formEl = panel.querySelector("#aiChatForm");
     const inputEl = panel.querySelector("#aiChatInput");
@@ -1599,6 +1696,8 @@
       fabBtn.setAttribute("aria-expanded", String(next));
 
       if (next) {
+        hideNudge();
+        playSoftChime();
         syncAdminAccess();
         updateConnectionBadge();
         if (!hasGreeted) showGreeting();
