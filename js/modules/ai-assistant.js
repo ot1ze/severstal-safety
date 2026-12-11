@@ -20,20 +20,176 @@
     "расскажите", "помоги", "помогите", "найди", "найти", "информация", "сайте",
     "привет", "здравствуй", "здравствуйте", "добрый", "день", "вечер", "утро",
     "спасибо", "благодарю", "пока", "хорошо", "понятно", "ясно", "ок", "ладно",
-    "реши", "задачу", "посчитай", "сколько", "будет", "ты", "вы", "тебя", "такой"
+    "реши", "задачу", "посчитай", "будет", "ты", "вы", "тебя", "такой", "делать"
   ]);
 
-  // Ключевые слова для быстрого выбора нужного PDF-индекса по вопросу пользователя
-  const PROF_KEYWORDS = {
-    steelmaker: ["сталев", "конвертер", "подручн", "разливк", "плавк", "фурм", "ковш", "кислород"],
-    roller: ["вальцов", "прокат", "пга", "полос", "рулон", "клеть", "валк", "стан"],
-    mechanic: ["слесар", "ремонт", "гпм", "кран", "строп", "таль", "редуктор", "лебедк"],
-    blast_furnace: ["горнов", "домен", "чугун", "летк", "шлак", "желоб", "литей"],
-    electrician: ["электр", "напряж", "щит", "кабел", "заземл", "рубильн", "ток", "трансформатор", "узо", "щитов"],
-    belaz: ["белаз", "самосвал", "водител", "карьер", "отвал", "шин", "колес", "рулев", "тормоз", "атц"]
+  // Общие слова из заголовков, которые слишком часто встречаются в ответах ИИ и не должны срабатывать в fallback-фильтре
+  const TITLE_STOP_WORDS = new Set([
+    "сталев", "вальцов", "слесар", "горнов", "электр", "белаз", "водител",
+    "опасн", "обязат", "правил", "действ", "работ", "инструкц", "раздел",
+    "ошибк", "авари", "риск", "запрет", "обзор", "ситуац", "случа", "требован",
+    "безопасн", "труд", "охран", "смен", "поряд", "типов", "ключев", "основн"
+  ]);
+
+  // Точные регулярные выражения с проверкой границ слова для определения целевой профессии
+  // Исключают ложные подстрочные совпадения вроде «протокол» (ток), «остановить»/«дистанция» (стан), «машина» (шин)
+  const PROF_PATTERNS = {
+    steelmaker: /(?:^|[^а-яёa-z])(?:сталев[а-яё]*|конвертер[а-яё]*|подручн[а-яё]*|цвкс(?:$|[^а-яё])|сталевоз[а-яё]*|шлаковоз[а-яё]*|млфк(?:$|[^а-яё])|bobcat|пневмопочт[а-яё]*|мпк(?:$|[^а-яё]))/i,
+    roller: /(?:^|[^а-яёa-z])(?:вальцов[а-яё]*|прокат[а-яё]*|пга(?:$|[^а-яё])|полос[а-яё]*|рулон[а-яё]*|клет[иьяе][а-яё]*|валк[а-яё]*|штрипс[а-яё]*|бурежк[а-яё]*|тэса(?:$|[^а-яё])|вчс(?:$|[^а-яё])|шок(?:$|[^а-яё])|прокатного\s+стан[а-яё]*|прокатн[а-яё]*\s+стан[а-яё]*|летуч[а-яё]*\s+пил[а-яё]*)/i,
+    mechanic: /(?:^|[^а-яёa-z])(?:слесар[а-яё]*|гпм(?:$|[^а-яё])|мостов[а-яё]*\s+кран[а-яё]*|строп[а-яё]*|тал[иьей](?:$|[^а-яё])|редуктор[а-яё]*|лебедк[а-яё]*|тупиков[а-яё]*\s+упор[а-яё]*)/i,
+    blast_furnace: /(?:^|[^а-яёa-z])(?:горнов[а-яё]*|домен[а-яё]*|чугун[а-яё]*|летк[а-яё]*|желоб[а-яё]*|жёлоб[а-яё]*|литей[а-яё]*|мвчл(?:$|[^а-яё])|мзчл(?:$|[^а-яё])|миксеровоз[а-яё]*|кадп(?:$|[^а-яё])|цпч(?:$|[^а-яё]))/i,
+    electrician: /(?:^|[^а-яёa-z])(?:ток[ауеом]?(?:$|[^а-яё])|электроток[а-яё]*|напряж[а-яё]*|электр(?:омон|ик|оустан|оинстр|одуг|ощит|одвиг|отехн|оцеп|оснаб)[а-яё]*|заземл[а-яё]*|электрощит[а-яё]*|щитов[а-яё]*|рубильн[а-яё]*|кабел[а-яё]*|мегаом[а-яё]*|узо(?:$|[^а-яё])|трансформатор[а-яё]*|рэм(?:$|[^а-яё])|ктп(?:$|[^а-яё]))/i,
+    belaz: /(?:^|[^а-яёa-z])(?:белаз[а-яё]*|самосвал[а-яё]*|водител[а-яё]*|карьер[а-яё]*|отвал[а-яё]*|шин[аыуеой]?(?:$|[^а-яё])|колес[а-яё]*|колёс[а-яё]*|рулев[а-яё]*|тормоз[а-яё]*|атц(?:$|[^а-яё])|кузов[а-яё]*|разнос[а-яё]*|сонливост[а-яё]*|ул\.?\s*западн[а-яё]*)/i
   };
 
-  const ALL_PROF_IDS = Object.keys(PROF_KEYWORDS);
+  const ALL_PROF_IDS = Object.keys(PROF_PATTERNS);
+
+  // Нормализация текста: нижний регистр и единая буква «е» вместо «ё» для точных совпадений
+  function normalizeText(str) {
+    return String(str || "").toLowerCase().replace(/ё/g, "е");
+  }
+
+  // Мягкая обрезка русских окончаний для слов длиной от 5 символов
+  function stemWord(w) {
+    if (w.length >= 7) return w.slice(0, -2);
+    if (w.length >= 5) return w.slice(0, -1);
+    return w;
+  }
+
+  // Разбивает текст на массив слов (сохраняя числа с запятой/точкой/дефисом вроде 0,42 или 56-56-70)
+  function tokenizeText(str) {
+    const cleaned = normalizeText(str)
+      .replace(/[^a-zа-я0-9,.-]+/g, " ")
+      .trim();
+    if (!cleaned) return [];
+    const raw = cleaned.split(/\s+/);
+    const out = [];
+    for (const part of raw) {
+      const trimmed = part.replace(/^[.,-]+|[.,-]+$/g, "");
+      if (!trimmed || trimmed.length < 2) continue;
+      if (/^\d$/.test(trimmed)) continue;
+      if (STOP_WORDS.has(trimmed)) continue;
+      out.push(trimmed);
+      // Если токен составной (например, «56-56-70» или «107-2-02-25»), добавляем и его части >= 2 символов
+      if (/[.,-]/.test(trimmed)) {
+        const subParts = trimmed.split(/[.,-]+/);
+        for (const sp of subParts) {
+          if (sp.length >= 2 && !/^\d$/.test(sp) && !STOP_WORDS.has(sp)) {
+            out.push(sp);
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  // Подготавливает частотную карту слов и стемов для BM25-поиска по документу
+  function buildDocStats(text, titleText) {
+    const tokens = tokenizeText(text);
+    const tf = new Map();
+    const stemTf = new Map();
+    for (const w of tokens) {
+      tf.set(w, (tf.get(w) || 0) + 1);
+      if (w.length >= 4) {
+        const st = stemWord(w);
+        stemTf.set(st, (stemTf.get(st) || 0) + 1);
+      }
+    }
+    const titleSet = new Set();
+    if (titleText) {
+      for (const w of tokenizeText(titleText)) {
+        titleSet.add(w);
+        if (w.length >= 4) titleSet.add(stemWord(w));
+      }
+    }
+    return { tf, stemTf, titleSet, len: Math.max(tokens.length, 1) };
+  }
+
+  // Строит таблицу IDF (редкости слов) для коллекции документов
+  function buildIdfTable(docs) {
+    const N = docs.length;
+    const df = new Map();
+    let totalLen = 0;
+    for (const d of docs) {
+      totalLen += d._len;
+      const seen = new Set();
+      for (const w of d._tf.keys()) {
+        if (!seen.has(w)) {
+          seen.add(w);
+          df.set(w, (df.get(w) || 0) + 1);
+        }
+      }
+      for (const st of d._stemTf.keys()) {
+        const key = "s:" + st;
+        if (!seen.has(key)) {
+          seen.add(key);
+          df.set(key, (df.get(key) || 0) + 1);
+        }
+      }
+    }
+    const idf = new Map();
+    for (const [term, count] of df.entries()) {
+      idf.set(term, Math.log(1 + N / (1 + count)));
+    }
+    return { idf, avgdl: N ? totalLen / N : 1 };
+  }
+
+  // Вычисляет BM25-скор одного документа по токенам вопроса
+  function computeBm25(doc, tokens, idf, avgdl) {
+    const k1 = 1.2;
+    const b = 0.75;
+    const dlNorm = 1 - b + b * (doc._len / (avgdl || 1));
+    let score = 0;
+    let matchedWords = 0;
+
+    for (const { word, stem } of tokens) {
+      let tfVal = 0;
+      let idfVal = 0;
+      let matchWeight = 1.0;
+
+      // 1. Точное совпадение слова (с границами слова, т.к. _tf хранит целые токены)
+      if (doc._tf.has(word)) {
+        tfVal = doc._tf.get(word);
+        idfVal = idf.get(word) || 1.2;
+        matchWeight = 1.0;
+      } else if (word.length <= 4) {
+        // Для коротких слов (<=4 букв) проверяем строго начало слова (чтобы «газ» не матчил «магазин», а «ток» — «протокол»)
+        for (const [docWord, count] of doc._tf.entries()) {
+          if (docWord.startsWith(word) && docWord.length <= word.length + 3) {
+            tfVal += count;
+          }
+        }
+        if (tfVal > 0) {
+          idfVal = idf.get(word) || 1.1;
+          matchWeight = 0.85;
+        }
+      } else if (stem.length >= 4 && doc._stemTf.has(stem)) {
+        // 2. Совпадение по стему для слов от 5 букв
+        tfVal = doc._stemTf.get(stem);
+        idfVal = idf.get("s:" + stem) || 1.0;
+        matchWeight = 0.75;
+      }
+
+      if (tfVal > 0) {
+        matchedWords += 1;
+        let termScore = idfVal * ((tfVal * (k1 + 1)) / (tfVal + k1 * dlNorm)) * matchWeight;
+        // Числовые нормативы (0,42, 15, 56-56-70) имеют повышенную значимость
+        if (/^\d/.test(word)) termScore *= 1.4;
+        // Совпадение в заголовке/бейдже усиливает релевантность
+        if (doc._titleSet && (doc._titleSet.has(word) || (stem.length >= 4 && doc._titleSet.has(stem)))) {
+          termScore *= 1.55;
+        }
+        score += termScore;
+      }
+    }
+
+    // Бонус за совпадение нескольких разных слов из вопроса в одном документе
+    if (matchedWords > 1) {
+      score *= 1 + (matchedWords - 1) * 0.25;
+    }
+
+    return { score, matchedWords };
+  }
 
   window.OTModules.initAiAssistant = function initAiAssistant({
     data,
@@ -47,6 +203,8 @@
     openPdfDoc
   }) {
     let knowledgeIndex = null;
+    let siteIdf = null;
+    let siteAvgDl = 1;
     const pdfIndexCache = new Map();
     let chatHistory = [];
     let isSending = false;
@@ -87,16 +245,17 @@
     }
 
     // -----------------------------------------------------------------------
-    // 1. СБОР БАЗЫ ЗНАНИЙ САЙТА (из window.SAFETY_DATA)
+    // 1. СБОР ПОЛНОЙ БАЗЫ ЗНАНИЙ САЙТА (из window.SAFETY_DATA) + BM25-ИНДЕКС
     // -----------------------------------------------------------------------
     function buildKnowledgeIndex() {
       const entries = [];
       if (!data) return entries;
 
-      // Профессии и все их разделы
+      // Профессии и все их разделы (включая КББ, Изменения ИОТ и Тренажёр СИЗ)
       (data.professions || []).forEach((p) => {
         entries.push({
           profId: p.id,
+          topicTag: "overview",
           badge: `${p.title} · Обзор`,
           btnLabel: `${p.title}`,
           title: `${p.title} (${p.department})`,
@@ -107,6 +266,7 @@
         if (p.ppe && p.ppe.length) {
           entries.push({
             profId: p.id,
+            topicTag: "ppe",
             badge: `${p.title} · СИЗ`,
             btnLabel: `${p.title}: СИЗ`,
             title: `Обязательные СИЗ (${p.title})`,
@@ -118,6 +278,7 @@
         (p.ppeConsequences || []).forEach((d) => {
           entries.push({
             profId: p.id,
+            topicTag: "ppe",
             badge: `${p.title} · СИЗ`,
             btnLabel: `${p.title}: СИЗ`,
             title: `СИЗ «${d.item}» — последствия неприменения`,
@@ -126,9 +287,25 @@
           });
         });
 
+        (p.ppeTrainer || []).forEach((tr) => {
+          const trainerText = (tr.options || [])
+            .map((o) => `${o.label}${o.correct ? " (Верно)" : ""}: ${o.note || ""}`)
+            .join(" ");
+          entries.push({
+            profId: p.id,
+            topicTag: "ppe",
+            badge: `${p.title} · Тренажёр СИЗ`,
+            btnLabel: `${p.title}: СИЗ`,
+            title: `Тренажёр СИЗ: ${tr.title}`,
+            text: trainerText,
+            action: () => openProfession(p, "ppe")
+          });
+        });
+
         if (p.risks && p.risks.length) {
           entries.push({
             profId: p.id,
+            topicTag: "risks",
             badge: `${p.title} · Риски`,
             btnLabel: `${p.title}: Риски`,
             title: `Ключевые опасности (${p.title})`,
@@ -140,6 +317,7 @@
         if (p.forbidden && p.forbidden.length) {
           entries.push({
             profId: p.id,
+            topicTag: "risks",
             badge: `${p.title} · Запреты`,
             btnLabel: `${p.title}: Запреты`,
             title: `Категорически запрещено (${p.title})`,
@@ -148,9 +326,36 @@
           });
         }
 
+        // Критические барьеры безопасности (КББ)
+        if (p.kbbNote || (p.kbbChecklist && p.kbbChecklist.length)) {
+          entries.push({
+            profId: p.id,
+            topicTag: "risks",
+            badge: `${p.title} · КББ`,
+            btnLabel: `${p.title}: КББ и риски`,
+            title: `Критические барьеры безопасности КББ (${p.title})`,
+            text: `${p.kbbNote || ""} ${(p.kbbChecklist || []).join("; ")}`.trim(),
+            action: () => openProfession(p, "risks")
+          });
+        }
+
+        // Изменения ИОТ (например, Изменения №1–5 к ИОТ БелАЗ)
+        (p.docChanges || []).forEach((chg) => {
+          entries.push({
+            profId: p.id,
+            topicTag: "docs",
+            badge: `${p.title} · Изменения ИОТ`,
+            btnLabel: `Изменения ИОТ (${p.title})`,
+            title: `${chg.num} (${p.iotNumber || p.title})`,
+            text: `${chg.summary || ""}${chg.status ? ` [${chg.status}]` : ""}`,
+            action: () => openProfession(p, "docs")
+          });
+        });
+
         (p.mistakes || []).forEach((m) => {
           entries.push({
             profId: p.id,
+            topicTag: "mistakes",
             badge: `${p.title} · Ошибки`,
             btnLabel: `${p.title}: Ошибки`,
             title: `Типовая ошибка: ${m.action}`,
@@ -162,6 +367,7 @@
         (p.emergencies || []).forEach((ec) => {
           entries.push({
             profId: p.id,
+            topicTag: "emergency",
             badge: `${p.title} · Аварии и ЧС`,
             btnLabel: `${p.title}: ЧС`,
             title: ec.title,
@@ -173,6 +379,7 @@
         if (p.checklist && p.checklist.length) {
           entries.push({
             profId: p.id,
+            topicTag: "checklist",
             badge: `${p.title} · Чек-лист`,
             btnLabel: `${p.title}: Чек-лист`,
             title: `Чек-лист перед сменой (${p.title})`,
@@ -186,6 +393,7 @@
       (data.briefingTypes || []).forEach((b) => {
         entries.push({
           profId: null,
+          topicTag: "overview",
           badge: "Виды инструктажей",
           btnLabel: "Виды инструктажей",
           title: `${b.name} инструктаж`,
@@ -199,6 +407,7 @@
         if (data.sosGuide.phones && data.sosGuide.phones.length) {
           entries.push({
             profId: null,
+            topicTag: "sos",
             badge: "SOS · Телефоны",
             btnLabel: "Открыть SOS",
             title: "Экстренные телефоны ЧерМК и 112",
@@ -209,6 +418,7 @@
         (data.sosGuide.cards || []).forEach((fa) => {
           entries.push({
             profId: null,
+            topicTag: "sos",
             badge: "SOS · Первая помощь",
             btnLabel: "SOS: Первая помощь",
             title: fa.title,
@@ -218,11 +428,24 @@
         });
       }
 
-      // Стандарты: трубы, сигналы, LOTO, БПСЖ
+      // Стандарты: знаки ГОСТ, трубы, сигналы, LOTO, 10 смертельных рисков, БПСЖ, Стоп-право
       if (data.safetyStandards) {
+        (data.safetyStandards.signs || []).forEach((sign) => {
+          entries.push({
+            profId: null,
+            topicTag: "signs",
+            badge: `Знаки безопасности · ${sign.code}`,
+            btnLabel: "Знаки безопасности",
+            title: `Знак ГОСТ: ${sign.title}`,
+            text: sign.text || "",
+            action: () => openSafetySectionTab && openSafetySectionTab("signs")
+          });
+        });
+
         (data.safetyStandards.pipes || []).forEach((pipe) => {
           entries.push({
             profId: null,
+            topicTag: "signs",
             badge: "Знаки и трубы",
             btnLabel: "Знаки и трубы",
             title: `Трубопровод: ${pipe.name}`,
@@ -234,6 +457,7 @@
         (data.safetyStandards.signals || []).forEach((sig) => {
           entries.push({
             profId: null,
+            topicTag: "signs",
             badge: "Сигналы в цеху",
             btnLabel: "Сигналы в цеху",
             title: sig.title,
@@ -245,6 +469,7 @@
         if (data.safetyStandards.lotoSteps && data.safetyStandards.lotoSteps.length) {
           entries.push({
             profId: null,
+            topicTag: "loto",
             badge: "Бирочная система (LOTO)",
             btnLabel: "Раздел LOTO",
             title: "Шаги бирочной системы (LOTO)",
@@ -255,14 +480,52 @@
           });
         }
 
+        (data.safetyStandards.lotoProfExamples || []).forEach((ex) => {
+          entries.push({
+            profId: ex.profId || null,
+            topicTag: "loto",
+            badge: "Бирочная система (LOTO)",
+            btnLabel: "Раздел LOTO",
+            title: `LOTO: ${ex.title}`,
+            text: ex.detail || "",
+            action: () => openSafetySectionTab && openSafetySectionTab("loto", ex.profId || null)
+          });
+        });
+
+        (data.safetyStandards.fatalRisksTop10 || []).forEach((fr) => {
+          entries.push({
+            profId: null,
+            topicTag: "bpszh",
+            badge: "10 смертельных рисков",
+            btnLabel: "10 смертельных рисков",
+            title: `Смертельный риск №${fr.num}: ${fr.title}`,
+            text: fr.rule || "",
+            action: () => openSafetySectionTab && openSafetySectionTab("bpszh")
+          });
+        });
+
         (data.safetyStandards.bpszhRules || []).forEach((rule) => {
           entries.push({
             profId: null,
+            topicTag: "bpszh",
             badge: `БПСЖ · ${rule.tag}`,
             btnLabel: "Правила БПСЖ",
             title: `БПСЖ ${rule.num}: ${rule.title}`,
             text: `${rule.rule} (${rule.profs})`,
             action: () => openSafetySectionTab && openSafetySectionTab("bpszh")
+          });
+        });
+
+        (data.safetyStandards.stopRightCases || []).forEach((sc) => {
+          const correctOpt = (sc.options || [])[sc.correctIndex] || "";
+          entries.push({
+            profId: null,
+            topicTag: "stop",
+            badge: `Стоп-право · ${sc.profTag}`,
+            btnLabel: "Кейсы «Стоп-право»",
+            title: `Стоп-право (${sc.profTag})`,
+            text: `${sc.question || ""} Верное действие: ${correctOpt}. ${sc.explanation || ""}`.trim(),
+            action: () => openSafetySectionTab && openSafetySectionTab("loto")
           });
         });
       }
@@ -271,6 +534,7 @@
       (data.glossary || []).forEach((g) => {
         entries.push({
           profId: null,
+          topicTag: "glossary",
           badge: "Глоссарий",
           btnLabel: `Глоссарий: ${g.term}`,
           title: g.term,
@@ -279,68 +543,83 @@
         });
       });
 
-      // Подготавливаем нижний регистр один раз для быстрого поиска
+      // Подготавливаем BM25-статистику один раз для быстрого и точного ранжирования
       entries.forEach((e) => {
-        e._haystack = `${e.badge} ${e.title} ${e.text}`.toLowerCase();
-        e._titleLow = `${e.badge} ${e.title}`.toLowerCase();
+        const titleCombined = `${e.badge} ${e.title}`;
+        const fullCombined = `${titleCombined} ${e.text}`;
+        const stats = buildDocStats(fullCombined, titleCombined);
+        e._tf = stats.tf;
+        e._stemTf = stats.stemTf;
+        e._titleSet = stats.titleSet;
+        e._len = stats.len;
       });
+
+      const idfInfo = buildIdfTable(entries);
+      siteIdf = idfInfo.idf;
+      siteAvgDl = idfInfo.avgdl;
 
       return entries;
     }
 
-    // Разбиваем вопрос на значимые слова и корни для нечёткого поиска по русским окончаниям
+    // Разбиваем вопрос на уникальные значимые слова и стемы
     function extractQueryTokens(query) {
-      const cleaned = String(query || "")
-        .toLowerCase()
-        .replace(/[^a-zа-яё0-9.-]+/gi, " ")
-        .trim();
-      const rawWords = cleaned.split(/\s+/).filter((w) => {
-        if (STOP_WORDS.has(w)) return false;
-        // Одиночные цифры (вроде "3" в "3 + 3 * 3") не используем для поиска по инструкциям
-        if (/^\d$/.test(w)) return false;
-        return w.length >= 2;
-      });
-      return rawWords.map((w) => {
-        // Простая обрезка русских окончаний для слов от 5 букв (например, "сталевару" -> "сталев")
-        const stem = w.length >= 7 ? w.slice(0, -2) : w.length >= 5 ? w.slice(0, -1) : w;
-        return { word: w, stem };
-      });
+      const words = tokenizeText(query);
+      const seen = new Set();
+      const result = [];
+      for (const w of words) {
+        if (seen.has(w)) continue;
+        seen.add(w);
+        result.push({ word: w, stem: stemWord(w) });
+      }
+      return result;
     }
 
-    // Ищем самые подходящие фрагменты базы знаний под вопрос пользователя
-    function findRelevantEntries(query, limit = 7) {
+    // Определяет целевые профессии по точным регулярным выражениям (без ложных подстрочных срабатываний)
+    function detectTargetProfIds(query) {
+      const text = String(query || "");
+      const detected = [];
+      for (const profId of ALL_PROF_IDS) {
+        if (PROF_PATTERNS[profId].test(text)) {
+          detected.push(profId);
+        }
+      }
+      return detected;
+    }
+
+    // Ищем самые подходящие фрагменты базы знаний под вопрос пользователя (BM25 + строгая изоляция профессий)
+    function findRelevantEntries(query, limit = 5, preDetectedProfs = null) {
       if (!knowledgeIndex) knowledgeIndex = buildKnowledgeIndex();
       const tokens = extractQueryTokens(query);
-      const curProf = typeof getCurrentProfession === "function" ? getCurrentProfession() : null;
-
       if (!tokens.length) return [];
+
+      const detectedProfs = Array.isArray(preDetectedProfs) ? preDetectedProfs : detectTargetProfIds(query);
+      const curProf = typeof getCurrentProfession === "function" ? getCurrentProfession() : null;
+      const curProfId = curProf ? curProf.id : null;
 
       const scored = [];
       for (const entry of knowledgeIndex) {
-        let score = 0;
-        let matchedWords = 0;
-        for (const { word, stem } of tokens) {
-          if (entry._titleLow.includes(word)) {
-            score += 6;
-            matchedWords += 1;
-          } else if (stem.length >= 4 && entry._titleLow.includes(stem)) {
-            score += 4;
-            matchedWords += 1;
-          } else if (entry._haystack.includes(word)) {
-            score += 3;
-            matchedWords += 1;
-          } else if (stem.length >= 4 && entry._haystack.includes(stem)) {
-            score += 2;
-            matchedWords += 1;
-          }
+        // Строгая изоляция: если в вопросе явно указана профессия, записи ДРУГИХ профессий не попадают в выдачу
+        if (detectedProfs.length > 0 && entry.profId !== null && !detectedProfs.includes(entry.profId)) {
+          continue;
         }
+
+        const { score: rawScore, matchedWords } = computeBm25(entry, tokens, siteIdf, siteAvgDl);
         if (matchedWords === 0) continue;
-        score += (matchedWords - 1) * 4;
-        // Небольшой приоритет текущей открытой профессии, если уже есть совпадения
-        if (curProf && entry.profId === curProf.id) {
-          score += 2;
+
+        let score = rawScore;
+        // Приоритет открытой профессии даём только если в вопросе не указана другая профессия
+        if (curProfId && entry.profId === curProfId && (detectedProfs.length === 0 || detectedProfs.includes(curProfId))) {
+          score *= 1.15;
         }
-        scored.push({ entry: { ...entry, _score: score, _matchedWords: matchedWords }, score });
+        // Небольшой приоритет явно запрошенным профессиям
+        if (detectedProfs.length > 0 && entry.profId && detectedProfs.includes(entry.profId)) {
+          score *= 1.2;
+        }
+
+        scored.push({
+          entry: { ...entry, _score: score, _matchedWords: matchedWords },
+          score
+        });
       }
 
       scored.sort((a, b) => b.score - a.score);
@@ -348,19 +627,8 @@
     }
 
     // -----------------------------------------------------------------------
-    // 1.5. ЛЕНИВАЯ ЗАГРУЗКА И ПОИСК ПО ОФИЦИАЛЬНЫМ PDF-ИНСТРУКЦИЯМ (15 ИОТ)
+    // 1.5. ЛЕНИВАЯ ЗАГРУЗКА И BM25-ПОИСК ПО ОФИЦИАЛЬНЫМ PDF-ИНСТРУКЦИЯМ (15 ИОТ)
     // -----------------------------------------------------------------------
-    function detectTargetProfIds(query) {
-      const low = String(query || "").toLowerCase();
-      const detected = [];
-      for (const profId of ALL_PROF_IDS) {
-        if (PROF_KEYWORDS[profId].some((kw) => low.includes(kw))) {
-          detected.push(profId);
-        }
-      }
-      return detected;
-    }
-
     // Подгружает лёгкий JSON-индекс конкретной профессии один раз и кэширует в памяти
     async function loadPdfIndex(profId) {
       if (pdfIndexCache.has(profId)) return pdfIndexCache.get(profId);
@@ -373,14 +641,22 @@
         const json = await res.json();
         const docs = Array.isArray(json.docs) ? json.docs : [];
         const chunks = Array.isArray(json.chunks)
-          ? json.chunks.map((c) => ({
-              docIdx: c[0],
-              page: c[1],
-              text: c[2],
-              _low: String(c[2] || "").toLowerCase()
-            }))
+          ? json.chunks.map((c) => {
+              const docTitle = (docs[c[0]] && docs[c[0]].t) || "";
+              const stats = buildDocStats(c[2], docTitle);
+              return {
+                docIdx: c[0],
+                page: c[1],
+                text: c[2],
+                _tf: stats.tf,
+                _stemTf: stats.stemTf,
+                _titleSet: stats.titleSet,
+                _len: stats.len
+              };
+            })
           : [];
-        const parsed = { profId, docs, chunks };
+        const idfInfo = buildIdfTable(chunks);
+        const parsed = { profId, docs, chunks, idf: idfInfo.idf, avgdl: idfInfo.avgdl };
         pdfIndexCache.set(profId, parsed);
         return parsed;
       } catch {
@@ -388,44 +664,38 @@
       }
     }
 
-    // Ищет самые точные фрагменты внутри уже загруженных PDF-индексов
-    function scorePdfIndexes(indexes, tokens, curProfId, limit = 5) {
+    // Ищет самые точные фрагменты внутри уже загруженных PDF-индексов с помощью BM25
+    function scorePdfIndexes(indexes, tokens, curProfId, detectedProfs = [], limit = 5) {
       if (!tokens.length) return [];
       const scored = [];
 
       for (const idx of indexes) {
         if (!idx || !idx.chunks.length) continue;
+        // Строгая изоляция: не оцениваем PDF других профессий, если в вопросе указана конкретная
+        if (detectedProfs.length > 0 && !detectedProfs.includes(idx.profId)) continue;
+
         for (const ch of idx.chunks) {
-          let score = 0;
-          let distinctMatched = 0;
+          const { score: rawScore, matchedWords } = computeBm25(ch, tokens, idx.idf, idx.avgdl);
+          if (matchedWords === 0) continue;
 
-          for (const { word, stem } of tokens) {
-            if (ch._low.includes(word)) {
-              score += /^\d/.test(word) ? 8 : 5;
-              distinctMatched += 1;
-            } else if (stem.length >= 3 && ch._low.includes(stem)) {
-              score += 3;
-              distinctMatched += 1;
-            }
+          let score = rawScore;
+          if (curProfId && idx.profId === curProfId && (detectedProfs.length === 0 || detectedProfs.includes(curProfId))) {
+            score *= 1.15;
           }
-
-          if (distinctMatched === 0) continue;
-          // Большой бонус, если в одном абзаце совпали сразу несколько разных слов из вопроса
-          score += (distinctMatched - 1) * 6;
-          if (curProfId && idx.profId === curProfId) score += 2;
 
           const doc = idx.docs[ch.docIdx];
           if (!doc) continue;
 
           scored.push({
             score,
-            distinctMatched,
+            matchedWords,
             entry: {
               profId: idx.profId,
+              topicTag: "docs",
               isPdf: true,
               pdfPage: ch.page,
               _score: score,
-              _matchedWords: distinctMatched,
+              _matchedWords: matchedWords,
               badge: `PDF · ${doc.t} · стр. ${ch.page}`,
               btnLabel: `${doc.t.split(" ").slice(0, 3).join(" ")} (стр. ${ch.page})`,
               title: `${doc.t}, стр. ${ch.page}`,
@@ -451,74 +721,169 @@
       return picked;
     }
 
-    async function findRelevantPdfEntries(query, limit = 5) {
+    async function findRelevantPdfEntries(query, limit = 5, preDetectedProfs = null) {
       const tokens = extractQueryTokens(query);
       if (!tokens.length) return [];
 
       const curProf = typeof getCurrentProfession === "function" ? getCurrentProfession() : null;
       const curProfId = curProf ? curProf.id : null;
-      const detected = detectTargetProfIds(query);
+      const detected = Array.isArray(preDetectedProfs) ? preDetectedProfs : detectTargetProfIds(query);
 
-      // Сначала определяем приоритетные профессии, чтобы не качать лишние файлы
-      let firstWaveIds;
-      if (detected.length) {
-        firstWaveIds = detected;
-      } else if (curProfId) {
-        firstWaveIds = [curProfId];
-      } else {
-        firstWaveIds = ALL_PROF_IDS;
+      // Если профессия явно указана в вопросе — ищем СТРОГО в её PDF-индексах
+      if (detected.length > 0) {
+        const targetIndexes = await Promise.all(detected.map((id) => loadPdfIndex(id)));
+        return scorePdfIndexes(targetIndexes, tokens, curProfId, detected, limit);
       }
 
+      // Если профессия не указана: сначала ищем в текущей открытой, при нехватке совпадений — по всем
+      const firstWaveIds = curProfId ? [curProfId] : ALL_PROF_IDS;
       const firstIndexes = await Promise.all(firstWaveIds.map((id) => loadPdfIndex(id)));
-      let results = scorePdfIndexes(firstIndexes, tokens, curProfId, limit);
+      let results = scorePdfIndexes(firstIndexes, tokens, curProfId, [], limit);
 
-      // Если искали только в текущей профессии и совпадений мало — расширяем поиск на все PDF
       if (results.length < 2 && firstWaveIds.length < ALL_PROF_IDS.length) {
         const restIds = ALL_PROF_IDS.filter((id) => !firstWaveIds.includes(id));
         const restIndexes = await Promise.all(restIds.map((id) => loadPdfIndex(id)));
-        results = scorePdfIndexes([...firstIndexes, ...restIndexes], tokens, curProfId, limit);
+        results = scorePdfIndexes([...firstIndexes, ...restIndexes], tokens, curProfId, [], limit);
       }
 
       return results;
     }
 
-    // Оставляем под ответом ИИ ТОЛЬКО те кнопки-источники, которые реально относятся к ответу
-    function filterSourcesForReply(matchedPdf, matchedSite, replyText) {
-      const replyLow = String(replyText || "").toLowerCase();
+    // Определяет, является ли ответ бота отказом по оффтопу или коротким приветствием (тогда 0 кнопок!)
+    function isRefusalOrGreeting(replyText) {
+      const low = normalizeText(replyText).trim();
+      if (!low) return true;
+
+      const refusalPhrases = [
+        "по посторонним темам помочь не могу",
+        "помощник только по охране труда",
+        "задайте вопрос про сиз",
+        "не относится к охране труда",
+        "выходит за рамки охраны труда",
+        "не могу помочь с посторонн"
+      ];
+      if (refusalPhrases.some((ph) => low.includes(ph))) return true;
+
+      // Короткое приветствие без фактов по ОТ
+      if (
+        low.length < 280 &&
+        /^(здравствуйте|привет|добрый\s+(?:день|вечер)|доброе\s+утро)/.test(low) &&
+        /(чем могу помочь|спросите про|задайте вопрос)/.test(low)
+      ) {
+        return true;
+      }
+
+      return false;
+    }
+
+    // Улучшенный fallback-фильтр на случай, если модель не вернула строку `SOURCES: ...`
+    function filterSourcesFallback(matchedPdf, matchedSite, replyText, detectedProfs = []) {
+      const replyLow = normalizeText(replyText);
+      const replyTokens = new Set(tokenizeText(replyLow));
+      const replyStems = new Set([...replyTokens].filter((w) => w.length >= 4).map(stemWord));
       const picked = [];
 
-      // 1. PDF-кнопки: показываем, если в ответе упомянута эта страница, ИЛИ совпало >= 2 слов из вопроса и ответ по теме ИОТ
+      const bestPdfScore = matchedPdf.length ? matchedPdf[0]._score || 0 : 0;
+      const bestSiteScore = matchedSite.length ? matchedSite[0]._score || 0 : 0;
+
+      // 1. PDF-кнопки: страница упомянута напрямую ИЛИ сильный относительный скор (>=65% от лучшего) + упоминание ИОТ
       for (const pdf of matchedPdf) {
+        if (detectedProfs.length > 0 && pdf.profId && !detectedProfs.includes(pdf.profId)) continue;
+
         const pageMentioned =
           pdf.pdfPage &&
-          new RegExp(`(?:стр\\.?|страниц[а-я]*)\\s*${pdf.pdfPage}\\b`, "i").test(replyLow);
-        const strongMatch = (pdf._matchedWords || 0) >= 2 && (pdf._score || 0) >= 12;
+          new RegExp(`(?:стр\\.?|страниц[а-я]*)\\s*${pdf.pdfPage}(?:$|[^0-9])`, "i").test(replyLow);
+        const strongRelative =
+          bestPdfScore > 0 &&
+          (pdf._score || 0) >= bestPdfScore * 0.65 &&
+          (pdf._matchedWords || 0) >= 2 &&
+          (pdf._score || 0) >= 4;
         const replyMentionsDoc =
           replyLow.includes("иот") ||
           replyLow.includes("инструкц") ||
           replyLow.includes("карт") ||
-          (pdf.btnLabel && replyLow.includes(pdf.btnLabel.split(" ")[0].toLowerCase()));
+          (pdf.btnLabel && replyLow.includes(normalizeText(pdf.btnLabel.split(" ")[0])));
 
-        if (pageMentioned || (strongMatch && replyMentionsDoc)) {
+        if (pageMentioned || (strongRelative && replyMentionsDoc)) {
           picked.push(pdf);
         }
         if (picked.length >= 2) break;
       }
 
-      // 2. Кнопки разделов сайта: показываем только при уверенном совпадении с вопросом и ответом
+      // 2. Разделы сайта: требуем высокий относительный скор (>=65% от лучшего) и >=2 уникальных значимых слова в ответе
       for (const site of matchedSite) {
-        const strongSite = (site._score || 0) >= 6;
-        const titleWords = extractQueryTokens(`${site.badge} ${site.title}`);
-        const mentionedInReply = titleWords.some(
-          ({ stem }) => stem.length >= 4 && replyLow.includes(stem)
+        if (detectedProfs.length > 0 && site.profId && !detectedProfs.includes(site.profId)) continue;
+        if (bestSiteScore <= 0 || (site._score || 0) < bestSiteScore * 0.65 || (site._score || 0) < 3) {
+          continue;
+        }
+
+        const candidateWords = extractQueryTokens(`${site.title} ${site.text.slice(0, 180)}`).filter(
+          ({ word, stem }) => !TITLE_STOP_WORDS.has(word) && !TITLE_STOP_WORDS.has(stem)
         );
-        if (strongSite && mentionedInReply) {
+        let uniqueHits = 0;
+        for (const { word, stem } of candidateWords) {
+          if (replyTokens.has(word) || (stem.length >= 4 && replyStems.has(stem))) {
+            uniqueHits += 1;
+            if (uniqueHits >= 2) break;
+          }
+        }
+
+        if (uniqueHits >= 2) {
           picked.push(site);
         }
         if (picked.length >= 3) break;
       }
 
-      return picked;
+      return picked.slice(0, 3);
+    }
+
+    // Разбирает ответ ИИ: вырезает техническую строку `SOURCES: ...` и подбирает строго релевантные кнопки
+    function parseReplyAndSources(rawReply, candidateSources, matchedPdf, matchedSite, detectedProfs = []) {
+      let text = String(rawReply || "").trim();
+      let parsedSourceSpec = null;
+
+      // Ищем строку SOURCES: ... (или [[SRC: ...]]) в тексте ответа и полностью вырезаем её
+      const sourceLineRe = /(?:^|\r?\n)\s*(?:\[\[SRC:\s*([^\]]+)\]\]|SOURCES\s*:\s*([^\r\n]+))\s*(?=\r?\n|$)/gi;
+      text = text
+        .replace(sourceLineRe, (_, bracketVal, plainVal) => {
+          parsedSourceSpec = String(bracketVal || plainVal || "").trim();
+          return "";
+        })
+        .trim();
+
+      // 1. Жёсткая защита: при отказе по оффтопу или приветствии НИКОГДА не показываем кнопки
+      if (isRefusalOrGreeting(text)) {
+        return { cleanReply: text, sources: [] };
+      }
+
+      // 2. Если модель вернула строку `SOURCES: ...`, используем строго её выбор
+      if (parsedSourceSpec !== null) {
+        if (/^(?:none|нет|пусто|0|-|—)$/i.test(parsedSourceSpec)) {
+          return { cleanReply: text, sources: [] };
+        }
+        const nums = parsedSourceSpec.match(/\d+/g) || [];
+        const usedIdx = new Set();
+        const selected = [];
+        for (const numStr of nums) {
+          const idx = Number(numStr) - 1;
+          if (!Number.isInteger(idx) || idx < 0 || idx >= candidateSources.length) continue;
+          if (usedIdx.has(idx)) continue;
+          usedIdx.add(idx);
+
+          const src = candidateSources[idx];
+          // Дополнительная страховка изоляции профессий
+          if (detectedProfs.length > 0 && src.profId && !detectedProfs.includes(src.profId)) {
+            continue;
+          }
+          selected.push(src);
+          if (selected.length >= 3) break;
+        }
+        return { cleanReply: text, sources: selected };
+      }
+
+      // 3. Если модель забыла строку SOURCES — включаем строгий fallback-фильтр
+      const fallbackSources = filterSourcesFallback(matchedPdf, matchedSite, text, detectedProfs);
+      return { cleanReply: text, sources: fallbackSources };
     }
 
     // -----------------------------------------------------------------------
@@ -671,6 +1036,10 @@
     // Безопасное и красивое форматирование ответа от ИИ (сначала экранируем весь HTML!)
     function formatRichText(rawText) {
       let cleaned = String(rawText || "").trim();
+      // Вырезаем техническую строку SOURCES / [[SRC:...]], если она попала в текст
+      cleaned = cleaned
+        .replace(/(?:^|\r?\n)\s*(?:\[\[SRC:[^\]]*\]\]|SOURCES\s*:[^\r\n]*)\s*(?=\r?\n|$)/gi, "")
+        .trim();
       // Убираем технические теги контекста вроде [S5], [PDF-1], [PDF-1, стр. 146], если модель их повторила
       cleaned = cleaned
         .replace(/\s*\[(?:PDF-\d+|S\d+)(?:,\s*([^\]]+))?\]/gi, (_, extra) => (extra ? ` (${extra.trim()})` : ""))
@@ -883,23 +1252,23 @@
       // Показываем индикатор сразу, пока идёт поиск по сайту, PDF-инструкциям и запрос к ИИ
       const typingEl = showTypingIndicator();
 
-      // 1. Находим релевантные разделы на сайте и точные выдержки в официальных PDF-инструкциях
-      const matchedSite = findRelevantEntries(question, 5);
-      const matchedPdf = await findRelevantPdfEntries(question, 5);
+      // 1. Один раз определяем целевую профессию и ищем релевантные разделы сайта и PDF-инструкций через BM25
+      const detectedProfs = detectTargetProfIds(question);
+      const matchedSite = findRelevantEntries(question, 5, detectedProfs);
+      const matchedPdf = await findRelevantPdfEntries(question, 5, detectedProfs);
       const combinedSources = [...matchedPdf.slice(0, 2), ...matchedSite.slice(0, 2)];
 
+      // Единый пронумерованный список кандидатов [1]..[N] для протокола SOURCES в ответе ИИ
+      const candidateSources = [...matchedSite, ...matchedPdf];
       const contextBlocks = [];
+      let numCursor = 1;
       if (matchedSite.length) {
-        contextBlocks.push(
-          "=== Краткие разделы сайта ===\n" +
-            matchedSite.map((m) => `• (${m.badge}) ${m.title}: ${m.text}`).join("\n")
-        );
+        const siteLines = matchedSite.map((m) => `[${numCursor++}] (${m.badge}) ${m.title}: ${m.text}`);
+        contextBlocks.push("=== Краткие разделы сайта ===\n" + siteLines.join("\n"));
       }
       if (matchedPdf.length) {
-        contextBlocks.push(
-          "=== Выдержки из официальных PDF-инструкций ИОТ ===\n" +
-            matchedPdf.map((m) => `• (${m.badge}): ${m.text}`).join("\n")
-        );
+        const pdfLines = matchedPdf.map((m) => `[${numCursor++}] (${m.badge}): ${m.text}`);
+        contextBlocks.push("=== Выдержки из официальных PDF-инструкций ИОТ ===\n" + pdfLines.join("\n"));
       }
       const contextText = contextBlocks.join("\n\n");
 
@@ -958,12 +1327,18 @@
             payload.error || `Не удалось связаться с сервером ИИ (код ${res.status}).`;
           appendMessage("bot", errText, { sources: combinedSources, isError: true });
         } else {
+          const { cleanReply, sources: relevantSources } = parseReplyAndSources(
+            payload.reply,
+            candidateSources,
+            matchedPdf,
+            matchedSite,
+            detectedProfs
+          );
           chatHistory.push({ role: "user", text: question });
-          chatHistory.push({ role: "model", text: payload.reply });
+          chatHistory.push({ role: "model", text: cleanReply });
           if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
 
-          const relevantSources = filterSourcesForReply(matchedPdf, matchedSite, payload.reply);
-          appendMessage("bot", payload.reply, { sources: relevantSources });
+          appendMessage("bot", cleanReply, { sources: relevantSources });
         }
       } catch (err) {
         typingEl.remove();
@@ -1090,7 +1465,15 @@
       openAiAssistant: () => toggleChat(true),
       closeAiAssistant: () => toggleChat(false),
       refreshAiAdminUI: syncAdminAccess,
-      preloadPdfIndex: (profId) => (profId ? loadPdfIndex(profId) : Promise.resolve(null))
+      preloadPdfIndex: (profId) => (profId ? loadPdfIndex(profId) : Promise.resolve(null)),
+      _debug: {
+        detectTargetProfIds,
+        findRelevantEntries,
+        findRelevantPdfEntries,
+        isRefusalOrGreeting,
+        parseReplyAndSources,
+        filterSourcesFallback
+      }
     };
   };
 })();
