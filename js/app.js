@@ -561,6 +561,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const dashReadyBadge = document.getElementById("dashReadyBadge");
   const dashProgressFill = document.getElementById("dashProgressFill");
   const dashTestStatus = document.getElementById("dashTestStatus");
+  const dashMetricsGrid = document.getElementById("dashMetricsGrid");
+  const dashSignsMetric = document.getElementById("dashSignsMetric");
+  const dashSignsStatus = document.getElementById("dashSignsStatus");
   const dashTrainerStatus = document.getElementById("dashTrainerStatus");
   const dashChecksCount = document.getElementById("dashChecksCount");
   const dashJournalMini = document.getElementById("dashJournalMini");
@@ -571,6 +574,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const dashNextStepIco = document.getElementById("dashNextStepIco");
   const DASH_STEP_ICONS = {
     trainer: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    signs_trainer: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
     quiz: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><polyline points="9 14 11 16 15 12"/></svg>',
     checklist: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
     done: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
@@ -897,9 +901,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const examInfo = getExamCycleInfo(accProg, prof.id);
     const testPassed = examInfo.passed;
     const trainerPassed = Boolean(accProg.passedTrainers && accProg.passedTrainers[prof.id]);
-    // Готовность = среднее трёх модулей: чек-лист, тренажёр СИЗ и тест
+    const signsTrainerPassed = Boolean(accProg.passedSignsTrainer);
+    // Готовность = среднее четырёх модулей: чек-лист, тренажёр СИЗ, тренажёр знаков и LOTO, экзамен
     const pct = Math.round(
-      ((doneChecks / Math.max(1, totalChecks) + (trainerPassed ? 1 : 0) + (testPassed ? 1 : 0)) / 3) * 100
+      ((doneChecks / Math.max(1, totalChecks) + (trainerPassed ? 1 : 0) + (signsTrainerPassed ? 1 : 0) + (testPassed ? 1 : 0)) / 4) * 100
     );
     const myRecords = getJournalHistory().filter((it) =>
       it.accountId ? it.accountId === acc.id && it.profId === prof.id : it.prof === prof.title
@@ -912,6 +917,7 @@ document.addEventListener("DOMContentLoaded", () => {
       testPassed,
       examInfo,
       trainerPassed,
+      signsTrainerPassed,
       pct,
       myProtocols,
       lastRecord: myRecords[0] || null
@@ -1077,7 +1083,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Живой дашборд статуса обучения: скрыт для гостя, персонализирован под роль и специальность после входа
   function setDashboardMetricLabels(l1, l2, l3, openBtnLong, openBtnShort, ariaLabels = null) {
-    const tiles = heroDashboard ? heroDashboard.querySelectorAll(".dash-metric") : [];
+    const tiles = heroDashboard ? heroDashboard.querySelectorAll(".dash-metric:not(.dash-metric-signs)") : [];
     const texts = [l1, l2, l3];
     tiles.forEach((tile, idx) => {
       const lbl = tile.querySelector(":scope > span:last-child");
@@ -1137,6 +1143,8 @@ document.addEventListener("DOMContentLoaded", () => {
           "Открыть профиль администратора: Всего аккаунтов"
         ]
       );
+      if (dashSignsMetric) dashSignsMetric.hidden = true;
+      if (dashMetricsGrid) dashMetricsGrid.classList.remove("has-4-metrics");
       if (dashTitleLine) dashTitleLine.textContent = "Администрирование";
       dashProfTitle.textContent = "Панель администратора";
       if (dashProfEmblem) {
@@ -1183,6 +1191,8 @@ document.addEventListener("DOMContentLoaded", () => {
         ]
       );
 
+      if (dashSignsMetric) dashSignsMetric.hidden = true;
+      if (dashMetricsGrid) dashMetricsGrid.classList.remove("has-4-metrics");
       if (dashTitleLine) dashTitleLine.textContent = role === "ot" ? "Контроль ОТиПБ" : "Контроль участка";
       dashProfTitle.textContent = role === "ot" ? "Охрана труда и промбезопасность" : `Мастер: ${cleanProfName}`;
       if (dashProfEmblem) {
@@ -1209,7 +1219,9 @@ document.addEventListener("DOMContentLoaded", () => {
       dashChecksCount.textContent = approved ? `${scopedWorkers.length - readyCount} не доп.` : "—";
 
       if (!approved) {
-        dashNextStep.hidden = false;
+        if (dashSignsMetric) dashSignsMetric.hidden = false;
+    if (dashMetricsGrid) dashMetricsGrid.classList.add("has-4-metrics");
+    dashNextStep.hidden = false;
         dashNextStepLong.textContent = "Аккаунт ждёт одобрения администратора — открыть профиль →";
         dashNextStepShort.textContent = "Ожидает одобрения →";
         dashNextStepIco.innerHTML = DASH_STEP_ICONS.checklist;
@@ -1223,6 +1235,8 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    if (dashSignsMetric) dashSignsMetric.hidden = false;
+    if (dashMetricsGrid) dashMetricsGrid.classList.add("has-4-metrics");
     dashNextStep.hidden = false;
     if (dashTitleLine) dashTitleLine.textContent = "Статус обучения";
     if (dashIotFlag) dashIotFlag.hidden = false;
@@ -1252,6 +1266,7 @@ document.addEventListener("DOMContentLoaded", () => {
     dashReadyBadge.textContent = `${status.pct}%`;
     dashProgressFill.style.width = `${status.pct}%`;
     dashTrainerStatus.textContent = status.trainerPassed ? "Пройден" : "Не пройден";
+    if (dashSignsStatus) dashSignsStatus.textContent = status.signsTrainerPassed ? "Пройден" : "Не пройден";
     dashTestStatus.textContent = status.testPassed
       ? `Сдан (${status.examInfo.daysLeft} дн.)`
       : status.examInfo.expired
@@ -1268,6 +1283,12 @@ document.addEventListener("DOMContentLoaded", () => {
       dashNextStepShort.textContent = "Тренажёр СИЗ \u2192";
       dashNextStepIco.innerHTML = DASH_STEP_ICONS.trainer;
       dashNextStep.dataset.sec = "trainer";
+      dashNextStep.classList.remove("is-done");
+    } else if (!status.signsTrainerPassed) {
+      dashNextStepLong.textContent = "Следующий шаг: пройдите тренажёр знаков и LOTO \u2192";
+      dashNextStepShort.textContent = "Знаки и LOTO \u2192";
+      dashNextStepIco.innerHTML = DASH_STEP_ICONS.signs_trainer;
+      dashNextStep.dataset.sec = "signs_trainer";
       dashNextStep.classList.remove("is-done");
     } else if (!status.testPassed) {
       dashNextStepLong.textContent = status.examInfo.expired
@@ -1782,10 +1803,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=226`;
+      return `${prof.briefingVideos[briefingId]}?v=227`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=226";
+      return "media/videos/vvodny.mp4?v=227";
     }
     return null;
   }
@@ -1995,7 +2016,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=226`;
+        const imgPath = `media/ppe/${key}.webp?v=227`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -4786,7 +4807,8 @@ document.addEventListener("DOMContentLoaded", () => {
           saveProgress,
           onProgressUpdated: () => {
             updateHomeDashboard();
-            updateAccountUi();
+            updateAccountUI();
+            updateSidebarBadges();
           }
         })
       : null;

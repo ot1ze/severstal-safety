@@ -1610,3 +1610,16 @@ html.workshop-mode .theme-mode-btn.active {
   background: #0f172a;
   color: #ffffff;
 }
+
+/* 9.4 Сетка 2×2 для 4 плиток статуса обучения работника (СИЗ + Знаки/LOTO + Экзамен + Чек-лист) */
+.hero-dashboard .dash-metrics.has-4-metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .hero-dashboard .dash-metrics.has-4-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+}

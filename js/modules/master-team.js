@@ -345,6 +345,10 @@
                   <span class="team-pill ${st.trainerPassed ? "is-ok" : "is-bad"}">${st.trainerPassed ? "Пройден" : "Не пройден"}</span>
                 </div>
                 <div class="team-metric-cell">
+                  <span class="team-metric-lbl">Знаки и LOTO</span>
+                  <span class="team-pill ${st.signsTrainerPassed ? "is-ok" : "is-bad"}">${st.signsTrainerPassed ? "Пройден" : "Не пройден"}</span>
+                </div>
+                <div class="team-metric-cell">
                   <span class="team-metric-lbl">Экзамен (30 дн.)</span>
                   <div>${examHtml}</div>
                 </div>
