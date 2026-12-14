@@ -115,7 +115,7 @@
           type: "sign",
           badge: "Раунд: Знак ГОСТ",
           question: "Что означает этот знак безопасности?",
-          img: correctSign.img ? `${correctSign.img}?v=251` : "",
+          img: correctSign.img ? `${correctSign.img}?v=252` : "",
           explanation: correctSign.text || "",
           options
         });
