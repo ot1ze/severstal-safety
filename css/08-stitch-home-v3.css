@@ -1185,11 +1185,12 @@ html.workshop-mode .dash-next-step {
    14. УЛУЧШЕНИЯ ГЛАВНОЙ V3 (Вариант A для Hero, «О портале» 3×2, цвет карточек)
    ========================================================================= */
 
-/* Hero слева: текст чуть выше + аккуратные стеклянные плашки преимуществ внизу */
+/* Hero слева: выравниваем содержимое компактно по вертикальному центру без растягивания пробелами */
 .hero-main {
-  justify-content: space-between;
-  padding-top: 6px;
-  padding-bottom: 4px;
+  justify-content: center;
+  gap: 18px;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .hero-highlights {
