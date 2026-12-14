@@ -842,10 +842,10 @@ html.workshop-mode .ai-chat-panel {
     white-space: nowrap;
   }
 
-  /* Липкая кнопка выбора разделов (1 из 4 разрешённых blur-элементов) */
+  /* Липкая кнопка выбора разделов (отступ сверху = высота шапки ~77px + зазор 5px, чтобы не уезжала под шапку) */
   .mobile-drawer-bar {
     position: sticky;
-    top: 62px;
+    top: 82px;
     z-index: 25;
     margin-bottom: 14px;
   }
@@ -1013,7 +1013,7 @@ html.workshop-mode .ai-chat-panel {
 }
 
 @media (max-width: 720px) {
-  /* Верхний бар профессии: 2 равные кнопки в ряд (Все профессии | Ссылка) */
+  /* Верхний бар профессии: «Все профессии» сверху на всю ширину, а «Гид по профессии» и «Ссылка» в одну строку */
   .top-nav {
     margin-bottom: 14px;
   }
@@ -1025,16 +1025,25 @@ html.workshop-mode .ai-chat-panel {
     width: 100%;
   }
 
+  .top-nav-left .btn-back {
+    grid-column: auto;
+  }
+
+  /* Когда видна кнопка «? Гид по профессии», делаем 1-й строкой «Все профессии», а 2-й — «Гид» + «Ссылка» в один ряд */
+  .top-nav-left:has(#restartProfOnboardingBtn:not([hidden])) {
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+  }
+
+  .top-nav-left:has(#restartProfOnboardingBtn:not([hidden])) .btn-back {
+    grid-column: 1 / -1;
+  }
+
   .top-nav .btn-secondary {
     width: 100%;
     justify-content: center;
     padding: 8px 10px;
     min-height: 44px;
-  }
-
-  /* Если видна 3-я кнопка «? Гид по профессии», растягиваем её на всю ширину */
-  #restartProfOnboardingBtn:not([hidden]) {
-    grid-column: 1 / -1;
+    white-space: nowrap;
   }
 
   /* 5 кнопок вида инструктажа: Вводный на 2 колонки, остальные 2×2 (как в 390px/code.html) */
@@ -1414,6 +1423,48 @@ html.dark-theme:not(.workshop-mode) #accountDialog .acc-permit-title {
 }
 
 @media (max-width: 600px) {
+  /* Ровное центрирование шапки профиля на телефоне (без смещения ФИО, бейджа и кольца) */
+  #accountDialog .acc-profile-hero {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+
+  #accountDialog .acc-profile-id {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #accountDialog .acc-profile-top {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  #accountDialog .acc-profile-name-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+  }
+
+  #accountDialog .acc-profile-spec {
+    align-items: center;
+    text-align: center;
+  }
+
+  #accountDialog .acc-meta-pills {
+    justify-content: center;
+  }
+
   #accountDialog .acc-status-grid,
   #accountDialog .acc-ach-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

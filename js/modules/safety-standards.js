@@ -69,8 +69,8 @@
               <div class="sign-card">
                 ${
                   sg.img
-                    ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=244" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
-                        <img src="${sg.img}?v=244" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
+                    ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=245" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
+                        <img src="${sg.img}?v=245" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
                         <span class="sign-zoom-badge" aria-hidden="true">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                         </span>
@@ -94,11 +94,21 @@
               <strong>Закрепите знаки, трубы и сигналы в игре</strong>
               <div class="muted" style="font-size:0.82rem; margin-top:2px;">6 интерактивных раундов + пазл 5 шагов LOTO с сохранением в профиль</div>
             </div>
-            <button type="button" class="btn btn-primary-sm safety-go-trainer-btn">Проверьте себя: тренажёр знаков, трубопроводов и пазл LOTO &rarr;</button>
+            <button type="button" class="btn btn-primary-sm safety-go-trainer-btn">Проверить себя &rarr;</button>
+          </div>
+          <div class="safety-next-tab-bar">
+            <button type="button" class="btn btn-secondary safety-switch-tab-btn" data-switch-stab="loto">
+              Перейти в «Бирочная система и допуск» &rarr;
+            </button>
           </div>
         `;
         safetyTabSigns.querySelectorAll(".safety-go-trainer-btn").forEach((ctaBtn) => {
           ctaBtn.addEventListener("click", () => switchSection("signs_trainer", true));
+        });
+        safetyTabSigns.querySelectorAll(".safety-switch-tab-btn").forEach((swBtn) => {
+          swBtn.addEventListener("click", () => {
+            switchSafetyTab(swBtn.dataset.switchStab || "loto", true);
+          });
         });
         safetyTabSigns.querySelectorAll(".sign-thumb-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -151,11 +161,21 @@
               <strong>Проверьте порядок 5 шагов LOTO на практике</strong>
               <div class="muted" style="font-size:0.82rem; margin-top:2px;">Интерактивный мини-пазл LOTO + угадай знаки ГОСТ и сигналы цеха</div>
             </div>
-            <button type="button" class="btn btn-primary-sm safety-go-trainer-btn">Проверьте себя: тренажёр знаков, трубопроводов и пазл LOTO &rarr;</button>
+            <button type="button" class="btn btn-primary-sm safety-go-trainer-btn">Проверить себя &rarr;</button>
+          </div>
+          <div class="safety-next-tab-bar">
+            <button type="button" class="btn btn-secondary safety-switch-tab-btn" data-switch-stab="signs">
+              &larr; Перейти в «Знаки и сигналы»
+            </button>
           </div>
         `;
         safetyTabLoto.querySelectorAll(".safety-go-trainer-btn").forEach((ctaBtn) => {
           ctaBtn.addEventListener("click", () => switchSection("signs_trainer", true));
+        });
+        safetyTabLoto.querySelectorAll(".safety-switch-tab-btn").forEach((swBtn) => {
+          swBtn.addEventListener("click", () => {
+            switchSafetyTab(swBtn.dataset.switchStab || "signs", true);
+          });
         });
       }
 
@@ -322,7 +342,7 @@
       });
     }
 
-    function switchSafetyTab(tab) {
+    function switchSafetyTab(tab, scrollToTop = false) {
       const target = tab === "loto" ? "loto" : "signs";
       safetyTabBtns.forEach((b) => {
         const active = b.dataset.stab === target;
@@ -331,6 +351,14 @@
       });
       if (safetyTabSigns) safetyTabSigns.hidden = target !== "signs";
       if (safetyTabLoto) safetyTabLoto.hidden = target !== "loto";
+      if (scrollToTop) {
+        const panel = document.getElementById("secPanelSafety");
+        if (panel) {
+          const offset = window.innerWidth <= 820 ? 148 : 92;
+          const top = panel.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+        }
+      }
     }
 
     function switchRisksTab(tab) {

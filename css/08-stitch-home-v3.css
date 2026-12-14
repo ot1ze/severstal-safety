@@ -850,9 +850,56 @@ h1, h2, h3, h4,
   padding: 14px 0 20px;
 }
 
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  text-align: center;
+}
+
+.footer-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
 @media (max-width: 820px) {
   .footer {
-    padding: 16px 0 calc(82px + env(safe-area-inset-bottom, 0px));
+    padding: 14px 0 calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 720px) {
+  /* На телефоне: 3 компактные строки (прототип → обратная связь → ссылки) без лишних пробелов */
+  .footer-inner {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    line-height: 1.35;
+  }
+
+  .footer-sep-desktop {
+    display: none;
+  }
+
+  .footer-part {
+    display: block;
+  }
+
+  .footer-links {
+    display: inline-flex;
+    gap: 8px;
+  }
+
+  .footer a,
+  .footer .link-btn {
+    min-height: 28px;
+    padding: 2px 4px;
+    line-height: 1.3;
   }
 }
 
