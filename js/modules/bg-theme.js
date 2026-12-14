@@ -7,12 +7,15 @@
     const THEME_MODE_KEY = "severstal_theme_mode";
     const LEGACY_DARK_KEY = "severstal_dark_theme";
     const WORKSHOP_MODE_KEY = "severstal_workshop_mode";
+    const UI_SCALE_KEY = "severstal_ui_scale";
 
     const openSettingsBtn = document.getElementById("openSettingsBtn");
     const settingsDialog = document.getElementById("settingsDialog");
     const closeSettingsBtn = document.getElementById("closeSettingsBtn");
     const themeModeBtns = Array.from(document.querySelectorAll(".theme-mode-btn[data-theme-mode]"));
     const themeModeHint = document.getElementById("themeModeHint");
+    const uiScaleBtns = Array.from(document.querySelectorAll(".ui-scale-btn[data-ui-scale]"));
+    const uiScaleHint = document.getElementById("uiScaleHint");
     const settingWorkshopToggle = document.getElementById("settingWorkshopToggle");
 
     // Отслеживаем системную тему Windows / телефона
@@ -82,12 +85,52 @@
       setThemeMode(enabled ? "dark" : "light");
     }
 
+    // Масштаб интерфейса (x1 — компактный, x2 — базовый, x3 — крупный)
+    function getSavedUiScale() {
+      try {
+        const saved = localStorage.getItem(UI_SCALE_KEY);
+        if (saved === "1" || saved === "2" || saved === "3") return saved;
+      } catch {}
+      return "2";
+    }
+
+    let currentUiScale = getSavedUiScale();
+
+    function syncUiScaleButtons() {
+      uiScaleBtns.forEach((btn) => {
+        const active = btn.dataset.uiScale === currentUiScale;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-checked", String(active));
+      });
+      if (uiScaleHint) {
+        if (currentUiScale === "1") {
+          uiScaleHint.textContent = "x1 (компактный): больше информации помещается на экране";
+        } else if (currentUiScale === "3") {
+          uiScaleHint.textContent = "x3 (крупный): увеличенный шрифт и кнопки для удобного чтения";
+        } else {
+          uiScaleHint.textContent = "x2 (базовый): оптимальный размер шрифта и кнопок";
+        }
+      }
+    }
+
+    function applyUiScale(scale) {
+      if (scale !== "1" && scale !== "2" && scale !== "3") scale = "2";
+      currentUiScale = scale;
+      document.documentElement.dataset.uiScale = scale;
+      try {
+        localStorage.setItem(UI_SCALE_KEY, scale);
+      } catch {}
+      syncUiScaleButtons();
+    }
+
     // Применяем сохранённые настройки при загрузке
     try {
       const workshopSaved = localStorage.getItem(WORKSHOP_MODE_KEY) === "1";
       document.documentElement.classList.toggle("workshop-mode", workshopSaved);
       if (settingWorkshopToggle) settingWorkshopToggle.checked = workshopSaved;
     } catch {}
+    document.documentElement.dataset.uiScale = currentUiScale;
+    syncUiScaleButtons();
     applyEffectiveTheme();
 
     // Мгновенно реагируем, если пользователь сменил тему в Windows или на телефоне
@@ -108,6 +151,7 @@
           settingWorkshopToggle.checked = document.documentElement.classList.contains("workshop-mode");
         }
         syncThemeButtons();
+        syncUiScaleButtons();
         settingsDialog.showModal();
       });
       if (closeSettingsBtn) closeSettingsBtn.addEventListener("click", () => settingsDialog.close());
@@ -119,6 +163,12 @@
     themeModeBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         setThemeMode(btn.dataset.themeMode);
+      });
+    });
+
+    uiScaleBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyUiScale(btn.dataset.uiScale);
       });
     });
 

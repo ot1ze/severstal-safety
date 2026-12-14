@@ -356,6 +356,39 @@
   color: var(--v3-error-text);
 }
 
+.ppe-card {
+  cursor: pointer;
+}
+
+.ppe-card-tap-hint {
+  display: none;
+}
+
+/* Блок последствий неприменения внутри окна просмотра СИЗ */
+.zoom-conseq-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--v3-error-bg);
+  color: var(--v3-error-text);
+  border: 1px solid rgba(188, 0, 12, 0.22);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+html.dark-theme:not(.workshop-mode) .zoom-conseq-box {
+  background: rgba(127, 29, 29, 0.35);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+}
+
+html.workshop-mode .zoom-conseq-box {
+  background: #ffffff;
+  color: #000000;
+  border: 2px solid #000000;
+}
+
 /* =========================================================================
    3. ВКЛАДКА «РИСКИ, ЗАПРЕТЫ И БПСЖ» (#secPanelRisks)
    ========================================================================= */
@@ -1669,33 +1702,380 @@ html.workshop-mode .loto-step-num {
   padding: 12px;
 }
 
-/* На телефоне карточки тренажёра СИЗ выстраиваются строго вертикально (1 колонка),
-   чтобы фото и названия не сжимались и не обрезались */
+/* На телефоне карточки тренажёра СИЗ компактные горизонтальные (фото слева + текст справа + лупа),
+   чтобы вопрос и все 3 варианта ответа помещались на один экран без прокрутки */
 @media (max-width: 820px) {
   .trainer-scene-stage {
     min-height: auto;
   }
 
   .trainer-scene-overlay {
-    padding: 14px 12px;
-    gap: 12px;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .trainer-question-pill {
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+
+  .trainer-question-pill h4 {
+    font-size: 0.94rem;
+    line-height: 1.28;
+    margin-top: 6px;
   }
 
   .trainer-scene-overlay .ppe-opt-grid {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .trainer-scene-stage .ppe-opt-card {
+    border-radius: 14px;
+  }
+
+  .trainer-scene-stage .ppe-opt-select {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 8px 46px 8px 8px !important;
+    text-align: left !important;
   }
 
   .trainer-scene-stage .ppe-opt-photo {
-    height: 136px;
-    padding: 10px;
+    width: 72px !important;
+    height: 72px !important;
+    min-width: 72px;
+    flex-shrink: 0;
+    padding: 4px !important;
+    border-radius: 10px !important;
   }
 
   .trainer-scene-stage .ppe-opt-label {
-    font-size: 0.92rem;
-    line-height: 1.35;
+    flex: 1;
+    min-width: 0;
+    text-align: left !important;
+    font-size: 0.86rem;
+    line-height: 1.28;
+    padding: 0 !important;
     word-break: normal;
     overflow-wrap: break-word;
+  }
+
+  .trainer-scene-stage .ppe-opt-zoom-btn {
+    top: 50% !important;
+    right: 8px !important;
+    transform: translateY(-50%);
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  .ppe-task-feedback {
+    padding: 9px 12px;
+    font-size: 0.82rem;
+    line-height: 1.38;
+  }
+}
+
+/* =========================================================================
+   МОБИЛЬНЫЙ ПОЛНОЭКРАННЫЙ РЕЖИМ ФОКУСИРОВКИ (FOCUS MODE)
+   Для Тренажёра СИЗ, Тренажёра знаков и Теста на телефонах (<= 820px)
+   ========================================================================= */
+.mobile-focus-bar,
+.mobile-focus-enter-btn {
+  display: none;
+}
+
+.quiz-head-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 820px) {
+  .mobile-focus-enter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+  }
+
+  /* В полноэкранном режиме скрываем шапку, нижнюю панель и кнопку ИИ + снимаем transform у экрана для честного fixed */
+  html.mobile-focus-active .ai-fab,
+  html.mobile-focus-active .ai-nudge,
+  html.mobile-focus-active .mobile-bottom-nav {
+    display: none !important;
+  }
+
+  html.mobile-focus-active #professionScreen,
+  .stage-panel.is-mobile-focus {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .stage-panel.is-mobile-focus {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 120 !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    background: var(--v3-bg-cool, #f2f5fa) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+
+  .stage-panel.is-mobile-focus[hidden] {
+    display: none !important;
+  }
+
+  html.dark-theme:not(.workshop-mode) .stage-panel.is-mobile-focus {
+    background: #0b1220 !important;
+  }
+
+  html.workshop-mode .stage-panel.is-mobile-focus {
+    background: #ffffff !important;
+  }
+
+  .stage-panel.is-mobile-focus .mobile-focus-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: var(--v3-surface-0);
+    border: 1px solid var(--v3-border);
+  }
+
+  .mobile-focus-exit-btn {
+    min-height: 34px !important;
+    padding: 4px 10px !important;
+    font-size: 0.8rem !important;
+  }
+
+  .mobile-focus-title {
+    font-family: var(--v3-font-display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--v3-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* В Focus Mode прячем дублирующие заголовки, чтобы освободить максимум высоты */
+  #secPanelSignsTrainer.is-mobile-focus > .stage-head,
+  #secPanelQuiz.is-mobile-focus > .quiz-head-row,
+  #secPanelQuiz.is-mobile-focus > #quizGuestHint,
+  #secPanelQuiz.is-mobile-focus > #stopRightQuizBlock,
+  .stage-panel.is-mobile-focus .mobile-focus-enter-btn {
+    display: none !important;
+  }
+
+  /* Тренажёр СИЗ в Focus Mode: компактная шапка со счётом + сцена во всю доступную высоту */
+  #secPanelTrainer.is-mobile-focus .ppe-trainer-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  #secPanelTrainer.is-mobile-focus .ppe-trainer-head {
+    padding: 8px 10px;
+    margin-bottom: 0;
+    border-radius: 12px;
+    gap: 6px;
+  }
+
+  #secPanelTrainer.is-mobile-focus .ppe-trainer-head > div:first-child {
+    display: none;
+  }
+
+  #secPanelTrainer.is-mobile-focus .ppe-trainer-head > div:last-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  #secPanelTrainer.is-mobile-focus .trainer-scene-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+  }
+
+  #secPanelTrainer.is-mobile-focus .trainer-scene-overlay {
+    flex: 1;
+    justify-content: flex-start;
+  }
+
+  #secPanelTrainer.is-mobile-focus .trainer-next-row {
+    margin-top: auto;
+    padding-top: 4px;
+  }
+
+  #secPanelTrainer.is-mobile-focus .trainer-next-row .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  /* Тренажёр знаков и LOTO в Focus Mode: адаптивный масштаб картинки знака под высоту экрана */
+  #secPanelSignsTrainer.is-mobile-focus #signsTrainerBox {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  #secPanelSignsTrainer.is-mobile-focus .st-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    border-radius: 16px;
+    gap: 8px;
+  }
+
+  #secPanelSignsTrainer.is-mobile-focus .st-head {
+    gap: 6px;
+    margin-bottom: 0;
+  }
+
+  #secPanelSignsTrainer.is-mobile-focus .st-question {
+    font-size: 0.96rem;
+    line-height: 1.28;
+    margin: 2px 0;
+  }
+
+  #secPanelSignsTrainer.is-mobile-focus .st-sign-stage {
+    padding: 8px;
+    margin: 0;
+  }
+
+  #secPanelSignsTrainer.is-mobile-focus .st-sign-crop {
+    max-width: min(180px, 42vw);
+    max-height: clamp(104px, 21dvh, 165px);
+  }
+
+  #secPanelSignsTrainer.is-mobile-focus .st-sign-img {
+    max-height: clamp(104px, 21dvh, 165px);
+    width: auto;
+    object-fit: contain;
+  }
+
+  #secPanelSignsTrainer.is-mobile-focus .st-sign-crop-hint {
+    font-size: 0.74rem;
+    margin-top: 4px;
+  }
+
+  #secPanelSignsTrainer.is-mobile-focus .st-options {
+    gap: 6px;
+  }
+
+  #secPanelSignsTrainer.is-mobile-focus .st-opt-btn {
+    padding: 9px 12px;
+    min-height: 42px;
+    font-size: 0.86rem;
+    line-height: 1.28;
+  }
+
+  #secPanelSignsTrainer.is-mobile-focus .st-feedback {
+    padding: 8px 10px;
+    font-size: 0.82rem;
+    line-height: 1.35;
+  }
+
+  #secPanelSignsTrainer.is-mobile-focus .st-footer-actions {
+    margin-top: auto;
+    padding-top: 4px;
+  }
+
+  #secPanelSignsTrainer.is-mobile-focus .st-footer-actions .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  /* Тест в Focus Mode: вопрос + варианты + пояснение + кнопка «Следующий вопрос» всегда внизу */
+  #secPanelQuiz.is-mobile-focus #quizContainer {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  #secPanelQuiz.is-mobile-focus .quiz-step-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    border-radius: 16px;
+    gap: 8px;
+  }
+
+  #secPanelQuiz.is-mobile-focus .quiz-step-top {
+    margin-bottom: 0;
+  }
+
+  #secPanelQuiz.is-mobile-focus .quiz-topic-badge {
+    margin: 0;
+    font-size: 0.74rem;
+    padding: 3px 9px;
+  }
+
+  #secPanelQuiz.is-mobile-focus .quiz-step-question {
+    font-size: 0.94rem;
+    line-height: 1.3;
+    padding: 10px 12px;
+    margin: 0;
+  }
+
+  #secPanelQuiz.is-mobile-focus .quiz-step-options {
+    gap: 7px;
+  }
+
+  #secPanelQuiz.is-mobile-focus .quiz-option {
+    padding: 9px 12px;
+    min-height: 42px;
+    font-size: 0.86rem;
+    line-height: 1.3;
+  }
+
+  #secPanelQuiz.is-mobile-focus .quiz-case-explain {
+    padding: 9px 11px;
+    font-size: 0.82rem;
+    line-height: 1.36;
+    margin: 0;
+  }
+
+  #secPanelQuiz.is-mobile-focus .quiz-step-actions {
+    margin-top: auto;
+    padding-top: 6px;
+    position: sticky;
+    bottom: 0;
+    background: var(--v3-surface-0);
+  }
+
+  #secPanelQuiz.is-mobile-focus .quiz-next-btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
   }
 }
 
@@ -2547,6 +2927,28 @@ html.workshop-mode .st-loto-num {
   font-size: 0.92rem;
   line-height: 1.52;
   color: var(--v3-text-muted);
+}
+
+/* Компактный Глоссарий на телефоне: на один экран влезает 5-6 терминов */
+@media (max-width: 720px) {
+  .glossary-list {
+    gap: 8px;
+  }
+
+  .glossary-item {
+    padding: 10px 12px;
+    border-radius: 12px;
+  }
+
+  .glossary-item strong {
+    font-size: 0.9rem;
+  }
+
+  .glossary-item p {
+    font-size: 0.82rem;
+    line-height: 1.38;
+    margin-top: 3px;
+  }
 }
 
 /* -------------------------------------------------------------------------

@@ -261,6 +261,12 @@
       let currentIdx = 0;
       const userAnswers = [];
 
+      // На телефоне при старте теста автоматически включаем полноэкранный режим фокусировки
+      if (window.OTFocusMode && window.OTFocusMode.isMobile()) {
+        const quizPanel = document.getElementById("secPanelQuiz");
+        if (quizPanel) window.OTFocusMode.enter(quizPanel);
+      }
+
       function renderStep() {
         const item = prepared[currentIdx];
         const total = prepared.length;
@@ -374,6 +380,8 @@
       }
 
       function renderQuizSummary() {
+        // По завершении теста выходим из полноэкранного режима, чтобы свободно смотреть разбор и ссылки на разделы
+        if (window.OTFocusMode) window.OTFocusMode.exit();
         const currentProfession = getCurrentProfession();
         const total = prepared.length;
         const score = userAnswers.filter((a) => a.isCorrect).length;
