@@ -1786,15 +1786,17 @@ html.workshop-mode .loto-step-num {
 }
 
 .ppe-task-feedback.ok {
-  background: rgba(15, 118, 110, 0.12);
-  border: 1px solid rgba(15, 118, 110, 0.35);
+  background: rgba(236, 253, 245, 0.96);
+  border: 1px solid rgba(15, 118, 110, 0.45);
   color: #065f46;
+  box-shadow: var(--v3-shadow-card);
 }
 
 .ppe-task-feedback.err {
-  background: var(--v3-error-bg);
-  border: 1px solid rgba(188, 0, 12, 0.3);
-  color: var(--v3-error-text);
+  background: rgba(254, 242, 242, 0.96);
+  border: 1px solid rgba(188, 0, 12, 0.4);
+  color: #991b1b;
+  box-shadow: var(--v3-shadow-card);
 }
 
 .trainer-summary-card {
@@ -2211,16 +2213,16 @@ html.dark-theme:not(.workshop-mode) .quiz-mode-card:hover .quiz-mode-cta {
 
 html.dark-theme:not(.workshop-mode) .st-feedback.is-ok,
 html.dark-theme:not(.workshop-mode) .ppe-task-feedback.ok {
-  background: rgba(16, 185, 129, 0.18) !important;
-  border-color: rgba(52, 211, 153, 0.4) !important;
-  color: #a7f3d0 !important;
+  background: rgba(6, 78, 59, 0.94) !important;
+  border-color: rgba(52, 211, 153, 0.55) !important;
+  color: #ecfdf5 !important;
 }
 
 html.dark-theme:not(.workshop-mode) .st-feedback.is-err,
 html.dark-theme:not(.workshop-mode) .ppe-task-feedback.err {
-  background: var(--v3-error-bg) !important;
-  border-color: rgba(248, 113, 113, 0.4) !important;
-  color: var(--v3-error-text) !important;
+  background: rgba(127, 29, 29, 0.94) !important;
+  border-color: rgba(248, 113, 113, 0.55) !important;
+  color: #fef2f2 !important;
 }
 
 html.dark-theme:not(.workshop-mode) .quiz-mode-card strong,
