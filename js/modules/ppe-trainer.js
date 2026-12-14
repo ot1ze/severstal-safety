@@ -70,7 +70,7 @@
 
       let stepIdx = 0;
       let solvedCount = 0;
-      const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=252`;
+      const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=253`;
 
       function resetTrainerAttempt() {
         const progress = getProgress();
@@ -94,6 +94,7 @@
             <div style="display:flex; align-items:center; gap:8px;">
               <span id="ppeTrainerScore" class="progress-badge mono">${solvedCount} / ${tasks.length}</span>
               <button type="button" id="ppeTrainerResetBtn" class="btn btn-secondary btn-sm">Заново</button>
+              <button type="button" id="ppeTrainerFocusBtn" class="btn btn-secondary btn-sm mobile-focus-enter-btn" title="Открыть на весь экран">&#x26F6;</button>
             </div>
           </div>
           <div class="trainer-scene-stage">
@@ -104,6 +105,13 @@
 
         const resetBtn = ppeTrainerBox.querySelector("#ppeTrainerResetBtn");
         if (resetBtn) resetBtn.addEventListener("click", resetTrainerAttempt);
+        const focusBtn = ppeTrainerBox.querySelector("#ppeTrainerFocusBtn");
+        if (focusBtn) {
+          focusBtn.addEventListener("click", () => {
+            const panel = document.getElementById("secPanelTrainer");
+            if (panel && window.OTFocusMode) window.OTFocusMode.enter(panel);
+          });
+        }
 
         const overlay = ppeTrainerBox.querySelector("#trainerSceneOverlay");
         const scoreEl = ppeTrainerBox.querySelector("#ppeTrainerScore");
@@ -171,9 +179,9 @@
 
         indexedOpts.forEach((opt) => {
           const imgPath = opt.img
-            ? `${opt.img}?v=252`
+            ? `${opt.img}?v=253`
             : currentProfession.id === "steelmaker"
-              ? `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=252`
+              ? `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=253`
               : "";
           const optHasPhoto = Boolean(imgPath);
           const svgHtml = getPpeSvgStub(opt.label);

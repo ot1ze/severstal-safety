@@ -9,8 +9,8 @@
   <meta property="og:title" content="Инструктажи по ОТ: ПАО «Северсталь»">
   <meta property="og:description" content="Цифровая медиатека инструктажей по охране труда: ключевые риски, СИЗ, чек-лист перед сменой, тесты и плакат с QR-кодом. Работает офлайн.">
   <title>Инструктажи по ОТ: ПАО «Северсталь»</title>
-  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=252">
-  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=252">
+  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=253">
+  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=253">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#002f6c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,18 +21,18 @@
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700;800&family=Manrope:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="css/01-base-layout.css?v=252">
-  <link rel="stylesheet" href="css/02-profession-features.css?v=252">
-  <link rel="stylesheet" href="css/03-workshop-mode.css?v=252">
-  <link rel="stylesheet" href="css/04-dark-theme-mobile.css?v=252">
-  <link rel="stylesheet" href="css/05-roles-and-polish.css?v=252">
-  <link rel="stylesheet" href="css/components.css?v=252">
-  <link rel="stylesheet" href="css/06-severstal-digital.css?v=252">
-  <link rel="stylesheet" href="css/07-ai-assistant.css?v=252">
-  <link rel="stylesheet" href="css/08-stitch-home-v3.css?v=252">
-  <link rel="stylesheet" href="css/09-stitch-system-v3.css?v=252">
-  <link rel="stylesheet" href="css/10-stitch-tabs-v3.css?v=252">
-  <link rel="stylesheet" href="css/11-stitch-modals-ai-v3.css?v=252">
+  <link rel="stylesheet" href="css/01-base-layout.css?v=253">
+  <link rel="stylesheet" href="css/02-profession-features.css?v=253">
+  <link rel="stylesheet" href="css/03-workshop-mode.css?v=253">
+  <link rel="stylesheet" href="css/04-dark-theme-mobile.css?v=253">
+  <link rel="stylesheet" href="css/05-roles-and-polish.css?v=253">
+  <link rel="stylesheet" href="css/components.css?v=253">
+  <link rel="stylesheet" href="css/06-severstal-digital.css?v=253">
+  <link rel="stylesheet" href="css/07-ai-assistant.css?v=253">
+  <link rel="stylesheet" href="css/08-stitch-home-v3.css?v=253">
+  <link rel="stylesheet" href="css/09-stitch-system-v3.css?v=253">
+  <link rel="stylesheet" href="css/10-stitch-tabs-v3.css?v=253">
+  <link rel="stylesheet" href="css/11-stitch-modals-ai-v3.css?v=253">
   <script>
     // Мгновенная преднастройка до первой отрисовки: тема, режим цеха, отключение авто-скролла и скрытие главной при ?prof=
     (function () {
@@ -49,6 +49,10 @@
         var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
         var shouldBeDark = !workshopOn && (themeMode === "dark" || (themeMode === "auto" && prefersDark));
         if (shouldBeDark) root.classList.add("dark-theme");
+        var uiScale = localStorage.getItem("severstal_ui_scale");
+        if (uiScale === "1" || uiScale === "2" || uiScale === "3") {
+          root.dataset.uiScale = uiScale;
+        }
         if (/[?&#]prof=/.test(location.search + location.hash)) root.classList.add("boot-prof");
       } catch (e) {}
     })();
@@ -450,7 +454,6 @@
               <div class="prof-header-meta">
                 <div class="prof-title-row">
                   <h1 id="profTitle" class="prof-title-h1">Название профессии</h1>
-                  <span id="profRankBadge" class="prof-rank-badge" hidden></span>
                   <button type="button" id="profDetailsToggleBtn" class="prof-info-toggle-btn" aria-expanded="false" aria-controls="profHeaderDetails" title="Показать цех, ИОТ и описание">
                     <span class="prof-q-circle">?</span>
                     <span>О профессии и ИОТ</span>
@@ -462,6 +465,7 @@
               <div class="prof-accordion-inner">
                 <div id="profHeaderDetails" class="prof-header-details">
                   <div class="prof-details-badges">
+                    <span id="profRankBadge" class="prof-rank-badge" hidden></span>
                     <span id="profIotBadge" class="iot-pill mono">ИОТ</span>
                     <span id="profHeaderDeptBadge" class="prof-dept-pill"></span>
                   </div>
@@ -639,16 +643,25 @@
 
           <!-- РАЗДЕЛ: Интерактивный тренажёр СИЗ на фоне цеха -->
           <div id="secPanelTrainer" class="stage-panel" role="tabpanel" hidden>
+            <div class="mobile-focus-bar">
+              <button type="button" class="btn btn-secondary btn-sm mobile-focus-exit-btn">&larr; Свернуть</button>
+              <span class="mobile-focus-title">Тренажёр СИЗ</span>
+            </div>
             <div id="ppeTrainerBox" class="ppe-trainer-wrap"></div>
           </div>
 
           <!-- РАЗДЕЛ: Интерактивный тренажёр знаков ГОСТ, сигналов и пазл LOTO -->
           <div id="secPanelSignsTrainer" class="stage-panel" role="tabpanel" hidden>
+            <div class="mobile-focus-bar">
+              <button type="button" class="btn btn-secondary btn-sm mobile-focus-exit-btn">&larr; Свернуть</button>
+              <span class="mobile-focus-title">Тренажёр знаков и LOTO</span>
+            </div>
             <div class="stage-head">
               <div>
                 <h3>Тренажёр знаков ГОСТ, сигналов и LOTO</h3>
                 <p class="muted" style="margin: 2px 0 0;">Угадайте знаки без текстовых подсказок, разберите цеховые ситуации и соберите 5 шагов бирочной системы по порядку.</p>
               </div>
+              <button type="button" class="btn btn-secondary btn-sm mobile-focus-enter-btn" title="Открыть на весь экран">&#x26F6; На весь экран</button>
             </div>
             <div id="signsTrainerBox"></div>
           </div>
@@ -769,11 +782,18 @@
 
           <!-- РАЗДЕЛ 8: Тест и журнал -->
           <div id="secPanelQuiz" class="stage-panel" role="tabpanel" hidden>
+            <div class="mobile-focus-bar">
+              <button type="button" class="btn btn-secondary btn-sm mobile-focus-exit-btn">&larr; Свернуть</button>
+              <span class="mobile-focus-title">Проверка знаний</span>
+            </div>
             <div class="quiz-head-row">
               <h3 id="quizPanelTitle" style="margin: 0;">Проверка знаний</h3>
-              <button type="button" id="resetQuizBtn" class="btn btn-secondary btn-sm">
-                Пройти заново
-              </button>
+              <div class="quiz-head-btns">
+                <button type="button" class="btn btn-secondary btn-sm mobile-focus-enter-btn" title="Открыть на весь экран">&#x26F6; Экран</button>
+                <button type="button" id="resetQuizBtn" class="btn btn-secondary btn-sm">
+                  Пройти заново
+                </button>
+              </div>
             </div>
             <div id="quizGuestHint" class="guest-account-hint" hidden>
               <span>Вы в режиме гостя. Результат зачтётся в статус обучения только после входа в аккаунт.</span>
@@ -954,7 +974,7 @@
     <div class="dialog-body">
       <div id="quickVideoWrap" class="video-wrap">
         <video id="quickVideoPlayer" class="briefing-video" controls playsinline preload="none">
-          <source src="media/videos/about_site.mp4?v=252" type="video/mp4">
+          <source src="media/videos/about_site.mp4?v=253" type="video/mp4">
         </video>
       </div>
     </div>
@@ -1078,6 +1098,7 @@
     </div>
     <div class="zoom-body">
       <img id="zoomImage" src="" alt="">
+      <div id="zoomConseq" class="zoom-conseq-box" hidden></div>
     </div>
   </dialog>
 
@@ -1502,6 +1523,17 @@
             <button type="button" class="theme-mode-btn" data-theme-mode="dark" role="radio" aria-checked="false">Тёмная</button>
           </div>
         </div>
+        <div class="setting-row setting-row-theme setting-row-scale">
+          <div class="setting-info">
+            <strong>Масштаб интерфейса</strong>
+            <span id="uiScaleHint">x2 (базовый): оптимальный размер шрифта и кнопок</span>
+          </div>
+          <div id="uiScaleSwitch" class="theme-mode-switch" role="radiogroup" aria-label="Выбор масштаба интерфейса">
+            <button type="button" class="theme-mode-btn ui-scale-btn" data-ui-scale="1" role="radio" aria-checked="false">x1</button>
+            <button type="button" class="theme-mode-btn ui-scale-btn" data-ui-scale="2" role="radio" aria-checked="true">x2</button>
+            <button type="button" class="theme-mode-btn ui-scale-btn" data-ui-scale="3" role="radio" aria-checked="false">x3</button>
+          </div>
+        </div>
         <label class="setting-row">
           <div class="setting-info">
             <strong>Режим «В цеху» (макс. контраст)</strong>
@@ -1519,26 +1551,26 @@
     </div>
   </dialog>
 
-  <script src="js/utils.js?v=252"></script>
-  <script src="js/data/base.js?v=252"></script>
-  <script src="js/data/steelmaker.js?v=252"></script>
-  <script src="js/data/roller.js?v=252"></script>
-  <script src="js/data/mechanic.js?v=252"></script>
-  <script src="js/data/blast_furnace.js?v=252"></script>
-  <script src="js/data/electrician.js?v=252"></script>
-  <script src="js/data/belaz.js?v=252"></script>
-  <script src="js/data/standards.js?v=252"></script>
-  <script src="js/modules/bg-theme.js?v=252"></script>
-  <script src="js/modules/global-search.js?v=252"></script>
-  <script src="js/modules/safety-standards.js?v=252"></script>
-  <script src="js/modules/signs-trainer.js?v=252"></script>
-  <script src="js/modules/onboarding.js?v=252"></script>
-  <script src="js/modules/ppe-trainer.js?v=252"></script>
-  <script src="js/modules/quiz.js?v=252"></script>
-  <script src="js/modules/glossary-sos.js?v=252"></script>
-  <script src="js/modules/master-team.js?v=252"></script>
-  <script src="js/modules/hazards.js?v=252"></script>
-  <script src="js/modules/ai-assistant.js?v=252"></script>
-  <script src="js/app.js?v=252"></script>
+  <script src="js/utils.js?v=253"></script>
+  <script src="js/data/base.js?v=253"></script>
+  <script src="js/data/steelmaker.js?v=253"></script>
+  <script src="js/data/roller.js?v=253"></script>
+  <script src="js/data/mechanic.js?v=253"></script>
+  <script src="js/data/blast_furnace.js?v=253"></script>
+  <script src="js/data/electrician.js?v=253"></script>
+  <script src="js/data/belaz.js?v=253"></script>
+  <script src="js/data/standards.js?v=253"></script>
+  <script src="js/modules/bg-theme.js?v=253"></script>
+  <script src="js/modules/global-search.js?v=253"></script>
+  <script src="js/modules/safety-standards.js?v=253"></script>
+  <script src="js/modules/signs-trainer.js?v=253"></script>
+  <script src="js/modules/onboarding.js?v=253"></script>
+  <script src="js/modules/ppe-trainer.js?v=253"></script>
+  <script src="js/modules/quiz.js?v=253"></script>
+  <script src="js/modules/glossary-sos.js?v=253"></script>
+  <script src="js/modules/master-team.js?v=253"></script>
+  <script src="js/modules/hazards.js?v=253"></script>
+  <script src="js/modules/ai-assistant.js?v=253"></script>
+  <script src="js/app.js?v=253"></script>
 </body>
 </html>

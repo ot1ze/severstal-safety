@@ -1495,7 +1495,7 @@ document.addEventListener("DOMContentLoaded", () => {
       card.style.setProperty("--card-idx", String(cardIdx));
       card.innerHTML = `
         <div class="prof-card-cover has-3d-cover prof-theme-${prof.id}" aria-hidden="true">
-          <img class="prof-cover-img" src="media/professions_covers/${prof.id}.webp?v=252" alt="" loading="lazy" width="840" height="472">
+          <img class="prof-cover-img" src="media/professions_covers/${prof.id}.webp?v=253" alt="" loading="lazy" width="840" height="472">
           <div class="prof-cover-top-row">
             <span class="prof-cover-tag">${visual.tag}</span>
             ${isMine ? '<span class="prof-mine-pill">Моя профессия</span>' : ""}
@@ -1891,6 +1891,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Возврат на главную (визуально)
   function showHomeScreen(pushHistory = false) {
+    if (window.OTFocusMode) window.OTFocusMode.exit();
     briefingVideo.pause();
     professionScreen.hidden = true;
     homeScreen.hidden = false;
@@ -1993,7 +1994,46 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Полноэкранный режим фокусировки (Focus Mode) для тренажёров и теста на телефоне
+  const focusPanels = ["secPanelTrainer", "secPanelSignsTrainer", "secPanelQuiz"];
+  window.OTFocusMode = {
+    isMobile: () => window.innerWidth <= 820,
+    enter(panelEl) {
+      if (!panelEl || window.innerWidth > 820) return;
+      focusPanels.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el !== panelEl) el.classList.remove("is-mobile-focus");
+      });
+      panelEl.classList.add("is-mobile-focus");
+      document.documentElement.classList.add("mobile-focus-active");
+      panelEl.scrollTop = 0;
+    },
+    exit() {
+      focusPanels.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("is-mobile-focus");
+      });
+      document.documentElement.classList.remove("mobile-focus-active");
+    }
+  };
+
+  document.querySelectorAll(".mobile-focus-exit-btn").forEach((btn) => {
+    btn.addEventListener("click", () => window.OTFocusMode.exit());
+  });
+  document.querySelectorAll(".mobile-focus-enter-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const panel = btn.closest(".stage-panel");
+      if (panel) window.OTFocusMode.enter(panel);
+    });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.documentElement.classList.contains("mobile-focus-active")) {
+      window.OTFocusMode.exit();
+    }
+  });
+
   function switchSection(target, pushHistory = true) {
+    if (window.OTFocusMode) window.OTFocusMode.exit();
     // Поддержка коротких псевдонимов в URL (?sec=loto -> safety) и защита от пустого экрана при опечатке
     const rawTarget = target;
     const sectionAliases = { loto: "safety", signs: "safety", bpszh: "risks" };
@@ -2038,7 +2078,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     closeDrawer();
 
-    if (pushHistory) {
+    // На телефоне тренажёры сразу открываются в полноэкранном адаптивном режиме
+    if ((target === "trainer" || target === "signs_trainer") && window.OTFocusMode && window.OTFocusMode.isMobile()) {
+      window.OTFocusMode.enter(sectionPanels[target]);
+    } else if (pushHistory) {
       scrollToContentStage();
     }
 
@@ -2083,10 +2126,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=252`;
+      return `${prof.briefingVideos[briefingId]}?v=253`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=252";
+      return "media/videos/vvodny.mp4?v=253";
     }
     return null;
   }
@@ -2299,11 +2342,11 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=252`;
+        const imgPath = `media/ppe/${key}.webp?v=253`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
-        <div class="ppe-card">
+        <div class="ppe-card" data-ppe-idx="${idx}" tabindex="0" role="button" aria-label="${esc(item)} — открыть подробнее">
           <div class="ppe-card-photo">
             ${
               hasPhoto
@@ -2314,23 +2357,55 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
           <div class="ppe-card-title">${esc(item)}</div>
           ${conseq ? `<div class="ppe-card-conseq"><strong>Последствия неприменения:</strong> ${esc(conseq.consequence)}</div>` : ""}
+          <div class="ppe-card-tap-hint" aria-hidden="true">Подробнее &rsaquo;</div>
         </div>
       `;
       })
       .join("");
 
-    ppeTabCards.querySelectorAll("img").forEach((img) => {
-      img.addEventListener("click", () => {
+    const zoomConseqEl = document.getElementById("zoomConseq");
+    const openPpeCardModal = (cardEl) => {
+      const idx = Number(cardEl.dataset.ppeIdx);
+      const itemTitle = (currentProfession.ppe && currentProfession.ppe[idx]) || "Просмотр СИЗ";
+      const conseq = currentProfession.ppeConsequences && currentProfession.ppeConsequences[idx];
+      const img = cardEl.querySelector("img");
+      if (img && img.style.display !== "none" && img.getAttribute("src")) {
+        zoomImage.hidden = false;
         zoomImage.src = img.src;
-        zoomImage.alt = img.alt;
-        zoomCaption.textContent = img.dataset.zoomTitle || "Просмотр СИЗ";
-        imageZoomDialog.showModal();
+        zoomImage.alt = img.alt || itemTitle;
+      } else {
+        zoomImage.hidden = true;
+        zoomImage.removeAttribute("src");
+      }
+      zoomCaption.textContent = itemTitle;
+      if (zoomConseqEl) {
+        if (conseq && conseq.consequence) {
+          zoomConseqEl.innerHTML = `<strong>Последствия неприменения:</strong> ${esc(conseq.consequence)}`;
+          zoomConseqEl.hidden = false;
+        } else {
+          zoomConseqEl.innerHTML = "";
+          zoomConseqEl.hidden = true;
+        }
+      }
+      imageZoomDialog.showModal();
+    };
+
+    ppeTabCards.querySelectorAll(".ppe-card").forEach((cardEl) => {
+      cardEl.addEventListener("click", () => openPpeCardModal(cardEl));
+      cardEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openPpeCardModal(cardEl);
+        }
       });
     });
   }
 
   profHeaderSceneBtn.addEventListener("click", () => {
     if (!currentProfession || !profHeaderSceneImg.getAttribute("src")) return;
+    const zoomConseqEl = document.getElementById("zoomConseq");
+    if (zoomConseqEl) zoomConseqEl.hidden = true;
+    zoomImage.hidden = false;
     zoomImage.src = profHeaderSceneImg.src;
     zoomImage.alt = profHeaderSceneImg.alt;
     zoomCaption.textContent = `${currentProfession.title} - схема рабочего места`;
@@ -2338,6 +2413,14 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   closeZoomBtn.addEventListener("click", () => imageZoomDialog.close());
+  imageZoomDialog.addEventListener("close", () => {
+    const zoomConseqEl = document.getElementById("zoomConseq");
+    if (zoomConseqEl) {
+      zoomConseqEl.hidden = true;
+      zoomConseqEl.innerHTML = "";
+    }
+    zoomImage.hidden = false;
+  });
   imageZoomDialog.addEventListener("click", (e) => {
     if (e.target === imageZoomDialog) imageZoomDialog.close();
   });
