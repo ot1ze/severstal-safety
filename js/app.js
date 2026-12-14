@@ -1495,7 +1495,7 @@ document.addEventListener("DOMContentLoaded", () => {
       card.style.setProperty("--card-idx", String(cardIdx));
       card.innerHTML = `
         <div class="prof-card-cover has-3d-cover prof-theme-${prof.id}" aria-hidden="true">
-          <img class="prof-cover-img" src="media/professions_covers/${prof.id}.webp?v=243" alt="" loading="lazy" width="840" height="472">
+          <img class="prof-cover-img" src="media/professions_covers/${prof.id}.webp?v=244" alt="" loading="lazy" width="840" height="472">
           <div class="prof-cover-top-row">
             <span class="prof-cover-tag">${visual.tag}</span>
             ${isMine ? '<span class="prof-mine-pill">Моя профессия</span>' : ""}
@@ -2083,10 +2083,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=243`;
+      return `${prof.briefingVideos[briefingId]}?v=244`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=243";
+      return "media/videos/vvodny.mp4?v=244";
     }
     return null;
   }
@@ -2299,7 +2299,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=243`;
+        const imgPath = `media/ppe/${key}.webp?v=244`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
