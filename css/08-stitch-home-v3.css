@@ -89,6 +89,10 @@ h1, h2, h3, h4,
   background: linear-gradient(90deg, var(--v3-navy) 0%, var(--v3-red) 50%, var(--v3-navy-deep) 100%);
 }
 
+.brand-btn {
+  transform: translateY(2px);
+}
+
 .brand-logo-img {
   transform: translateY(-6px);
 }
