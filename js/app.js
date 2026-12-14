@@ -1495,7 +1495,7 @@ document.addEventListener("DOMContentLoaded", () => {
       card.style.setProperty("--card-idx", String(cardIdx));
       card.innerHTML = `
         <div class="prof-card-cover has-3d-cover prof-theme-${prof.id}" aria-hidden="true">
-          <img class="prof-cover-img" src="media/professions_covers/${prof.id}.webp?v=255" alt="" loading="lazy" width="840" height="472">
+          <img class="prof-cover-img" src="media/professions_covers/${prof.id}.webp?v=256" alt="" loading="lazy" width="840" height="472">
           <div class="prof-cover-top-row">
             <span class="prof-cover-tag">${visual.tag}</span>
             ${isMine ? '<span class="prof-mine-pill">Моя профессия</span>' : ""}
@@ -1607,7 +1607,11 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
             <div class="v3p-right">
               <button type="button" class="v3p-btn v3p-btn-txt v3p-speed mono" aria-label="Скорость воспроизведения" title="Скорость видео">1×</button>
-              <button type="button" class="v3p-btn v3p-mute" aria-label="Звук" title="Включить / выключить звук (M)"></button>
+              <div class="v3p-vol-wrap">
+                <button type="button" class="v3p-btn v3p-mute" aria-label="Звук" title="Включить / выключить звук (M)"></button>
+                <input type="range" class="v3p-vol-range" min="0" max="100" step="1" value="25" aria-label="Громкость звука" title="Громкость: 25%">
+                <span class="v3p-vol-pct mono" aria-hidden="true">25%</span>
+              </div>
               <button type="button" class="v3p-btn v3p-fs" aria-label="Полный экран" title="На весь экран (F)">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
               </button>
@@ -1632,7 +1636,26 @@ document.addEventListener("DOMContentLoaded", () => {
       const timeEl = overlay.querySelector(".v3p-time");
       const speedBtn = overlay.querySelector(".v3p-speed");
       const muteBtn = overlay.querySelector(".v3p-mute");
+      const volRange = overlay.querySelector(".v3p-vol-range");
+      const volPct = overlay.querySelector(".v3p-vol-pct");
       const fsBtn = overlay.querySelector(".v3p-fs");
+
+      const VOL_STORAGE_KEY = "severstal_video_volume";
+      const DEFAULT_VOL = 0.25;
+      const getSavedVol = () => {
+        try {
+          const raw = localStorage.getItem(VOL_STORAGE_KEY);
+          if (raw !== null) {
+            const num = Number(raw);
+            if (Number.isFinite(num) && num >= 0 && num <= 1) return num;
+          }
+        } catch {}
+        return DEFAULT_VOL;
+      };
+      let lastNonZeroVol = getSavedVol() > 0 ? getSavedVol() : DEFAULT_VOL;
+      try {
+        videoEl.volume = getSavedVol();
+      } catch {}
 
       const speeds = [1, 1.25, 1.5];
       let speedIdx = 0;
@@ -1660,7 +1683,15 @@ document.addEventListener("DOMContentLoaded", () => {
         const playing = !videoEl.paused && !videoEl.ended;
         wrapEl.classList.toggle("is-playing", playing);
         playBtn.innerHTML = playing ? ICO_PAUSE : ICO_PLAY;
+        const effectiveVol = videoEl.muted ? 0 : Math.round((videoEl.volume ?? DEFAULT_VOL) * 100);
         muteBtn.innerHTML = videoEl.muted || videoEl.volume === 0 ? ICO_MUTE : ICO_VOL;
+        if (volRange) {
+          volRange.value = String(effectiveVol);
+          volRange.style.setProperty("--slider-progress", `${effectiveVol}%`);
+          volRange.title = `Громкость: ${effectiveVol}%`;
+          volRange.setAttribute("aria-valuetext", `${effectiveVol}%`);
+        }
+        if (volPct) volPct.textContent = `${effectiveVol}%`;
         const dur = videoEl.duration || 0;
         const cur = videoEl.currentTime || 0;
         if (!isScrubbing) {
@@ -1749,16 +1780,47 @@ document.addEventListener("DOMContentLoaded", () => {
         revealControls();
       });
 
-      muteBtn.addEventListener("click", () => {
-        videoEl.muted = !videoEl.muted;
+      const toggleMute = () => {
+        if (videoEl.muted || videoEl.volume === 0) {
+          videoEl.muted = false;
+          if (videoEl.volume === 0) videoEl.volume = lastNonZeroVol || DEFAULT_VOL;
+        } else {
+          if (videoEl.volume > 0) lastNonZeroVol = videoEl.volume;
+          videoEl.muted = true;
+        }
         syncUI();
         revealControls();
-      });
+      };
+
+      muteBtn.addEventListener("click", toggleMute);
+
+      if (volRange) {
+        volRange.addEventListener("input", () => {
+          const pct = Math.max(0, Math.min(100, Number(volRange.value) || 0));
+          const vol = pct / 100;
+          videoEl.volume = vol;
+          videoEl.muted = pct === 0;
+          if (vol > 0) lastNonZeroVol = vol;
+          try {
+            localStorage.setItem(VOL_STORAGE_KEY, String(vol));
+          } catch {}
+          syncUI();
+          revealControls();
+        });
+      }
 
       fsBtn.addEventListener("click", toggleFullscreen);
 
       ["play", "pause", "ended", "timeupdate", "loadedmetadata", "volumechange"].forEach((ev) => {
         videoEl.addEventListener(ev, syncUI);
+      });
+      videoEl.addEventListener("loadedmetadata", () => {
+        // Если пользователь не менял громкость на текущем ролике, подхватываем актуальное сохранённое значение (по умолчанию 25%)
+        const saved = getSavedVol();
+        if (Math.abs(videoEl.volume - saved) > 0.01 && !videoEl.muted) {
+          try { videoEl.volume = saved; } catch {}
+        }
+        syncUI();
       });
       wrapEl.addEventListener("mousemove", revealControls);
       wrapEl.addEventListener("touchstart", revealControls, { passive: true });
@@ -1775,8 +1837,25 @@ document.addEventListener("DOMContentLoaded", () => {
           e.preventDefault();
           seekToSec((videoEl.currentTime || 0) + 5);
         } else if (e.key === "m" || e.key === "M") {
-          videoEl.muted = !videoEl.muted;
+          toggleMute();
+        } else if (e.code === "ArrowUp") {
+          e.preventDefault();
+          const nextVol = Math.min(1, (videoEl.muted ? 0 : videoEl.volume) + 0.1);
+          videoEl.muted = false;
+          videoEl.volume = nextVol;
+          lastNonZeroVol = nextVol;
+          try { localStorage.setItem(VOL_STORAGE_KEY, String(nextVol)); } catch {}
           syncUI();
+          revealControls();
+        } else if (e.code === "ArrowDown") {
+          e.preventDefault();
+          const nextVol = Math.max(0, (videoEl.muted ? 0 : videoEl.volume) - 0.1);
+          videoEl.volume = nextVol;
+          videoEl.muted = nextVol === 0;
+          if (nextVol > 0) lastNonZeroVol = nextVol;
+          try { localStorage.setItem(VOL_STORAGE_KEY, String(nextVol)); } catch {}
+          syncUI();
+          revealControls();
         } else if (e.key === "f" || e.key === "F") {
           toggleFullscreen();
         }
@@ -2126,10 +2205,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=255`;
+      return `${prof.briefingVideos[briefingId]}?v=256`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=255";
+      return "media/videos/vvodny.mp4?v=256";
     }
     return null;
   }
@@ -2342,7 +2421,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=255`;
+        const imgPath = `media/ppe/${key}.webp?v=256`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `

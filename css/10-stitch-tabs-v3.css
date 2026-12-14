@@ -3280,6 +3280,81 @@ html.workshop-mode .poster-fmt-btn.active {
   white-space: nowrap;
 }
 
+/* Регулятор громкости в плеере (иконка + ползунок + процент) */
+.v3p-vol-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.v3p-vol-wrap .v3p-mute {
+  border: none;
+  background: transparent;
+}
+
+.v3p-vol-range {
+  --slider-progress: 25%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 72px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.v3p-vol-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #ffffff var(--slider-progress), rgba(255, 255, 255, 0.28) var(--slider-progress));
+}
+
+.v3p-vol-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid #00285c;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.v3p-vol-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.v3p-vol-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+.v3p-vol-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid #00285c;
+}
+
+.v3p-vol-pct {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.72rem;
+  font-weight: 600;
+  min-width: 30px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 520px) {
   .v3p-big-play {
     width: 56px;
@@ -3288,6 +3363,14 @@ html.workshop-mode .poster-fmt-btn.active {
 
   .v3p-back10,
   .v3p-fwd10 {
+    display: none;
+  }
+
+  .v3p-vol-range {
+    width: 48px;
+  }
+
+  .v3p-vol-pct {
     display: none;
   }
 
