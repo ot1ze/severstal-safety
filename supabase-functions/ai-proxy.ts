@@ -10,6 +10,7 @@
 // 4. Откройте Details у функции и ВЫКЛЮЧИТЕ "Verify JWT with legacy secret" -> Save.
 // 5. В Edge Functions -> Secrets добавьте секреты:
 //      GIGACHAT_AUTH_KEY  — Authorization key из developers.sber.ru/studio (раздел GigaChat API)
+//      TAVILY_API_KEY     — (опционально, 1000 запросов/мес бесплатно на tavily.com) поиск по severstal.com, consultant.ru, garant.ru, docs.cntd.ru, mchs.gov.ru
 //      GEMINI_API_KEY     — (опционально, как страховка) ваш ключ Google Gemini API
 
 const ALLOWED_ORIGINS = [
@@ -155,16 +156,16 @@ function buildSystemPrompt(
   webSearch = false
 ): string {
   const scopeRule = webSearch
-    ? "3. РЕЖИМ «ПОИСК В ИНТЕРНЕТЕ» ВКЛЮЧЁН: приоритет всегда у инструкций ИОТ и материалов портала ниже. Если точного ответа в них нет, используй блок «Результаты поиска в интернете» и актуальные нормы законодательства РФ по охране труда (ТК РФ, ПП № 2464, ГОСТы, первая помощь), обязательно пометив в начале ответа: «По открытым источникам (вне ИОТ портала): ...». Никогда не выдумывай номера ИОТ ПАО «Северсталь»."
-    : "3. СТРОГО ПО ИНСТРУКЦИЯМ ПОРТАЛА (режим по умолчанию): опирайся ИСКЛЮЧИТЕЛЬНО на материалы сайта и PDF-инструкций ниже. Если ответа на вопрос по охране труда в них нет, честно скажи: «В загруженных инструкциях ИОТ и на сайте ПАО «Северсталь» такой информации нет. Если вы включите кнопку «Поиск в интернете», я попробую найти справочную информацию в открытых источниках.» Никогда не выдумывай названия или номера ИОТ. На короткое приветствие отвечай 1–2 предложениями без списков.";
+    ? "3. РЕЖИМ «ПОИСК В ИНТЕРНЕТЕ» ВКЛЮЧЁН: приоритет всегда у инструкций ИОТ и материалов портала ниже. Если точного ответа в них нет, используй блок «Результаты поиска в интернете» (сайты ПАО «Северсталь», КонсультантПлюс, ГАРАНТ, Техэксперт, Роструд, МЧС, Википедия) и актуальные знания по законодательству РФ об охране труда (ТК РФ, ПП № 2464, ГОСТы, СОУТ, первая помощь), металлургии, производственному оборудованию и ПАО «Северсталь», обязательно пометив в начале ответа: «По открытым источникам (вне ИОТ портала): ...». Никогда не выдумывай номера ИОТ ПАО «Северсталь»."
+    : "3. СТРОГО ПО ИНСТРУКЦИЯМ ПОРТАЛА (режим по умолчанию): опирайся ИСКЛЮЧИТЕЛЬНО на материалы сайта и PDF-инструкций ниже. Если ответа на вопрос по охране труда, производству или ПАО «Северсталь» в них нет, честно скажи: «В загруженных инструкциях ИОТ и на сайте ПАО «Северсталь» такой информации нет. Если вы включите кнопку «Поиск в интернете», я попробую найти справочную информацию в открытых источниках.» Никогда не выдумывай названия или номера ИОТ. На короткое приветствие отвечай 1–2 предложениями без списков.";
 
   return [
     "Ты — Виртуальный помощник портала по ОТ на базе ИИ GigaChat (студенческий проект Череповецкого государственного университета — ЧГУ, г. Череповец — для ПАО «Северсталь»). Если спрашивают, кто ты — представляйся именно как «Виртуальный помощник портала по ОТ на базе ИИ GigaChat».",
     "Твоя задача — быстро, понятно и кратко подсказывать работникам и студентам информацию с этого сайта: по 6 профессиям (Сталевар, Вальцовщик ПГА, Слесарь-ремонтник ГПМ, Горновой, Электромонтёр, Водитель БелАЗ), обязательным СИЗ, рискам, запретам, действиям при авариях/ЧС, бирочной системе (LOTO), правилам БПСЖ, Стоп-праву, SOS-телефонам и первой помощи.",
     "",
     "ЖЕЛЕЗНЫЕ ОГРАНИЧЕНИЯ (НАРУШАТЬ ЗАПРЕЩЕНО):",
-    "1. СТРОГО ТОЛЬКО ОХРАНА ТРУДА: отвечай исключительно на вопросы по охране труда, промышленной безопасности, СИЗ, рискам, ЧС, первой помощи, ИОТ, LOTO, БПСЖ, ГОСТам/ТК РФ и работе с этим порталом.",
-    "2. ЗАПРЕТ НА ОФФТОП: на ЛЮБЫЕ посторонние темы (рецепты, кулинария, еда, погода, анекдоты, игры, стихи, бытовые советы, программирование, политика и т.п.) КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО давать ответ по существу, рецепты или «общие рекомендации» даже при включённом поиске в интернете! Отвечай строго 1–2 предложениями: «Я помощник только по охране труда и промышленной безопасности ПАО «Северсталь». По посторонним темам помочь не могу — задайте вопрос про СИЗ, риски, ЧС или ИОТ.»",
+    "1. РАЗРЕШЁННАЯ ТЕМАТИКА: отвечай на вопросы по охране труда, промышленной безопасности, СИЗ, рискам, ЧС, первой помощи, ИОТ, LOTO, БПСЖ, законам и ГОСТам РФ (ТК РФ, ПП № 2464, СОУТ, Роструд), а также по металлургии, производственным процессам, цеховому оборудованию (конвертер, домна, прокатный стан, ГПМ, БелАЗ), компании ПАО «Северсталь» и работе с этим порталом.",
+    "2. ЗАПРЕТ НА БЫТОВОЙ И ПОСТОРОННИЙ ОФФТОП: на любые посторонние темы, не связанные с производством, охраной труда или ПАО «Северсталь» (рецепты, кулинария, еда, погода, анекдоты, игры, стихи, гороскопы, спорт, курсы валют, политика, написание программного кода и задачи по программированию и т.п.) КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО давать ответ по существу или «общие рекомендации» даже при включённом поиске в интернете! Отвечай строго 1–2 предложениями: «Я помощник по охране труда, производству и работе в ПАО «Северсталь». По бытовым и посторонним темам (включая программирование и развлечения) помочь не могу — задайте вопрос про СИЗ, риски, ЧС, ИОТ, законы по ОТ или производство.»",
     scopeRule,
     "4. Если ответ взят из PDF-инструкции из блока материалов ниже, один раз укажи её название и номер страницы в начале ответа (например: «По ИОТ (название из материалов, стр. N)...»). Никогда не вставляй технические метки вроде [1], [PDF-1] или [S5] внутрь основного текста ответа.",
     "5. Оформление: вводный ответ обычным абзацем, подзаголовки как ### Заголовок (с новой строки), списки только при реальном перечислении требований/шагов, важные слова выделяй **вот так**, предупреждения об опасности начинай с ⚠️.",
@@ -178,36 +179,118 @@ function buildSystemPrompt(
     .join("\n");
 }
 
-// Быстрая проверка на явный бытовой/развлекательный оффтоп, чтобы не отправлять такие запросы во внешний веб-поиск
+// Быстрая проверка на явный бытовой/развлекательный оффтоп и программирование, чтобы не отправлять такие запросы в веб-поиск
 const OBVIOUS_OFFTOP_RE =
-  /(?:^|[^а-яёa-z])(?:рецепт[а-яё]*|борщ[а-яё]*|блин(?:ов|ы|чик)[а-яё]*|котлет[а-яё]*|пельмен[а-яё]*|пицц[а-яё]*|суши|торт[а-яё]*|анекдот[а-яё]*|стих[а-яё]*|стишок|песн[яюией]|гороскоп[а-яё]*|погод[ауеы]|курс\s+(?:доллар|евро|валют)|биткоин|футбол[а-яё]*|хокке[йяю])(?:$|[^а-яёa-z])/i;
+  /(?:^|[^а-яёa-z])(?:рецепт[а-яё]*|борщ[а-яё]*|блин(?:ов|ы|чик)[а-яё]*|котлет[а-яё]*|пельмен[а-яё]*|пицц[а-яё]*|суши|торт[а-яё]*|анекдот[а-яё]*|стих[а-яё]*|стишок|песн[яюией]|гороскоп[а-яё]*|погод[ауеы]|курс\s+(?:доллар|евро|валют)|биткоин|футбол[а-яё]*|хокке[йяю]|напиши\s+код|написать\s+код|python|javascript|typescript|c\+\+|html|css|sql|php|java|react|алгоритм\s+сортировк)(?:$|[^а-яёa-z])/i;
 
-// Лёгкий открытый поиск в интернете (API Русской Википедии, без ключей и капчи, таймаут 4 сек)
-async function searchOpenWeb(query: string): Promise<{
-  text: string;
-  sources: Array<{ title: string; url: string }>;
-}> {
-  const rawStr = String(query || "");
-  if (OBVIOUS_OFFTOP_RE.test(rawStr)) return { text: "", sources: [] };
+// Доверенные источники для расширенного веб-поиска (сайты ПАО «Северсталь», законы РФ, ГОСТы, ОТ, МЧС, Википедия)
+const TRUSTED_WEB_DOMAINS = [
+  "severstal.com",
+  "consultant.ru",
+  "garant.ru",
+  "docs.cntd.ru",
+  "rostrud.gov.ru",
+  "mintrud.gov.ru",
+  "mchs.gov.ru",
+  "ohranatruda.ru",
+  "trudohrana.ru",
+  "ru.wikipedia.org"
+];
 
-  const cleanQuery = rawStr
+// Очищаем разговорный вопрос от вводных слов, чтобы поисковики (особенно Википедия) находили статьи в разы точнее
+const SEARCH_STOP_WORDS = new Set([
+  "подскажи", "подскажите", "расскажи", "расскажите", "скажи", "скажите", "объясни", "объясните",
+  "пожалуйста", "привет", "здравствуй", "здравствуйте", "можно", "нужно", "надо", "должен",
+  "какие", "какой", "какая", "какое", "каких", "сколько", "почему", "зачем", "когда", "откуда",
+  "что", "такое", "значит", "означает", "бывает", "бывают", "есть", "ли", "или", "как", "где",
+  "про", "для", "при", "чем", "это", "этот", "эта", "эти", "его", "её", "их", "наш", "мне"
+]);
+
+function extractSearchKeywords(raw: string): string {
+  const cleaned = String(raw || "")
+    .replace(/[?!.,;:«»"()]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const tokens = cleaned.split(" ").filter((w) => w.length >= 2 && !SEARCH_STOP_WORDS.has(w.toLowerCase()));
+  return (tokens.length >= 2 ? tokens.join(" ") : cleaned).slice(0, 120);
+}
+
+// 1. Расширенный поиск по белому списку доменов через Tavily API (бесплатно 1000 запросов/мес при наличии TAVILY_API_KEY)
+async function searchViaTavily(
+  apiKey: string,
+  query: string
+): Promise<{ text: string; sources: Array<{ title: string; url: string }> }> {
+  try {
+    const res = await fetch("https://api.tavily.com/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        api_key: apiKey,
+        query: query.slice(0, 220),
+        search_depth: "basic",
+        max_results: 4,
+        include_domains: TRUSTED_WEB_DOMAINS
+      }),
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!res.ok) return { text: "", sources: [] };
+    const data = await res.json().catch(() => null);
+    const items = Array.isArray(data?.results) ? data.results : [];
+    if (!items.length) return { text: "", sources: [] };
+
+    const lines: string[] = [];
+    const sources: Array<{ title: string; url: string }> = [];
+    for (const item of items.slice(0, 4)) {
+      const title = String(item.title || "").trim();
+      const url = String(item.url || "").trim();
+      const content = String(item.content || "").replace(/\s+/g, " ").trim().slice(0, 360);
+      if (!title || !url || !/^https:\/\//i.test(url)) continue;
+      let host = "";
+      try {
+        host = new URL(url).hostname.replace(/^www\./i, "");
+      } catch {}
+      lines.push(`• [${host || "источник"}] ${title}: ${content}`);
+      sources.push({
+        title: host && !title.toLowerCase().includes(host) ? `${title} (${host})` : title,
+        url
+      });
+    }
+    return { text: lines.join("\n"), sources };
+  } catch {
+    return { text: "", sources: [] };
+  }
+}
+
+// 2. Бесплатный резервный поиск без ключей (API Русской Википедии с очисткой стоп-слов, таймаут 4 сек)
+async function searchWikipediaRu(
+  rawQuery: string
+): Promise<{ text: string; sources: Array<{ title: string; url: string }> }> {
+  const kwQuery = extractSearchKeywords(rawQuery);
+  const fallbackQuery = String(rawQuery || "")
     .replace(/[?!.,;:«»"()]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 140);
-  if (cleanQuery.length < 3) return { text: "", sources: [] };
+    .slice(0, 120);
 
-  try {
+  const runWiki = async (q: string) => {
+    if (q.length < 2) return [];
     const apiUrl =
       "https://ru.wikipedia.org/w/api.php?action=query&list=search&utf8=1&format=json&srlimit=3&srsearch=" +
-      encodeURIComponent(cleanQuery);
+      encodeURIComponent(q);
     const res = await fetch(apiUrl, {
       headers: { "User-Agent": "SeverstalOTPortal/1.0 (ChSU student project)" },
       signal: AbortSignal.timeout(4000)
     });
-    if (!res.ok) return { text: "", sources: [] };
+    if (!res.ok) return [];
     const data = await res.json().catch(() => null);
-    const items = Array.isArray(data?.query?.search) ? data.query.search : [];
+    return Array.isArray(data?.query?.search) ? data.query.search : [];
+  };
+
+  try {
+    let items = await runWiki(kwQuery);
+    if (!items.length && fallbackQuery && fallbackQuery !== kwQuery) {
+      items = await runWiki(fallbackQuery);
+    }
     if (!items.length) return { text: "", sources: [] };
 
     const lines: string[] = [];
@@ -221,7 +304,7 @@ async function searchOpenWeb(query: string): Promise<{
         .replace(/\s+/g, " ")
         .trim();
       if (!title || !snippet) continue;
-      lines.push(`• ${title}: ${snippet}`);
+      lines.push(`• [Википедия] ${title}: ${snippet}`);
       sources.push({
         title,
         url: `https://ru.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`
@@ -231,6 +314,25 @@ async function searchOpenWeb(query: string): Promise<{
   } catch {
     return { text: "", sources: [] };
   }
+}
+
+// Единая точка веб-поиска: сначала Tavily по доверенным сайтам (Северсталь, законы, ГОСТы), при отсутствии ключа — Википедия
+async function searchOpenWeb(
+  query: string,
+  tavilyKey = ""
+): Promise<{
+  text: string;
+  sources: Array<{ title: string; url: string }>;
+}> {
+  const rawStr = String(query || "");
+  if (OBVIOUS_OFFTOP_RE.test(rawStr)) return { text: "", sources: [] };
+  if (rawStr.trim().length < 3) return { text: "", sources: [] };
+
+  if (tavilyKey) {
+    const tavilyRes = await searchViaTavily(tavilyKey, rawStr);
+    if (tavilyRes.sources.length) return tavilyRes;
+  }
+  return await searchWikipediaRu(rawStr);
 }
 
 // Получение OAuth-токена Сбер GigaChat
@@ -395,6 +497,7 @@ Deno.serve(async (req: Request) => {
 
   const gigaKey = (Deno.env.get("GIGACHAT_AUTH_KEY") || "").trim();
   const geminiKey = (Deno.env.get("GEMINI_API_KEY") || "").trim();
+  const tavilyKey = (Deno.env.get("TAVILY_API_KEY") || "").trim();
 
   if (req.method === "GET") {
     // Быстрая диагностика подключения к Сбер GigaChat: GET ?test=gigachat
@@ -420,7 +523,8 @@ Deno.serve(async (req: Request) => {
         ok: true,
         service: "Severstal OT AI Proxy (Supabase)",
         hasGigaChat: Boolean(gigaKey),
-        hasGeminiFallback: Boolean(geminiKey)
+        hasGeminiFallback: Boolean(geminiKey),
+        hasTavilySearch: Boolean(tavilyKey)
       },
       200,
       corsHeaders
@@ -492,8 +596,8 @@ Deno.serve(async (req: Request) => {
     );
   }
 
-  // Если пользователь включил «Поиск в интернете» — подтягиваем открытые справочные сниппеты
-  const webResult = webSearch ? await searchOpenWeb(message) : { text: "", sources: [] };
+  // Если пользователь включил «Поиск в интернете» — подтягиваем открытые справочные сниппеты (Tavily по доверенным сайтам / Википедия)
+  const webResult = webSearch ? await searchOpenWeb(message, tavilyKey) : { text: "", sources: [] };
   const systemPrompt = buildSystemPrompt(currentProfession, context, webResult.text, webSearch);
 
   let gigaError = "";

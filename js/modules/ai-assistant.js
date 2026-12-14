@@ -1037,7 +1037,7 @@
           class="ai-web-toggle"
           role="switch"
           aria-checked="false"
-          title="По стандарту нейросеть обращается исключительно к инструкциям и материалам портала. Включите поиск в интернете, чтобы дополнительно искать общие нормы ОТ, ГОСТы и законы РФ."
+          title="По стандарту нейросеть обращается исключительно к инструкциям и материалам портала. Включите поиск в интернете, чтобы искать законы РФ (ТК РФ, ГОСТы), информацию о производстве и сайтах ПАО «Северсталь»."
         >
           <svg class="ai-web-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10"/>
@@ -1691,7 +1691,7 @@
             detectedProfs
           );
 
-          // Если включён «Поиск в интернете» и ответ не является отказом — добавляем до 2 ссылок на открытые источники
+          // Если включён «Поиск в интернете» и ответ не является отказом — добавляем до 3 ссылок на открытые источники
           const finalSources = [...relevantSources];
           if (
             webSearchEnabled &&
@@ -1699,12 +1699,12 @@
             Array.isArray(payload.webSources) &&
             payload.webSources.length
           ) {
-            for (const ws of payload.webSources.slice(0, 2)) {
+            for (const ws of payload.webSources.slice(0, 3)) {
               if (!ws || !ws.title || !ws.url || !/^https:\/\//i.test(ws.url)) continue;
               if (finalSources.length >= 3) break;
               finalSources.push({
                 isWeb: true,
-                btnLabel: ws.title.length > 34 ? ws.title.slice(0, 31) + "..." : ws.title,
+                btnLabel: ws.title.length > 38 ? ws.title.slice(0, 35) + "..." : ws.title,
                 action: () => window.open(ws.url, "_blank", "noopener,noreferrer")
               });
             }
