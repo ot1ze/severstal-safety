@@ -1,0 +1,1262 @@
+/* =========================================================================
+   СЕВЕРСТАЛЬ ОТ — ДИЗАЙН-СЛОЙ V3 (по мотивам Google Stitch, локальная версия)
+   Golos Text + Manrope, широкий контейнер 1340px, атмосферный фон,
+   матовое стекло (glassmorphism), круговое SVG-кольцо готовности,
+   сетка 2×2 для 4 метрик и мягкие скругления кнопок (12px).
+   Полная поддержка Светлой, Тёмной и Цеховой («В цеху») тем + 320px+.
+   ========================================================================= */
+
+:root {
+  --v3-font-display: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --v3-font-body: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --v3-bg-cool: #f2f5fa;
+  --v3-navy: #00285c;
+  --v3-navy-deep: #001b40;
+  --v3-red: #e30613;
+  --v3-red-dark: #bc000c;
+  --v3-radius-btn: 12px;
+  --v3-radius-card: 22px;
+  --v3-glass-bg: rgba(255, 255, 255, 0.84);
+  --v3-glass-border: rgba(196, 203, 216, 0.58);
+  --v3-shadow-soft: 0 8px 28px rgba(0, 20, 53, 0.06), 0 2px 6px rgba(0, 20, 53, 0.04);
+  --v3-shadow-hover: 0 18px 38px rgba(0, 27, 64, 0.12), 0 4px 12px rgba(0, 20, 53, 0.06);
+}
+
+/* 1. Типографика: плотный и крупный Golos Text для заголовков + Manrope для текста */
+body {
+  font-family: var(--v3-font-body);
+  font-weight: 500;
+  font-size: 15.5px;
+  background-color: var(--v3-bg-cool);
+  color: #101828;
+}
+
+h1, h2, h3, h4,
+.brand-subtitle,
+.btn,
+.risk-chip,
+.prof-card-title,
+.prof-card-cta,
+.dash-prof-sub,
+.dash-title-line,
+.dash-next-step,
+.severstal-motto,
+.about-top-strip strong {
+  font-family: var(--v3-font-display);
+}
+
+/* 2. Широкий контейнер 1340px (не трогаем padding-top/bottom, чтобы не сбивать .main-content) */
+.container {
+  max-width: 1340px;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.main-content {
+  padding-top: 22px;
+  padding-bottom: 28px;
+}
+
+/* 3. Мягкий атмосферный фон со световыми пятнами и тонкой диагональной суперграфикой */
+.site-full-bg {
+  background-color: var(--v3-bg-cool);
+  background-image:
+    radial-gradient(circle at 8% 12%, rgba(0, 40, 92, 0.085) 0%, transparent 42%),
+    radial-gradient(circle at 92% 16%, rgba(227, 6, 19, 0.065) 0%, transparent 38%),
+    radial-gradient(circle at 86% 78%, rgba(0, 40, 92, 0.065) 0%, transparent 45%),
+    repeating-linear-gradient(
+      -55deg,
+      rgba(0, 40, 92, 0.022) 0px,
+      rgba(0, 40, 92, 0.022) 1px,
+      transparent 1px,
+      transparent 64px
+    );
+  background-size: 100% 100%, 100% 100%, 100% 100%, auto;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+}
+
+/* 4. Липкая шапка с мягким стеклом и гармоничными скруглениями кнопок (12px) */
+.header {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid rgba(196, 203, 216, 0.55);
+  box-shadow: 0 4px 20px rgba(0, 20, 53, 0.05);
+}
+
+.header::before {
+  height: 3.5px;
+  background: linear-gradient(90deg, var(--v3-navy) 0%, var(--v3-red) 50%, var(--v3-navy-deep) 100%);
+}
+
+.brand-logo-img {
+  transform: translateY(-3px);
+}
+
+.brand-subtitle {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #444b5a;
+  line-height: 1.2;
+}
+
+.header .btn,
+.header .btn-sos,
+.header .btn-account,
+.header .btn-search-ico {
+  border-radius: var(--v3-radius-btn);
+  min-height: 42px;
+  font-weight: 600;
+}
+
+.header .btn-sos {
+  background: var(--v3-red-dark);
+  box-shadow: 0 4px 12px rgba(227, 6, 19, 0.24);
+}
+.header .btn-sos:hover {
+  background: var(--v3-red);
+}
+
+.header .btn-account {
+  background: var(--v3-navy);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(0, 40, 92, 0.18);
+}
+.header .btn-account:hover {
+  background: var(--v3-navy-deep);
+}
+
+.header .btn-search-ico {
+  width: 42px;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(196, 203, 216, 0.8);
+}
+
+/* 5. Компактная верхняя строка проекта (чистый фон без тяжёлого blur для слабых ПК) */
+.about-top-strip {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(196, 203, 216, 0.65);
+  border-radius: 18px;
+  padding: 11px 20px;
+  box-shadow: var(--v3-shadow-soft);
+  font-size: 0.94rem;
+  margin-bottom: 18px;
+}
+
+.about-top-strip > span {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.about-top-strip > span::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--v3-red);
+  flex-shrink: 0;
+}
+
+.about-top-strip .btn {
+  border-radius: var(--v3-radius-btn);
+  min-height: 38px;
+  padding: 7px 15px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+/* 6. Выразительный Hero-блок (12-колоночный сплит + красная линия слева + стекло) */
+.split-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  background: linear-gradient(135deg, #001b40 0%, #00285c 58%, #0a346e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 34px 36px;
+  gap: 32px;
+  grid-template-columns: minmax(0, 1.18fr) minmax(370px, 0.96fr);
+  box-shadow: 0 22px 48px rgba(0, 27, 64, 0.24), 0 4px 14px rgba(0, 20, 53, 0.14);
+  margin-bottom: 30px;
+}
+
+/* Фирменная вертикальная красная линия акцента слева */
+.split-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: linear-gradient(180deg, #ff2a36 0%, var(--v3-red) 60%, #a5000a 100%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Мягкие световые акценты на фоне Hero */
+.split-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 86% 12%, rgba(227, 6, 19, 0.2) 0%, transparent 40%),
+    radial-gradient(circle at 38% 95%, rgba(173, 198, 255, 0.16) 0%, transparent 46%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.split-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  padding-right: 10px;
+}
+
+.severstal-motto {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--v3-red-dark);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: 0 6px 18px rgba(188, 0, 12, 0.34);
+  margin: 0;
+}
+
+.severstal-motto::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.hero-main h1 {
+  font-size: clamp(1.95rem, 3.1vw, 2.75rem);
+  line-height: 1.13;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.hero-lead {
+  font-size: 1.02rem;
+  line-height: 1.56;
+  color: #d8e2ff;
+  max-width: 56ch;
+  margin: 0;
+}
+
+.hero-cta-row {
+  margin-top: 4px;
+}
+
+.btn-hero-primary {
+  border-radius: var(--v3-radius-btn);
+  min-height: 48px;
+  padding: 12px 24px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  background: var(--v3-red-dark);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(227, 6, 19, 0.32);
+  transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.btn-hero-primary:hover {
+  background: var(--v3-red);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(227, 6, 19, 0.4);
+}
+
+/* 7. Стеклянный дашборд справа + круговое SVG-кольцо + 4 плитки сеткой 2×2 */
+.hero-dashboard {
+  background: rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 22px;
+  padding: 22px 22px 20px;
+  box-shadow: 0 12px 32px rgba(0, 14, 38, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hero-dashboard .dash-head {
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 0;
+}
+
+.hero-dashboard .dash-title-line {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #b9cff8;
+}
+
+.hero-dashboard .dash-prof-sub {
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #ffffff;
+  margin-top: 2px;
+}
+
+.hero-dashboard .dash-worker-sub {
+  font-size: 0.84rem;
+  color: #d8e2ff;
+  margin-top: 3px;
+}
+
+.hero-dashboard .dash-iot-line {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.76rem;
+  color: #c2d6ff;
+  margin-top: 3px;
+}
+
+.hero-dashboard .dash-journal-mini {
+  font-size: 0.78rem;
+  color: rgba(216, 226, 255, 0.82);
+  margin-top: 2px;
+}
+
+/* Круговое SVG-кольцо готовности (0-100%) */
+.dash-ring-wrap {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.dash-ring-svg {
+  width: 78px;
+  height: 78px;
+  transform: rotate(-90deg);
+}
+
+.dash-ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 7;
+}
+
+.dash-ring-arc {
+  fill: none;
+  stroke: #ff4d57;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 213.6;
+  stroke-dashoffset: 213.6;
+  transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+}
+
+.dash-ring-arc.is-partial {
+  stroke: #fbbf24;
+}
+
+.dash-ring-arc.is-complete {
+  stroke: #34d399;
+}
+
+.dash-ring-wrap .dash-ring-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  font-family: var(--v3-font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  color: #ffffff !important;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.dash-ring-wrap.is-text-mode .dash-ring-label {
+  font-size: 0.76rem;
+}
+
+/* Скрываем старую линейную полоску в этом дизайне, оставляя в DOM для совместимости */
+.hero-dashboard .dash-progress-track {
+  display: none;
+}
+
+/* 4 плитки метрик — аккуратная и просторная сетка 2×2 */
+.hero-dashboard .dash-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.hero-dashboard .dash-metrics.has-4-metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hero-dashboard .dash-metric {
+  position: relative;
+  min-height: 76px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  text-align: left;
+  gap: 4px;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.hero-dashboard .dash-metric:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.32);
+  transform: translateY(-1px);
+}
+
+/* Индикатор статуса в правом верхнем углу плитки (красный -> зелёный при прохождении) */
+.hero-dashboard .dash-metrics.has-4-metrics .dash-metric::after {
+  content: "";
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff4d57;
+  box-shadow: 0 0 0 3px rgba(255, 77, 87, 0.22);
+}
+
+.hero-dashboard .dash-metrics.has-4-metrics .dash-metric.is-done::after {
+  background: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.24);
+}
+
+.hero-dashboard .dash-metric-ico {
+  position: static;
+  top: auto;
+  right: auto;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #c7d9ff;
+  margin-bottom: 4px;
+  opacity: 0.92;
+}
+
+.hero-dashboard .dash-metric strong {
+  font-family: var(--v3-font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.hero-dashboard .dash-metric span:last-child {
+  font-size: 0.76rem;
+  color: #c7d9ff;
+  line-height: 1.2;
+}
+
+/* Кнопка «Следующий шаг» */
+.hero-dashboard .dash-next-step {
+  border-radius: 14px;
+  min-height: 44px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.hero-dashboard .dash-next-step:hover {
+  background: rgba(255, 255, 255, 0.23);
+}
+
+.hero-dashboard .dash-next-step.is-done {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+/* Кнопки под дашбордом — мягкие скругления 12px */
+.hero-dashboard .dash-footer-actions {
+  gap: 10px;
+  margin: 0;
+}
+
+.hero-dashboard .dash-footer-actions .btn,
+.hero-dashboard .dash-manager-tools .btn,
+.hero-guest-actions .btn {
+  border-radius: var(--v3-radius-btn);
+  min-height: 44px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.btn-hero-light-sm {
+  background: #ffffff;
+  color: var(--v3-navy-deep);
+  box-shadow: 0 4px 12px rgba(0, 14, 38, 0.16);
+}
+.btn-hero-light-sm:hover {
+  background: #eef4fc;
+}
+
+.btn-hero-ghost-sm {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+.btn-hero-ghost-sm:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* 8. Заголовок каталога, строка поиска и круглые фильтры рисков */
+.catalog-controls {
+  margin-bottom: 20px;
+}
+
+.catalog-title-col h2 {
+  font-size: clamp(1.38rem, 2.2vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #101828;
+  margin: 0;
+}
+
+.catalog-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.94rem;
+  color: #444b5a;
+}
+
+.prof-search-input {
+  min-height: 44px;
+  border-radius: var(--v3-radius-btn);
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(196, 203, 216, 0.85);
+  padding: 10px 16px;
+  font-family: var(--v3-font-body);
+  font-size: 0.94rem;
+  font-weight: 500;
+  min-width: 310px;
+  box-shadow: 0 2px 8px rgba(0, 20, 53, 0.04);
+}
+
+.prof-search-input:focus {
+  border-color: var(--v3-navy);
+  box-shadow: 0 0 0 3px rgba(0, 40, 92, 0.12);
+}
+
+.risk-filter-bar {
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.risk-chip {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(196, 203, 216, 0.72);
+  color: #1e293b;
+  box-shadow: 0 2px 6px rgba(0, 20, 53, 0.03);
+}
+
+.risk-chip:hover {
+  background: #ffffff;
+  border-color: rgba(0, 40, 92, 0.35);
+}
+
+.risk-chip.active {
+  background: var(--v3-navy);
+  border-color: var(--v3-navy);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 40, 92, 0.22);
+}
+
+/* 9. Карточки 6 профессий (стекло, компактная шапка 132px + место под будущие картинки) */
+.professions-grid {
+  gap: 22px;
+}
+
+.prof-card,
+.prof-card.prof-card-mine {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(196, 203, 216, 0.58) !important;
+  border-radius: var(--v3-radius-card);
+  padding: 16px 16px 14px;
+  outline: none !important;
+  box-shadow: var(--v3-shadow-soft) !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.prof-card:hover,
+.prof-card.prof-card-mine:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--v3-shadow-hover) !important;
+  border-color: rgba(0, 40, 92, 0.28) !important;
+}
+
+/* Полноширинная 3D-обложка встык к краям карточки (~180px) без белой рамки сверху/по бокам */
+.prof-card {
+  overflow: hidden;
+}
+
+.prof-card-cover {
+  position: relative;
+  width: calc(100% + 32px);
+  height: 180px;
+  margin: -16px -16px 14px;
+  border-radius: calc(var(--v3-radius-card) - 1px) calc(var(--v3-radius-card) - 1px) 0 0;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  overflow: hidden;
+  border: none !important;
+  background: transparent !important;
+}
+
+.prof-card-cover::after {
+  display: none !important;
+}
+
+.prof-card-cover .prof-cover-img {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  object-fit: cover;
+  object-position: center 52%;
+  z-index: 0;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.prof-card:hover .prof-card-cover .prof-cover-img {
+  transform: scale(1.045);
+}
+
+.prof-card-sub {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--v3-font-body);
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #526074;
+  line-height: 1.3;
+}
+
+.prof-cover-top-row {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.prof-cover-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(196, 203, 216, 0.45);
+  box-shadow: 0 2px 6px rgba(0, 20, 53, 0.06);
+  font-family: var(--v3-font-display);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.prof-mine-pill {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--v3-navy);
+  color: #ffffff;
+  font-family: var(--v3-font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(0, 40, 92, 0.28);
+}
+
+.prof-cover-body {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.prof-card-cover .prof-emblem-box {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 6px 16px rgba(0, 20, 53, 0.08);
+  flex-shrink: 0;
+}
+
+.prof-cover-sub {
+  font-family: var(--v3-font-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #334155;
+  text-align: right;
+}
+
+.prof-card-head-row {
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.prof-card-title {
+  font-size: 1.14rem;
+  font-weight: 700;
+  color: #101828;
+  line-height: 1.25;
+}
+
+.prof-card-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.prof-card-pills .prof-rank-badge {
+  margin: 0;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #e8edf5;
+  color: #101828;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.prof-iot-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1f4f9;
+  color: #444b5a;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.prof-card-help {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #e8edf5;
+  border: none;
+  color: #444b5a;
+  font-weight: 700;
+}
+.prof-card-help:hover {
+  background: #dfe5f0;
+  color: var(--v3-navy);
+}
+
+.prof-card-footer-row {
+  padding-top: 12px;
+  border-top: 1px solid rgba(196, 203, 216, 0.45);
+}
+
+.prof-card-cta {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--v3-navy);
+}
+.prof-card:hover .prof-card-cta {
+  color: var(--v3-red-dark);
+}
+
+.prof-video-badge {
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* 10. Баннер обратной связи (чистый фон без тяжёлого blur для слабых ПК) */
+.feedback-banner {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(196, 203, 216, 0.65);
+  border-radius: var(--v3-radius-card);
+  padding: 22px 28px;
+  box-shadow: var(--v3-shadow-soft);
+}
+
+.feedback-banner strong {
+  font-family: var(--v3-font-display);
+  font-size: 1.08rem;
+  color: #101828;
+}
+
+.feedback-banner .btn {
+  border-radius: var(--v3-radius-btn);
+  min-height: 44px;
+  padding: 10px 22px;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+/* Прозрачный аккуратный подвал без верхней полоски */
+.footer {
+  background: transparent;
+  border-top: none;
+  padding: 14px 0 20px;
+}
+
+@media (max-width: 820px) {
+  .footer {
+    padding: 16px 0 calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* =========================================================================
+   11. ТЁМНАЯ ТЕМА (html.dark-theme:not(.workshop-mode))
+   ========================================================================= */
+html.dark-theme:not(.workshop-mode) body {
+  background-color: #0b1220;
+  color: #eef2ff;
+}
+
+html.dark-theme:not(.workshop-mode) .site-full-bg {
+  background-color: #0b1220;
+  background-image:
+    radial-gradient(circle at 10% 10%, rgba(37, 99, 235, 0.16) 0%, transparent 44%),
+    radial-gradient(circle at 90% 18%, rgba(227, 6, 19, 0.12) 0%, transparent 38%),
+    repeating-linear-gradient(
+      -55deg,
+      rgba(148, 163, 184, 0.04) 0px,
+      rgba(148, 163, 184, 0.04) 1px,
+      transparent 1px,
+      transparent 64px
+    );
+  background-size: 100% 100%, 100% 100%, auto;
+  background-repeat: no-repeat, no-repeat, repeat;
+}
+
+html.dark-theme:not(.workshop-mode) .header {
+  background: rgba(15, 23, 42, 0.86);
+  border-bottom-color: rgba(148, 163, 184, 0.2);
+}
+
+html.dark-theme:not(.workshop-mode) .brand-subtitle,
+html.dark-theme:not(.workshop-mode) .catalog-subtitle {
+  color: #cbd5e1;
+}
+
+html.dark-theme:not(.workshop-mode) .header .btn-search-ico {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .about-top-strip,
+html.dark-theme:not(.workshop-mode) .feedback-banner {
+  background: rgba(19, 30, 50, 0.95);
+  border-color: rgba(148, 163, 184, 0.22);
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .catalog-title-col h2,
+html.dark-theme:not(.workshop-mode) .feedback-banner strong {
+  color: #f8fafc;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-search-input {
+  background: rgba(19, 30, 50, 0.95);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #f8fafc;
+}
+
+html.dark-theme:not(.workshop-mode) .risk-chip {
+  background: rgba(19, 30, 50, 0.88);
+  border-color: rgba(148, 163, 184, 0.26);
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .risk-chip.active {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card,
+html.dark-theme:not(.workshop-mode) .prof-card.prof-card-mine {
+  background: rgba(19, 30, 50, 0.95) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  outline: none !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card:hover,
+html.dark-theme:not(.workshop-mode) .prof-card.prof-card-mine:hover {
+  border-color: rgba(148, 163, 184, 0.28) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-title {
+  color: #f8fafc;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-sub {
+  color: #94a3b8;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-cover {
+  border: none !important;
+  background: transparent !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-cover .prof-cover-img {
+  filter: brightness(0.92) contrast(1.04);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-cover-tag {
+  background: rgba(19, 30, 50, 0.95);
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-mine-pill {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-cover-sub {
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-pills .prof-rank-badge {
+  background: rgba(148, 163, 184, 0.18);
+  color: #f1f5f9;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-iot-chip {
+  background: rgba(148, 163, 184, 0.12);
+  color: #cbd5e1;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-help {
+  background: rgba(148, 163, 184, 0.18);
+  color: #e2e8f0;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card-cta {
+  color: #93c5fd;
+}
+
+/* =========================================================================
+   12. РЕЖИМ «В ЦЕХУ» (html.workshop-mode) — чистый ч/б контраст без стекла
+   ========================================================================= */
+html.workshop-mode .site-full-bg {
+  background: #ffffff !important;
+  background-image: none !important;
+}
+
+html.workshop-mode .header,
+html.workshop-mode .about-top-strip,
+html.workshop-mode .prof-card,
+html.workshop-mode .feedback-banner,
+html.workshop-mode .risk-chip {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: #ffffff !important;
+  border: 2px solid #000000 !important;
+  color: #000000 !important;
+  box-shadow: none !important;
+}
+
+html.workshop-mode .risk-chip.active,
+html.workshop-mode .prof-mine-pill {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+html.workshop-mode .split-hero,
+html.workshop-mode .hero-dashboard {
+  background: #000000 !important;
+  backdrop-filter: none !important;
+  border: 2px solid #000000 !important;
+  box-shadow: none !important;
+}
+
+html.workshop-mode .split-hero::before,
+html.workshop-mode .split-hero::after {
+  display: none !important;
+}
+
+html.workshop-mode .dash-ring-arc {
+  stroke: #ffffff !important;
+}
+
+html.workshop-mode .dash-metric,
+html.workshop-mode .dash-next-step {
+  background: #111111 !important;
+  border: 2px solid #ffffff !important;
+}
+
+/* =========================================================================
+   13. АДАПТИВ ПОД ПЛАНШЕТЫ И СМАРТФОНЫ (320px–960px, без горизонтального скролла)
+   ========================================================================= */
+@media (max-width: 1080px) {
+  .split-hero {
+    grid-template-columns: 1fr;
+    padding: 26px 24px;
+    gap: 22px;
+  }
+}
+
+@media (max-width: 720px) {
+  .container {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .main-content {
+    padding-top: 14px;
+    padding-bottom: 20px;
+  }
+
+  .about-top-strip {
+    padding: 12px 14px;
+    border-radius: 16px;
+    gap: 10px;
+  }
+
+  .split-hero {
+    border-radius: 20px;
+    padding: 22px 18px 20px;
+    gap: 18px;
+  }
+
+  .hero-main {
+    padding-right: 0;
+    gap: 12px;
+  }
+
+  .hero-main h1 {
+    font-size: 1.65rem;
+  }
+
+  .hero-lead {
+    font-size: 0.94rem;
+  }
+
+  .btn-hero-primary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero-dashboard {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .dash-ring-wrap,
+  .dash-ring-svg {
+    width: 66px;
+    height: 66px;
+  }
+
+  .dash-ring-wrap .dash-ring-label {
+    font-size: 0.88rem;
+  }
+
+  .hero-dashboard .dash-metric {
+    min-height: 68px;
+    padding: 9px 10px;
+  }
+
+  .prof-search-input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .professions-grid {
+    gap: 14px;
+  }
+
+  .prof-card-cover {
+    height: 164px;
+  }
+
+  .feedback-banner {
+    padding: 18px 16px;
+  }
+}
+
+/* =========================================================================
+   14. УЛУЧШЕНИЯ ГЛАВНОЙ V3 (Вариант A для Hero, «О портале» 3×2, цвет карточек)
+   ========================================================================= */
+
+/* Hero слева: текст чуть выше + аккуратные стеклянные плашки преимуществ внизу */
+.hero-main {
+  justify-content: space-between;
+  padding-top: 6px;
+  padding-bottom: 4px;
+}
+
+.hero-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.hero-highlight-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #e2ecff;
+  font-family: var(--v3-font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* Блок «О портале»: ключевые цифры + 6 карточек (ровная сетка 3×2) */
+.about-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.about-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #e8f0ff;
+  font-family: var(--v3-font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.about-stat-chip strong {
+  color: #ffffff;
+  font-size: 0.92rem;
+}
+
+.about-full-card .about-features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 1020px) {
+  .about-full-card .about-features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .about-full-card .about-features-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Деликатное цветовое кодирование 6 карточек профессий (в тон их тегам) */
+.prof-card-steelmaker    { --prof-accent-rgb: 220, 38, 38; }
+.prof-card-roller        { --prof-accent-rgb: 2, 132, 199; }
+.prof-card-mechanic      { --prof-accent-rgb: 13, 148, 136; }
+.prof-card-blast_furnace { --prof-accent-rgb: 217, 119, 6; }
+.prof-card-electrician   { --prof-accent-rgb: 79, 70, 229; }
+.prof-card-belaz         { --prof-accent-rgb: 202, 138, 4; }
+
+.prof-card[class*="prof-card-"] {
+  background: linear-gradient(
+    180deg,
+    rgba(var(--prof-accent-rgb, 0, 40, 92), 0.085) 0%,
+    rgba(255, 255, 255, 0.96) 56%,
+    rgba(255, 255, 255, 0.98) 100%
+  );
+  border-color: rgba(var(--prof-accent-rgb, 0, 40, 92), 0.22) !important;
+}
+
+.prof-card[class*="prof-card-"] .prof-card-cover {
+  border-bottom: 3px solid rgba(var(--prof-accent-rgb, 0, 40, 92), 0.72) !important;
+}
+
+.prof-card[class*="prof-card-"]:hover {
+  border-color: rgba(var(--prof-accent-rgb, 0, 40, 92), 0.52) !important;
+}
+
+/* Тёмная тема: мягкое фирменное свечение каждой карточки без потери контраста */
+html.dark-theme:not(.workshop-mode) .prof-card[class*="prof-card-"] {
+  background: linear-gradient(
+    180deg,
+    rgba(var(--prof-accent-rgb, 59, 130, 246), 0.16) 0%,
+    rgba(19, 30, 50, 0.96) 62%
+  ) !important;
+  border-color: rgba(var(--prof-accent-rgb, 148, 163, 184), 0.3) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card[class*="prof-card-"] .prof-card-cover {
+  border-bottom: 3px solid rgba(var(--prof-accent-rgb, 59, 130, 246), 0.88) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-card[class*="prof-card-"]:hover {
+  border-color: rgba(var(--prof-accent-rgb, 148, 163, 184), 0.58) !important;
+}
+
+/* Цеховой режим: чистый чёрно-белый контраст без цветных подложек */
+html.workshop-mode .prof-card[class*="prof-card-"] {
+  background: #ffffff !important;
+  border: 2px solid #000000 !important;
+}
+
+html.workshop-mode .prof-card[class*="prof-card-"] .prof-card-cover {
+  border-bottom: 2px solid #000000 !important;
+}

@@ -9,26 +9,30 @@
   <meta property="og:title" content="Инструктажи по ОТ: ПАО «Северсталь»">
   <meta property="og:description" content="Цифровая медиатека инструктажей по охране труда: ключевые риски, СИЗ, чек-лист перед сменой, тесты и плакат с QR-кодом. Работает офлайн.">
   <title>Инструктажи по ОТ: ПАО «Северсталь»</title>
-  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=227">
-  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=227">
+  <link rel="icon" type="image/png" href="media/brand/app_icon_192.png?v=243">
+  <link rel="apple-touch-icon" href="media/brand/app_icon_192.png?v=243">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#002f6c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://tciamdbjtowgszhtpmxv.supabase.co" crossorigin>
   <!-- Шрифты не блокируют первую отрисовку: до их загрузки текст показывается системным шрифтом -->
-  <link rel="preload" as="style" crossorigin href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" onload="this.rel='stylesheet'">
+  <link rel="preload" as="style" crossorigin href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700;800&family=Manrope:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" onload="this.rel='stylesheet'">
   <noscript>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700;800&family=Manrope:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="css/01-base-layout.css?v=227">
-  <link rel="stylesheet" href="css/02-profession-features.css?v=227">
-  <link rel="stylesheet" href="css/03-workshop-mode.css?v=227">
-  <link rel="stylesheet" href="css/04-dark-theme-mobile.css?v=227">
-  <link rel="stylesheet" href="css/05-roles-and-polish.css?v=227">
-  <link rel="stylesheet" href="css/components.css?v=227">
-  <link rel="stylesheet" href="css/06-severstal-digital.css?v=227">
-  <link rel="stylesheet" href="css/07-ai-assistant.css?v=227">
+  <link rel="stylesheet" href="css/01-base-layout.css?v=243">
+  <link rel="stylesheet" href="css/02-profession-features.css?v=243">
+  <link rel="stylesheet" href="css/03-workshop-mode.css?v=243">
+  <link rel="stylesheet" href="css/04-dark-theme-mobile.css?v=243">
+  <link rel="stylesheet" href="css/05-roles-and-polish.css?v=243">
+  <link rel="stylesheet" href="css/components.css?v=243">
+  <link rel="stylesheet" href="css/06-severstal-digital.css?v=243">
+  <link rel="stylesheet" href="css/07-ai-assistant.css?v=243">
+  <link rel="stylesheet" href="css/08-stitch-home-v3.css?v=243">
+  <link rel="stylesheet" href="css/09-stitch-system-v3.css?v=243">
+  <link rel="stylesheet" href="css/10-stitch-tabs-v3.css?v=243">
+  <link rel="stylesheet" href="css/11-stitch-modals-ai-v3.css?v=243">
   <script>
     // Мгновенная преднастройка до первой отрисовки: тема, режим цеха, отключение авто-скролла и скрытие главной при ?prof=
     (function () {
@@ -137,8 +141,16 @@
         <div>
           <h2 class="about-hero-title">Назначение портала и практическая польза в производстве</h2>
           <p class="about-hero-lead" style="margin-top: 10px;">
-            Действующие инструкции по охране труда содержат десятки и сотни страниц текста. Учебный веб-портал преобразует их в интерактивную медиатеку инструктажей: за несколько минут видны ключевые опасности специальности, обязательные СИЗ, типовые нарушения и точный порядок действий при аварии.
+            Обычные инструкции по охране труда занимают десятки страниц сухого текста. Наш портал превращает их в понятную пошаговую систему: за пару минут видны главные риски, обязательные средства защиты, правила блокировки оборудования и точный порядок действий при аварии.
           </p>
+          <div class="about-stats-row">
+            <span class="about-stat-chip"><strong class="mono">6</strong> профессий</span>
+            <span class="about-stat-chip"><strong class="mono">13</strong> разделов</span>
+            <span class="about-stat-chip"><strong class="mono">60</strong> сценариев</span>
+            <span class="about-stat-chip"><strong class="mono">210</strong> вопросов</span>
+            <span class="about-stat-chip">Виртуальный помощник</span>
+            <span class="about-stat-chip">Офлайн режим</span>
+          </div>
         </div>
 
         <div class="about-features-grid">
@@ -147,8 +159,17 @@
               <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             </div>
             <div>
-              <strong>6 профессий: главное из инструкций ИОТ</strong>
-              <span>Видеоинструктажи, разбор ключевых рисков, обязательные СИЗ с иллюстрациями, типовые нарушения и 60 сценариев действий при ЧС.</span>
+              <strong>6 профессий по актуальным ИОТ</strong>
+              <span>Видеоинструктажи в удобном плеере, разбор опасностей, обязательные СИЗ с картинками, частые нарушения и 60 сценариев действий при ЧС.</span>
+            </div>
+          </div>
+          <div class="about-feature-card">
+            <div class="about-feature-ico">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div>
+              <strong>Виртуальный помощник 24/7</strong>
+              <span>Отвечает по загруженным инструкциям с указанием страниц, понимает голосовой ввод, умеет озвучивать ответы и искать справки в интернете.</span>
             </div>
           </div>
           <div class="about-feature-card">
@@ -156,8 +177,17 @@
               <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             </div>
             <div>
-              <strong>Чек-лист смены, тест и плакат</strong>
-              <span>Самопроверка перед сменой, тест с ситуационными кейсами и готовый плакат (A3/A4/A5) с QR-кодом.</span>
+              <strong>Наглядные тренажёры и тесты</strong>
+              <span>Тренажёр подбора СИЗ на фоне цеха, тренажёр знаков и 5 шагов блокировки (бирочная система), режимы «Обучение», «Экзамен» и разбор ситуаций «Стоп-право».</span>
+            </div>
+          </div>
+          <div class="about-feature-card">
+            <div class="about-feature-ico">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div>
+              <strong>Кабинет мастера, ОТиПБ и админа</strong>
+              <span>Контроль допусков бригады, поиск слабых тем, быстрая подготовка 5-минуток, журнал сигналов об опасностях (с фото и голосом) и разбор отзывов.</span>
             </div>
           </div>
           <div class="about-feature-card">
@@ -165,17 +195,17 @@
               <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
             </div>
             <div>
-              <strong>SOS: экстренный звонок в 1 нажатие</strong>
-              <span>Прямые телефоны пожарной охраны, скорой помощи, диспетчера и 112 + памятка первой помощи за 60 секунд.</span>
+              <strong>SOS в 1 нажатие и плакаты A3–A5</strong>
+              <span>Быстрые номера экстренных служб, памятка первой помощи за 60 секунд, готовые печатные плакаты с QR-кодом и учебные протоколы.</span>
             </div>
           </div>
           <div class="about-feature-card">
             <div class="about-feature-ico">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
             </div>
             <div>
-              <strong>Официальные ИОТ (PDF) и журнал</strong>
-              <span>Встроенный просмотр оригиналов документов и формирование демо-протоколов прохождения инструктажей.</span>
+              <strong>Работает без интернета и в цеху</strong>
+              <span>Устанавливается на телефон как приложение и открывается даже без связи. Есть Светлая, Тёмная и контрастная ч/б тема для яркого света.</span>
             </div>
           </div>
         </div>
@@ -199,6 +229,12 @@
               <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
               <span>Обзорный ролик о портале</span>
             </button>
+          </div>
+          <div class="hero-highlights" aria-label="Ключевые возможности портала">
+            <span class="hero-highlight-pill">6 профессий по ИОТ</span>
+            <span class="hero-highlight-pill">Виртуальный помощник 24/7</span>
+            <span class="hero-highlight-pill">Тренажёры СИЗ и знаков</span>
+            <span class="hero-highlight-pill">Офлайн режим</span>
           </div>
         </div>
 
@@ -271,7 +307,14 @@
                 <div class="dash-journal-mini" id="dashJournalMini">Протоколов нет</div>
               </div>
             </div>
-            <span class="mono dash-badge" id="dashReadyBadge">0%</span>
+            <!-- Круговой индикатор готовности (0-100%) в стиле Stitch -->
+            <div class="dash-ring-wrap" id="dashRingWrap" aria-label="Готовность к смене">
+              <svg class="dash-ring-svg" viewBox="0 0 84 84" aria-hidden="true">
+                <circle class="dash-ring-track" cx="42" cy="42" r="34"></circle>
+                <circle class="dash-ring-arc" id="dashRingArc" cx="42" cy="42" r="34"></circle>
+              </svg>
+              <span class="mono dash-badge dash-ring-label" id="dashReadyBadge">0%</span>
+            </div>
           </div>
           <div class="dash-progress-track">
             <div class="dash-progress-fill" id="dashProgressFill" style="width: 0%;"></div>
@@ -324,8 +367,11 @@
 
       <!-- Поиск + Интерактивный фильтр по ключевым рискам -->
       <div class="catalog-controls">
-        <div class="section-head" style="margin-bottom: 10px;">
-          <h2>Основные производственные профессии</h2>
+        <div class="section-head" style="margin-bottom: 12px;">
+          <div class="catalog-title-col">
+            <h2>Основные производственные профессии</h2>
+            <p class="catalog-subtitle">Выберите специальность для просмотра видеоинструктажей, ключевых рисков, СИЗ и проверки знаний</p>
+          </div>
           <div class="search-wrap">
             <input type="search" id="profSearchInput" name="prof-search" class="prof-search-input" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" placeholder="Поиск профессии, цеха или ИОТ..." aria-label="Поиск профессии, цеха или ИОТ">
           </div>
@@ -884,11 +930,11 @@
       <details class="about-tech-sec">
         <summary>Техническая архитектура</summary>
         <ul>
-          <li><strong>Фронтенд:</strong> нативные HTML5, CSS3 (8 слоёв стилей, дизайн-система «Северсталь Digital 2.0», 3 темы + «В цеху») и Vanilla JS (11 модулей без сборщиков и тяжёлых фреймворков).</li>
+          <li><strong>Фронтенд:</strong> нативные HTML5, CSS3 (12 слоёв стилей, дизайн-система V3, 3 темы + «В цеху») и Vanilla JS (11 модулей без сборщиков и тяжёлых фреймворков).</li>
           <li><strong>Офлайн-режим (PWA):</strong> Service Worker с таймаутом сети 3 сек, отдельным постоянным кэшем для PDF-индексов и фоновой предзагрузкой индекса текущей профессии.</li>
           <li><strong>Бэкенд и приватное хранилище:</strong> Supabase (PostgreSQL + REST API + Private Storage + Edge Functions) для аккаунтов, прогресса, защищённой выдачи PDF, реестра потенциальных опасностей (merge по id + защита localStorage) и отзывов с анкетой удобства SUS (0–100).</li>
           <li><strong>ИИ-помощник (гибридный RAG):</strong> плавающий чат-виджет на базе российского <strong>Сбер GigaChat API</strong> через Supabase Edge Function (ключ в зашифрованных секретах, встроенные сертификаты НУЦ Минцифры РФ, строгий Origin, работа в РФ без VPN). Перед ответом выполняется поиск по базе портала и 3 038 фрагментам 15 PDF-инструкций (1 329 страниц); при потере сети включается локальный офлайн-поиск.</li>
-          <li><strong>Контроль качества и хостинг:</strong> автоматическая публикация на GitHub Pages; перед каждым релизом прогоняется скрипт автопроверки (822 проверки целостности 6 профессий, банка 210 вопросов, медиафайлов, SW и CSS).</li>
+          <li><strong>Контроль качества и хостинг:</strong> автоматическая публикация на GitHub Pages; перед каждым релизом прогоняется скрипт автопроверки (844 проверки целостности 6 профессий, банка 210 вопросов, медиафайлов, SW и CSS).</li>
           <li><strong>Авторизация и сценарий пилота:</strong> единый SHA-256 хэш паролей (с чистым JS-резервом), быстрый демонстрационный вход и кнопка сброса демо-данных в Настройках. Для промышленного пилота предусмотрен перенос БД и ИИ во внутренний контур, подключение SSO/AD и включение политик RLS.</li>
         </ul>
       </details>
@@ -902,9 +948,11 @@
       <button type="button" id="closeQuickVideoBtn" class="btn-close" aria-label="Закрыть">&times;</button>
     </div>
     <div class="dialog-body">
-      <video id="quickVideoPlayer" class="briefing-video" controls playsinline preload="none" style="border-radius: 8px;">
-        <source src="media/videos/about_site.mp4?v=227" type="video/mp4">
-      </video>
+      <div id="quickVideoWrap" class="video-wrap">
+        <video id="quickVideoPlayer" class="briefing-video" controls playsinline preload="none">
+          <source src="media/videos/about_site.mp4?v=243" type="video/mp4">
+        </video>
+      </div>
     </div>
   </dialog>
 
@@ -1211,7 +1259,13 @@
                   </div>
                   <div id="accProfTabMeta" class="muted mono" style="font-size: 0.8rem;">Таб. №</div>
                 </div>
-                <span id="accProfStatusBadge" class="acc-status-pill mono">0%</span>
+                <div class="acc-ring-wrap" id="accRingWrap">
+                  <svg class="acc-ring-svg" viewBox="0 0 80 80" aria-hidden="true">
+                    <circle class="acc-ring-track" cx="40" cy="40" r="34"></circle>
+                    <circle class="acc-ring-arc" id="accRingArc" cx="40" cy="40" r="34"></circle>
+                  </svg>
+                  <span id="accProfStatusBadge" class="acc-status-pill mono">0%</span>
+                </div>
               </div>
               <div id="accProfSpecName" class="acc-profile-spec">Специальность</div>
             </div>
@@ -1461,26 +1515,26 @@
     </div>
   </dialog>
 
-  <script src="js/utils.js?v=227"></script>
-  <script src="js/data/base.js?v=227"></script>
-  <script src="js/data/steelmaker.js?v=227"></script>
-  <script src="js/data/roller.js?v=227"></script>
-  <script src="js/data/mechanic.js?v=227"></script>
-  <script src="js/data/blast_furnace.js?v=227"></script>
-  <script src="js/data/electrician.js?v=227"></script>
-  <script src="js/data/belaz.js?v=227"></script>
-  <script src="js/data/standards.js?v=227"></script>
-  <script src="js/modules/bg-theme.js?v=227"></script>
-  <script src="js/modules/global-search.js?v=227"></script>
-  <script src="js/modules/safety-standards.js?v=227"></script>
-  <script src="js/modules/signs-trainer.js?v=227"></script>
-  <script src="js/modules/onboarding.js?v=227"></script>
-  <script src="js/modules/ppe-trainer.js?v=227"></script>
-  <script src="js/modules/quiz.js?v=227"></script>
-  <script src="js/modules/glossary-sos.js?v=227"></script>
-  <script src="js/modules/master-team.js?v=227"></script>
-  <script src="js/modules/hazards.js?v=227"></script>
-  <script src="js/modules/ai-assistant.js?v=227"></script>
-  <script src="js/app.js?v=227"></script>
+  <script src="js/utils.js?v=243"></script>
+  <script src="js/data/base.js?v=243"></script>
+  <script src="js/data/steelmaker.js?v=243"></script>
+  <script src="js/data/roller.js?v=243"></script>
+  <script src="js/data/mechanic.js?v=243"></script>
+  <script src="js/data/blast_furnace.js?v=243"></script>
+  <script src="js/data/electrician.js?v=243"></script>
+  <script src="js/data/belaz.js?v=243"></script>
+  <script src="js/data/standards.js?v=243"></script>
+  <script src="js/modules/bg-theme.js?v=243"></script>
+  <script src="js/modules/global-search.js?v=243"></script>
+  <script src="js/modules/safety-standards.js?v=243"></script>
+  <script src="js/modules/signs-trainer.js?v=243"></script>
+  <script src="js/modules/onboarding.js?v=243"></script>
+  <script src="js/modules/ppe-trainer.js?v=243"></script>
+  <script src="js/modules/quiz.js?v=243"></script>
+  <script src="js/modules/glossary-sos.js?v=243"></script>
+  <script src="js/modules/master-team.js?v=243"></script>
+  <script src="js/modules/hazards.js?v=243"></script>
+  <script src="js/modules/ai-assistant.js?v=243"></script>
+  <script src="js/app.js?v=243"></script>
 </body>
 </html>

@@ -793,8 +793,8 @@
 }
 
 .prof-card-mine {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(0, 47, 108, 0.12), var(--shadow-sm);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
 }
 
 .prof-card-my-badge {

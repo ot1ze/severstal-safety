@@ -1,0 +1,1603 @@
+/* =========================================================================
+   СЕВЕРСТАЛЬ ОТ — МОДАЛЬНЫЕ ОКНА, ПАНЕЛЬ МАСТЕРА И ИИ V3 (Этапы R5–R6)
+   Часть 1 (Этап R5):
+   - Все 14 модальных окон (<dialog class="dialog">) по эталону ui_1440px
+   - Панель Мастера / ОТиПБ / Админа внутри Hero (#heroManagerLeft)
+   - Карточки обучения (Онбординг-гид)
+   Полная поддержка Светлой, Тёмной и Цеховой («В цеху») тем.
+   ========================================================================= */
+
+/* =========================================================================
+   1. ЕДИНАЯ АРХИТЕКТУРА ВСЕХ 14 МОДАЛЬНЫХ ОКОН (<dialog class="dialog">)
+   ========================================================================= */
+dialog.dialog {
+  border-radius: var(--v3-radius-card);
+  border: 1px solid var(--v3-border);
+  background: var(--v3-surface-0);
+  color: var(--v3-text);
+  box-shadow: 0 24px 64px rgba(0, 20, 53, 0.28);
+  overflow: hidden;
+  padding: 0;
+}
+
+dialog.dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.dialog::backdrop {
+  background: rgba(0, 20, 53, 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Фирменная шапка модальных окон: #00285C + красная акцентная линия 2px */
+.dialog-header,
+.dialog-header:not(.dialog-header-sos) {
+  background: #00285c !important;
+  border-bottom: 2px solid #e30613 !important;
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.dialog-header-sos {
+  background: #99000a !important;
+  border-bottom: 2px solid #ff4d57 !important;
+  padding: 16px 22px;
+}
+
+.dialog-header h3 {
+  font-family: var(--v3-font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #ffffff !important;
+  margin: 0;
+  line-height: 1.3;
+}
+
+/* Кнопка закрытия × (38×38px, 12px) — контрастная в любой шапке */
+.dialog .btn-close,
+#sosDialog .btn-close,
+.dialog-header-sos .btn-close {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: var(--v3-radius-btn);
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+  font-size: 1.35rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.dialog .btn-close:hover,
+#sosDialog .btn-close:hover,
+.dialog-header-sos .btn-close:hover {
+  background: rgba(255, 255, 255, 0.26) !important;
+  color: #ffffff !important;
+}
+
+.dialog-body {
+  padding: 20px 24px;
+  background: var(--v3-surface-0);
+  color: var(--v3-text);
+}
+
+.dialog-search-wrap {
+  padding: 14px 24px 0;
+  background: var(--v3-surface-0);
+}
+
+.dialog-search {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--v3-radius-btn);
+  border: 1px solid var(--v3-border-strong);
+  background: var(--v3-surface-1);
+  color: var(--v3-text);
+  font-family: var(--v3-font-body);
+}
+
+.dialog-footer {
+  padding: 14px 24px;
+  background: var(--v3-surface-1);
+  border-top: 1px solid var(--v3-border);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* =========================================================================
+   2. ДОВОДКА СОДЕРЖИМОГО ВСЕХ 14 МОДАЛЬНЫХ ОКОН
+   ========================================================================= */
+
+/* 2.1 SOS (#sosDialog — по эталону ui_1440px) */
+.sos-phones-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.sos-phone-card {
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sos-phone-num {
+  padding: 5px 12px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-primary);
+  color: #ffffff;
+  font-family: var(--v3-font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sos-phone-card.is-critical .sos-phone-num {
+  background: var(--v3-danger);
+}
+
+.sos-hint-banner {
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+
+/* 2.2 Аккаунт и Профиль (#accountDialog) */
+.acc-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: 14px;
+}
+
+.acc-tab-btn {
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--v3-text);
+  font-family: var(--v3-font-display);
+  font-weight: 600;
+}
+
+.acc-tab-btn.active {
+  background: var(--v3-primary);
+  color: #ffffff;
+}
+
+.acc-demo-box,
+.acc-profile-card,
+.acc-permit-card,
+.acc-form {
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.acc-status-pill,
+.acc-role-badge {
+  border-radius: var(--v3-radius-pill);
+  font-family: var(--v3-font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.acc-progress-bar {
+  height: 8px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-surface-2);
+  overflow: hidden;
+}
+
+.acc-progress-fill {
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-primary);
+}
+
+.acc-avatar-btn {
+  border-radius: var(--v3-radius-btn);
+}
+
+/* 2.3 Настройки (#settingsDialog) */
+.setting-row {
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+
+.theme-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  gap: 4px;
+  padding: 4px;
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  border-radius: 12px;
+}
+
+.theme-mode-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-family: var(--v3-font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--v3-text);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.theme-mode-btn.active {
+  background: var(--v3-primary);
+  color: #ffffff;
+}
+
+/* 2.4 Поиск и Глоссарий (#globalSearchDialog, #glossaryDialog) */
+.global-search-item {
+  border-radius: 14px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  padding: 12px 14px;
+}
+
+.global-search-item:hover {
+  background: var(--v3-surface-2);
+  border-color: var(--v3-border-strong);
+}
+
+/* 2.5 Сигналы об опасности (#hazardDialog) */
+.hazard-form,
+.hazard-card,
+.hazard-union-box {
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.hazard-voice-btn,
+.hazard-photo-add-tile {
+  border-radius: var(--v3-radius-btn);
+  border: 1px solid var(--v3-border-strong);
+  background: var(--v3-surface-0);
+  color: var(--v3-text);
+}
+
+.hazard-photo-count {
+  border-radius: var(--v3-radius-pill);
+  font-family: var(--v3-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2.6 Кабинет мастера и Мониторинг команды (#masterDialog, #teamMonitorDialog) */
+.five-min-box,
+.five-min-card,
+.five-min-q,
+.team-lock-card,
+.weak-topics-card,
+.team-worker-card {
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.team-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.team-kpi-card {
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.team-kpi-card strong {
+  font-family: var(--v3-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.team-admission-pill,
+.team-pill {
+  border-radius: var(--v3-radius-pill);
+  font-family: var(--v3-font-display);
+  font-weight: 600;
+}
+
+/* 2.7 Протокол, Обратная связь, Видео, PDF, Системное (#protocolDialog, #feedbackDialog, etc.) */
+.fb-stars-row button,
+.sus-scale-btn {
+  border-radius: var(--v3-radius-btn);
+  min-height: 40px;
+}
+
+.pdf-viewer-toolbar {
+  background: var(--v3-surface-1);
+  border-bottom: 1px solid var(--v3-border);
+  padding: 12px 18px;
+}
+
+.about-tech-card {
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+/* =========================================================================
+   3. ПАНЕЛЬ МАСТЕРА / ОТиПБ / АДМИНА В HERO (#heroManagerLeft)
+   ========================================================================= */
+.hero-due-panel,
+.hero-hazards-panel {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 20px;
+  padding: 16px 18px;
+  box-shadow: 0 10px 28px rgba(0, 14, 38, 0.2);
+}
+
+.hero-due-row,
+.hero-hazard-row {
+  background: rgba(0, 20, 53, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.hero-pager-btn {
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.hero-pager-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* =========================================================================
+   4. ОНБОРДИНГ-ГИД (.onboarding-card, .onboarding-archive-bar)
+   ========================================================================= */
+.onboarding-card {
+  background: var(--v3-surface-0-alpha);
+  border: 1px solid var(--v3-border);
+  border-left: 4px solid var(--v3-warning);
+  border-radius: var(--v3-radius-card);
+  padding: 18px 20px;
+  box-shadow: var(--v3-shadow-card);
+}
+
+.onboarding-step-pill {
+  border-radius: var(--v3-radius-pill);
+  font-family: var(--v3-font-display);
+  font-weight: 700;
+}
+
+.onboarding-title {
+  font-family: var(--v3-font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--v3-text);
+}
+
+.onboarding-archive-bar {
+  background: var(--v3-surface-0-alpha);
+  border: 1px solid var(--v3-border);
+  border-radius: 16px;
+  padding: 12px 16px;
+}
+
+/* =========================================================================
+   5. ТЁМНАЯ ТЕМА ДЛЯ МОДАЛЬНЫХ ОКОН И ОНБОРДИНГА
+   ========================================================================= */
+html.dark-theme:not(.workshop-mode) dialog.dialog,
+html.dark-theme:not(.workshop-mode) .dialog-body,
+html.dark-theme:not(.workshop-mode) .dialog-search-wrap {
+  background: var(--v3-surface-0) !important;
+  border-color: var(--v3-border) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .dialog-header:not(.dialog-header-sos) {
+  background: #0b1936 !important;
+  border-bottom: 2px solid #e30613 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .dialog-footer,
+html.dark-theme:not(.workshop-mode) .dialog-search,
+html.dark-theme:not(.workshop-mode) .sos-phone-card,
+html.dark-theme:not(.workshop-mode) .acc-tabs,
+html.dark-theme:not(.workshop-mode) .acc-demo-box,
+html.dark-theme:not(.workshop-mode) .acc-profile-card,
+html.dark-theme:not(.workshop-mode) .acc-permit-card,
+html.dark-theme:not(.workshop-mode) .acc-form,
+html.dark-theme:not(.workshop-mode) .setting-row,
+html.dark-theme:not(.workshop-mode) .global-search-item,
+html.dark-theme:not(.workshop-mode) .hazard-form,
+html.dark-theme:not(.workshop-mode) .hazard-card,
+html.dark-theme:not(.workshop-mode) .hazard-union-box,
+html.dark-theme:not(.workshop-mode) .five-min-box,
+html.dark-theme:not(.workshop-mode) .five-min-card,
+html.dark-theme:not(.workshop-mode) .five-min-q,
+html.dark-theme:not(.workshop-mode) .team-lock-card,
+html.dark-theme:not(.workshop-mode) .weak-topics-card,
+html.dark-theme:not(.workshop-mode) .team-worker-card,
+html.dark-theme:not(.workshop-mode) .team-kpi-card,
+html.dark-theme:not(.workshop-mode) .pdf-viewer-toolbar,
+html.dark-theme:not(.workshop-mode) .about-tech-card {
+  background: var(--v3-surface-1) !important;
+  border-color: var(--v3-border) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .theme-mode-switch,
+html.dark-theme:not(.workshop-mode) .hazard-voice-btn,
+html.dark-theme:not(.workshop-mode) .hazard-photo-add-tile {
+  background: var(--v3-surface-0) !important;
+  border-color: var(--v3-border) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-tab-btn,
+html.dark-theme:not(.workshop-mode) .theme-mode-btn {
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .acc-tab-btn.active,
+html.dark-theme:not(.workshop-mode) .theme-mode-btn.active,
+html.dark-theme:not(.workshop-mode) .acc-progress-fill {
+  background: var(--v3-primary) !important;
+  color: #ffffff !important;
+}
+
+html.dark-theme:not(.workshop-mode) .onboarding-card,
+html.dark-theme:not(.workshop-mode) .onboarding-archive-bar {
+  background: var(--v3-surface-0-alpha) !important;
+  border-color: var(--v3-border) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .onboarding-title {
+  color: var(--v3-text) !important;
+}
+
+/* =========================================================================
+   6. РЕЖИМ «В ЦЕХУ» ДЛЯ МОДАЛЬНЫХ ОКОН И ОНБОРДИНГА
+   ========================================================================= */
+html.workshop-mode dialog.dialog,
+html.workshop-mode .dialog-body,
+html.workshop-mode .dialog-footer,
+html.workshop-mode .sos-phone-card,
+html.workshop-mode .acc-tabs,
+html.workshop-mode .acc-demo-box,
+html.workshop-mode .acc-profile-card,
+html.workshop-mode .acc-permit-card,
+html.workshop-mode .acc-form,
+html.workshop-mode .setting-row,
+html.workshop-mode .theme-mode-switch,
+html.workshop-mode .hazard-form,
+html.workshop-mode .hazard-card,
+html.workshop-mode .five-min-box,
+html.workshop-mode .five-min-card,
+html.workshop-mode .team-kpi-card,
+html.workshop-mode .weak-topics-card,
+html.workshop-mode .team-worker-card,
+html.workshop-mode .onboarding-card,
+html.workshop-mode .onboarding-archive-bar {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+  box-shadow: none !important;
+}
+
+html.workshop-mode .dialog-header,
+html.workshop-mode .dialog-header-sos,
+html.workshop-mode .acc-tab-btn.active,
+html.workshop-mode .theme-mode-btn.active {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-bottom: 2px solid #000000 !important;
+}
+
+html.workshop-mode .dialog-header h3 {
+  color: #ffffff !important;
+}
+
+/* =========================================================================
+   ЧАСТЬ 2 (Этап R6): ВИДЖЕТ ИИ-ПОМОЩНИКА («ПОМОЩНИК ОТ»)
+   И ПОЛНЫЙ МОБИЛЬНЫЙ АДАПТИВ (320px–960px) ПО ЭТАЛОНУ 390px/code.html
+   ========================================================================= */
+
+/* =========================================================================
+   7. ВИДЖЕТ ИИ-ПОМОЩНИКА («ПОМОЩНИК ОТ») В СТИЛЕ V3
+   ========================================================================= */
+.ai-fab {
+  border-radius: var(--v3-radius-pill);
+  background: #00285c;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-family: var(--v3-font-display);
+  font-weight: 600;
+  box-shadow: 0 12px 28px rgba(0, 20, 53, 0.3), 0 3px 8px rgba(0, 20, 53, 0.16);
+  transition: background-color 0.15s ease-out, transform 0.15s ease-out, box-shadow 0.15s ease-out;
+}
+
+.ai-fab:hover {
+  background: #001435;
+  box-shadow: 0 16px 34px rgba(0, 20, 53, 0.36), 0 4px 10px rgba(0, 20, 53, 0.2);
+}
+
+.ai-fab-dot {
+  background: #22c55e;
+  border: 2px solid #00285c;
+}
+
+/* Фикс P2 (пункт 12): при подсветке в гиде кнопка ИИ остаётся фиксированной в углу */
+.ai-fab.onb-highlight {
+  position: fixed !important;
+  border-radius: var(--v3-radius-pill) !important;
+  z-index: 94 !important;
+  width: auto !important;
+}
+
+/* Кнопка быстрого повтора вопроса с поиском в интернете прямо в ответе ИИ (пункт 14) */
+.ai-web-retry-wrap {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--v3-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-web-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: var(--v3-radius-btn);
+  background: var(--v3-primary);
+  color: #ffffff;
+  border: 1px solid transparent;
+  font-family: var(--v3-font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.ai-web-retry-btn:hover:not(:disabled) {
+  background: var(--v3-primary-hover);
+}
+
+.ai-web-retry-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.ai-chat-panel {
+  border-radius: var(--v3-radius-card);
+  border: 1px solid var(--v3-border);
+  background: var(--v3-surface-0);
+  color: var(--v3-text);
+  box-shadow: 0 24px 60px rgba(0, 20, 53, 0.26);
+}
+
+.ai-chat-header {
+  background: #00285c;
+  border-bottom: 2px solid #e30613;
+  padding: 14px 16px;
+}
+
+.ai-chat-title {
+  font-family: var(--v3-font-display);
+  font-weight: 700;
+}
+
+.ai-chat-avatar,
+.ai-icon-btn {
+  border-radius: var(--v3-radius-btn);
+}
+
+.ai-chat-messages {
+  background: var(--v3-bg-cool, #f2f5fa);
+  padding: 14px 16px;
+}
+
+.ai-msg {
+  border-radius: 16px;
+  font-family: var(--v3-font-body);
+}
+
+.ai-msg-bot,
+.ai-typing {
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  color: var(--v3-text);
+  border-bottom-left-radius: 4px;
+}
+
+.ai-msg-user {
+  background: #00285c;
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.ai-source-btn {
+  border-radius: var(--v3-radius-btn);
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  color: var(--v3-primary);
+  font-family: var(--v3-font-display);
+  font-weight: 600;
+}
+
+.ai-source-btn:hover {
+  background: var(--v3-primary);
+  border-color: var(--v3-primary);
+  color: #ffffff;
+}
+
+.ai-web-toggle,
+.ai-speak-btn {
+  border-radius: var(--v3-radius-pill);
+  font-family: var(--v3-font-display);
+}
+
+.ai-chat-form {
+  background: var(--v3-surface-0);
+  border-top: 1px solid var(--v3-border);
+  padding: 10px 14px;
+}
+
+.ai-chat-input {
+  border-radius: var(--v3-radius-btn);
+  border: 1px solid var(--v3-border-strong);
+  background: var(--v3-surface-1);
+  color: var(--v3-text);
+  font-family: var(--v3-font-body);
+}
+
+.ai-voice-btn,
+.ai-send-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--v3-radius-btn);
+}
+
+.ai-send-btn {
+  background: var(--v3-primary);
+}
+
+.ai-send-btn:hover:not(:disabled) {
+  background: var(--v3-primary-hover);
+}
+
+.ai-nudge-bubble {
+  border-radius: 16px;
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  box-shadow: var(--v3-shadow-card);
+}
+
+/* Тёмная тема для ИИ-помощника V3 */
+html.dark-theme:not(.workshop-mode) .ai-fab {
+  background: #2563eb;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+html.dark-theme:not(.workshop-mode) .ai-fab:hover {
+  background: #3b82f6;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-fab-dot {
+  border-color: #2563eb;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-chat-panel {
+  background: var(--v3-surface-0);
+  border-color: var(--v3-border);
+}
+
+html.dark-theme:not(.workshop-mode) .ai-chat-header {
+  background: #0b1936;
+  border-bottom: 2px solid #e30613;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-chat-messages {
+  background: #0b1220;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-msg-bot,
+html.dark-theme:not(.workshop-mode) .ai-typing {
+  background: var(--v3-surface-1);
+  border-color: var(--v3-border);
+  color: var(--v3-text);
+}
+
+html.dark-theme:not(.workshop-mode) .ai-msg-user {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .ai-chat-form,
+html.dark-theme:not(.workshop-mode) .ai-mode-bar {
+  background: var(--v3-surface-0);
+  border-color: var(--v3-border);
+}
+
+html.dark-theme:not(.workshop-mode) .ai-chat-input {
+  background: var(--v3-surface-1);
+  border-color: var(--v3-border-strong);
+  color: var(--v3-text);
+}
+
+/* Цеховой режим для ИИ-помощника V3 */
+html.workshop-mode .ai-fab,
+html.workshop-mode .ai-chat-header {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: #000000 !important;
+  box-shadow: none !important;
+}
+
+html.workshop-mode .ai-chat-panel {
+  border: 2px solid #000000 !important;
+  box-shadow: none !important;
+}
+
+/* =========================================================================
+   8. ПОЛНЫЙ МОБИЛЬНЫЙ АДАПТИВ (320px–960px, строго по 390px/code.html)
+   ========================================================================= */
+
+@media (max-width: 960px) {
+  .workspace-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 820px) {
+  /* Чтобы фиксированная нижняя панель не перекрывала элементы при прокрутке с клавиатуры */
+  html {
+    scroll-padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Компактная 1-строчная шапка без переносов */
+  .header-inner {
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-height: 56px;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-left: auto;
+    min-width: 0;
+  }
+
+  .header .btn-sos {
+    min-height: 40px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+  }
+
+  .header .btn-search-ico {
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    flex-shrink: 0;
+  }
+
+  .header .btn-account {
+    min-height: 40px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    max-width: 132px;
+    min-width: 0;
+  }
+
+  #headerAccountLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Липкая кнопка выбора разделов (1 из 4 разрешённых blur-элементов) */
+  .mobile-drawer-bar {
+    position: sticky;
+    top: 62px;
+    z-index: 25;
+    margin-bottom: 14px;
+  }
+
+  .mobile-drawer-btn {
+    width: 100%;
+    min-height: 56px;
+    padding: 10px 14px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--v3-border);
+    box-shadow: 0 6px 20px rgba(0, 20, 53, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .mobile-drawer-text strong {
+    font-family: var(--v3-font-display);
+    font-size: 0.96rem;
+    color: var(--v3-text);
+  }
+
+  .mobile-drawer-arrow {
+    padding: 6px 12px;
+    border-radius: var(--v3-radius-pill);
+    background: var(--v3-surface-2);
+    color: var(--v3-primary);
+    font-family: var(--v3-font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  /* Выдвижная шторка на 13 разделов */
+  .sidebar-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(320px, 88vw);
+    max-width: 88vw;
+    z-index: 105;
+    border-radius: 0 20px 20px 0;
+    padding: 16px 14px calc(24px + env(safe-area-inset-bottom, 0px));
+    background: var(--v3-surface-0);
+    border-right: 1px solid var(--v3-border);
+    box-shadow: 12px 0 36px rgba(0, 20, 53, 0.24);
+  }
+
+  .sidebar-close-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--v3-radius-btn);
+    background: var(--v3-surface-2);
+    border: 1px solid var(--v3-border);
+    color: var(--v3-text);
+    font-size: 1.4rem;
+  }
+
+  .drawer-backdrop {
+    background: rgba(0, 20, 53, 0.56);
+  }
+
+  /* Фиксированная нижняя панель (5 равных колонок + safe-area + разрешённый blur) */
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    min-height: 56px;
+    padding: 4px max(4px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--v3-border);
+    box-shadow: 0 -4px 20px rgba(0, 20, 53, 0.08);
+    z-index: 60;
+  }
+
+  .mobile-bottom-nav[hidden] {
+    display: none !important;
+  }
+
+  .mbn-btn {
+    min-height: 48px;
+    padding: 4px 2px;
+    border-radius: 10px;
+    font-family: var(--v3-font-display);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--v3-text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .mbn-btn.active {
+    color: var(--v3-primary);
+    background: var(--v3-surface-2);
+  }
+
+  /* Координация плавающей кнопки ИИ-помощника с нижней панелью */
+  body:has(.mobile-bottom-nav:not([hidden])) .ai-fab {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    right: 14px;
+  }
+
+  body:has(.mobile-bottom-nav:not([hidden])) .ai-chat-panel {
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 144px);
+  }
+
+  /* Тёмная тема для мобильной навигации и шторки */
+  html.dark-theme:not(.workshop-mode) .mobile-drawer-btn,
+  html.dark-theme:not(.workshop-mode) .mobile-bottom-nav {
+    background: rgba(15, 23, 42, 0.92) !important;
+    border-color: var(--v3-border) !important;
+  }
+
+  html.dark-theme:not(.workshop-mode) .mobile-drawer-text strong {
+    color: var(--v3-text) !important;
+  }
+
+  html.dark-theme:not(.workshop-mode) .mobile-drawer-arrow {
+    background: var(--v3-surface-2) !important;
+    color: #93c5fd !important;
+  }
+
+  html.dark-theme:not(.workshop-mode) .sidebar-close-btn {
+    background: var(--v3-surface-2) !important;
+    border-color: var(--v3-border) !important;
+    color: var(--v3-text) !important;
+  }
+
+  html.dark-theme:not(.workshop-mode) .mbn-btn {
+    color: var(--v3-text-muted) !important;
+  }
+
+  html.dark-theme:not(.workshop-mode) .mbn-btn.active {
+    background: rgba(59, 130, 246, 0.2) !important;
+    color: #60a5fa !important;
+  }
+
+  /* Цеховой режим для мобильной навигации и шторки */
+  html.workshop-mode .mobile-drawer-btn,
+  html.workshop-mode .mobile-bottom-nav,
+  html.workshop-mode .sidebar-nav,
+  html.workshop-mode .sidebar-close-btn {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 2px solid #000000 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+
+  html.workshop-mode .mbn-btn.active {
+    background: #000000 !important;
+    color: #ffffff !important;
+  }
+}
+
+@media (max-width: 720px) {
+  /* Верхний бар профессии: 2 равные кнопки в ряд (Все профессии | Ссылка) */
+  .top-nav {
+    margin-bottom: 14px;
+  }
+
+  .top-nav-left {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .top-nav .btn-secondary {
+    width: 100%;
+    justify-content: center;
+    padding: 8px 10px;
+    min-height: 44px;
+  }
+
+  /* Если видна 3-я кнопка «? Гид по профессии», растягиваем её на всю ширину */
+  #restartProfOnboardingBtn:not([hidden]) {
+    grid-column: 1 / -1;
+  }
+
+  /* 5 кнопок вида инструктажа: Вводный на 2 колонки, остальные 2×2 (как в 390px/code.html) */
+  .briefing-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .briefing-buttons .briefing-btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    padding: 8px 10px;
+    font-size: 0.84rem;
+  }
+
+  .briefing-buttons .briefing-btn:first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Защита от переполнения карточек и модалок на узких экранах */
+  .stage-panel,
+  .ppe-cards-grid,
+  .signs-grid,
+  .pipe-grid,
+  .signal-list,
+  .docs-grid,
+  .quiz-mode-grid,
+  .bpszh-grid,
+  .fatal-top10-grid {
+    grid-template-columns: 1fr;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .dialog-header {
+    padding: 14px 16px;
+  }
+
+  .dialog-body {
+    padding: 16px;
+  }
+
+  .dialog-footer {
+    padding: 12px 16px;
+  }
+}
+
+/* Сверхкомпактные смартфоны 320px–365px: сворачиваем текст профиля до иконки */
+@media (max-width: 365px) {
+  .header .btn-account {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  #headerAccountLabel {
+    display: none;
+  }
+
+  .header .btn-sos {
+    padding: 6px 9px;
+  }
+}
+
+/* Цеховой режим: полностью отключаем blur на подложке модальных окон */
+html.workshop-mode dialog.dialog::backdrop {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Защита печати демо-протокола (#protocolDialog) из любой темы (включая Тёмную) */
+@media print {
+  #protocolDialog[open],
+  #protocolDialog[open] .dialog-body,
+  #protocolDialog[open] .protocol-sheet {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  #protocolDialog[open] {
+    border: none !important;
+  }
+}
+
+/* =========================================================================
+   9. ОБНОВЛЁННЫЙ ДИЗАЙН ОКНА «ПРОФИЛЬ РАБОТНИКА» V3 (Этап P3, пункт 10)
+   ========================================================================= */
+#accountDialog .acc-profile-card {
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: none;
+}
+
+#accountDialog .acc-profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--v3-border);
+}
+
+#accountDialog .acc-avatar-box {
+  width: 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+#accountDialog .acc-avatar-img {
+  width: 104px;
+  height: 104px;
+  border-radius: 18px;
+  object-fit: cover;
+  border: 2px solid var(--v3-border);
+  background: var(--v3-surface-1);
+}
+
+#accountDialog .acc-avatar-actions {
+  width: 100%;
+  display: flex;
+  gap: 4px;
+}
+
+#accountDialog .acc-avatar-btn {
+  flex: 1;
+  min-height: 32px;
+  justify-content: center;
+}
+
+#accountDialog .acc-profile-name {
+  font-family: var(--v3-font-display);
+  font-size: 1.14rem;
+  font-weight: 700;
+  color: var(--v3-text);
+  line-height: 1.25;
+}
+
+#accountDialog .acc-role-badge {
+  background: var(--v3-surface-2);
+  color: var(--v3-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 10px;
+}
+
+#accountDialog .acc-profile-spec {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#accountDialog .acc-spec-chip {
+  font-family: var(--v3-font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--v3-primary);
+}
+
+#accountDialog .acc-dept-sub {
+  font-size: 0.82rem;
+  color: var(--v3-text-muted);
+}
+
+/* Круговое SVG-кольцо готовности в профиле (в тон дашборду на Главной) */
+.acc-ring-wrap {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.acc-ring-svg {
+  width: 68px;
+  height: 68px;
+  transform: rotate(-90deg);
+}
+
+.acc-ring-track {
+  fill: none;
+  stroke: var(--v3-surface-2);
+  stroke-width: 7;
+}
+
+.acc-ring-arc {
+  fill: none;
+  stroke: #e30613;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 213.6;
+  stroke-dashoffset: 213.6;
+  transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;
+}
+
+.acc-ring-arc.is-partial {
+  stroke: #d97706;
+}
+
+.acc-ring-arc.is-complete {
+  stroke: #0f766e;
+}
+
+.acc-ring-wrap .acc-status-pill {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  color: var(--v3-text) !important;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.acc-ring-wrap.is-text-mode .acc-status-pill {
+  font-size: 0.72rem;
+}
+
+/* Скрываем старую линейную полоску прогресса (заменена на кольцо) */
+#accountDialog .acc-progress-bar {
+  display: none;
+}
+
+/* 4 KPI-плитки готовности в профиле (ровная сетка 2×2 — как на Главной в Hero) */
+#accountDialog .acc-status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#accountDialog .acc-status-tile {
+  position: relative;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#accountDialog .acc-status-tile::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e30613;
+}
+
+#accountDialog .acc-status-tile.is-ok::after {
+  background: #0f766e;
+}
+
+#accountDialog .acc-status-tile span {
+  font-size: 0.76rem;
+  color: var(--v3-text-muted);
+}
+
+#accountDialog .acc-status-tile strong {
+  font-family: var(--v3-font-display);
+  font-size: 0.92rem;
+  color: var(--v3-text);
+}
+
+#accountDialog .acc-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+#accountDialog .acc-meta-pill {
+  padding: 4px 12px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-surface-2);
+  color: var(--v3-text-muted);
+  font-size: 0.78rem;
+}
+
+/* Электронный вкладыш по ОТ — стиль цифрового удостоверения */
+#accountDialog .acc-permit-card {
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-top: 3px solid var(--v3-primary);
+  border-radius: 16px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.86rem;
+  line-height: 1.48;
+}
+
+#accountDialog .acc-permit-title {
+  font-family: var(--v3-font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--v3-primary);
+  margin-bottom: 2px;
+}
+
+/* Достижения по охране труда (сетка 3×2) */
+#accountDialog .acc-ach-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+#accountDialog .acc-ach-item {
+  border-radius: 14px;
+  padding: 12px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.15s ease;
+}
+
+#accountDialog .acc-ach-item.is-done {
+  background: rgba(15, 118, 110, 0.08);
+  border-color: rgba(15, 118, 110, 0.4);
+}
+
+#accountDialog .acc-ach-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  margin-bottom: 2px;
+}
+
+/* Тёмная тема для нового Профиля */
+html.dark-theme:not(.workshop-mode) #accountDialog .acc-profile-card {
+  background: var(--v3-surface-0) !important;
+  border-color: var(--v3-border) !important;
+}
+
+html.dark-theme:not(.workshop-mode) #accountDialog .acc-status-tile,
+html.dark-theme:not(.workshop-mode) #accountDialog .acc-ach-item {
+  background: var(--v3-surface-1) !important;
+  border-color: var(--v3-border) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) #accountDialog .acc-ach-item.is-done {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(52, 211, 153, 0.45) !important;
+}
+
+html.dark-theme:not(.workshop-mode) #accountDialog .acc-spec-chip,
+html.dark-theme:not(.workshop-mode) #accountDialog .acc-permit-title {
+  color: #93c5fd !important;
+}
+
+@media (max-width: 600px) {
+  #accountDialog .acc-status-grid,
+  #accountDialog .acc-ach-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* =========================================================================
+   10. ДЕТАЛЬНАЯ АНАЛИТИКА ОТВЕТОВ SUS В КАБИНЕТЕ АДМИНИСТРАТОРА (Этап P4)
+   ========================================================================= */
+.sus-admin-summary {
+  margin: 10px 0 12px;
+  border-radius: 16px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  overflow: hidden;
+}
+
+.sus-admin-summary summary {
+  padding: 12px 16px;
+  font-family: var(--v3-font-display);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--v3-text);
+  cursor: pointer;
+}
+
+.sus-summary-list {
+  padding: 0 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sus-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  font-size: 0.82rem;
+}
+
+.sus-summary-row.is-issue {
+  border-color: rgba(188, 0, 12, 0.35);
+  background: var(--v3-error-bg);
+  color: var(--v3-error-text);
+}
+
+.sus-summary-q {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.sus-q-num {
+  font-weight: 700;
+  color: var(--v3-primary);
+}
+
+.sus-summary-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sus-comfort-pill,
+.sus-score-pill,
+.sus-detail-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--v3-radius-pill);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.sus-detail-toggle {
+  margin-top: 5px;
+  border: 1px solid var(--v3-border-strong);
+  background: var(--v3-surface-1);
+  color: var(--v3-primary);
+  cursor: pointer;
+}
+
+.sus-detail-toggle:hover {
+  background: var(--v3-surface-2);
+}
+
+.sus-comfort-pill.is-ok,
+.sus-score-pill.is-ok,
+.sus-detail-toggle.is-ok {
+  background: rgba(15, 118, 110, 0.14);
+  color: var(--v3-success);
+  border-color: rgba(15, 118, 110, 0.3);
+}
+
+.sus-comfort-pill.is-mid,
+.sus-score-pill.is-mid,
+.sus-detail-toggle.is-mid {
+  background: rgba(180, 83, 9, 0.12);
+  color: var(--v3-warning);
+  border-color: rgba(180, 83, 9, 0.3);
+}
+
+.sus-comfort-pill.is-bad,
+.sus-score-pill.is-bad,
+.sus-detail-toggle.is-bad {
+  background: var(--v3-error-bg);
+  color: var(--v3-error-text);
+  border-color: rgba(188, 0, 12, 0.3);
+}
+
+.sus-detail-panel {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+}
+
+.sus-detail-head {
+  font-family: var(--v3-font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--v3-text);
+  margin-bottom: 8px;
+}
+
+.sus-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sus-detail-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.sus-detail-item.is-issue {
+  background: var(--v3-error-bg);
+  border-color: rgba(188, 0, 12, 0.35);
+  color: var(--v3-error-text);
+}
+
+.sus-detail-val {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+html.dark-theme:not(.workshop-mode) .sus-admin-summary,
+html.dark-theme:not(.workshop-mode) .sus-detail-panel {
+  background: var(--v3-surface-1) !important;
+  border-color: var(--v3-border) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .sus-summary-row,
+html.dark-theme:not(.workshop-mode) .sus-detail-item {
+  background: var(--v3-surface-0) !important;
+  border-color: var(--v3-border) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .sus-summary-row.is-issue,
+html.dark-theme:not(.workshop-mode) .sus-detail-item.is-issue {
+  background: var(--v3-error-bg) !important;
+  border-color: rgba(248, 113, 113, 0.4) !important;
+  color: var(--v3-error-text) !important;
+}
+
+@media (max-width: 680px) {
+  .sus-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}

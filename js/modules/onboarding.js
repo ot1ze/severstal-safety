@@ -181,20 +181,33 @@
         window.innerWidth - pointerWidth - 10
       );
       let top;
+      let sideMode = false;
 
       if (onbHighlightedEl.closest(".header")) {
         top = rect.bottom + 8;
       } else if (rect.top - pointerHeight - 10 >= cardRect.bottom + 4) {
         top = rect.top - pointerHeight - 10;
+      } else if (
+        onbHighlightedEl.id === "sidebarNav" &&
+        rect.right + pointerWidth + 18 < window.innerWidth
+      ) {
+        // Фикс P2 (пункт 13): ставим указатель справа от бокового меню, чтобы он не перекрывал заголовок «РАЗДЕЛЫ ИНСТРУКТАЖА»
+        sideMode = true;
+        left = rect.right + 12;
+        top = Math.min(window.innerHeight - pointerHeight - 10, Math.max(cardRect.bottom + 12, rect.top + 14));
       } else if (rect.bottom + 10 + pointerHeight <= window.innerHeight - 10 && rect.bottom + 10 >= cardRect.bottom + 4) {
         top = rect.bottom + 10;
       } else {
         top = Math.min(window.innerHeight - pointerHeight - 10, Math.max(cardRect.bottom + 6, rect.top + 8));
       }
 
-      const isBelowElement = top >= rect.bottom - 2;
+      const isBelowElement = !sideMode && top >= rect.bottom - 2;
       let displayLabel = activePointerLabel;
-      displayLabel = isBelowElement ? displayLabel.replace(/^↓/, "↑") : displayLabel.replace(/^↑/, "↓");
+      if (sideMode) {
+        displayLabel = displayLabel.replace(/^[↓↑]/, "←");
+      } else {
+        displayLabel = isBelowElement ? displayLabel.replace(/^↓/, "↑") : displayLabel.replace(/^↑/, "↓");
+      }
       onbPointerEl.textContent = displayLabel;
       onbPointerEl.style.left = `${left}px`;
       onbPointerEl.style.top = `${top}px`;

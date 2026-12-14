@@ -69,8 +69,8 @@
               <div class="sign-card">
                 ${
                   sg.img
-                    ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=227" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
-                        <img src="${sg.img}?v=227" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
+                    ? `<button type="button" class="sign-thumb-btn" data-sign-src="${sg.img}?v=243" data-sign-title="${esc(sg.title)}" title="Увеличить знак безопасности" aria-label="Увеличить знак: ${esc(sg.title)}">
+                        <img src="${sg.img}?v=243" alt="${esc(sg.title)}" loading="lazy" width="120" height="160">
                         <span class="sign-zoom-badge" aria-hidden="true">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                         </span>
@@ -118,12 +118,15 @@
           <div class="loto-steps-list">
             ${st.lotoSteps
               .map(
-                (step) => `
-              <div class="loto-step-item">
+                (step, idx) => `
+              <div class="loto-step-item${idx === st.lotoSteps.length - 1 ? " is-final" : ""}">
                 <div class="loto-step-num">${step.num}</div>
-                <div>
-                  <strong style="font-size:0.88rem;">${step.title}</strong>
-                  <div class="muted" style="font-size:0.82rem;">${step.desc}</div>
+                <div class="loto-step-body">
+                  <div class="loto-step-head">
+                    <strong>${step.title}</strong>
+                    <span class="loto-step-pill">${idx === st.lotoSteps.length - 1 ? "Контроль допуска" : `Шаг ${step.num}`}</span>
+                  </div>
+                  <div class="muted loto-step-desc">${step.desc}</div>
                 </div>
               </div>
             `

@@ -559,7 +559,37 @@ document.addEventListener("DOMContentLoaded", () => {
   const dashProfEmblem = document.getElementById("dashProfEmblem");
   const dashWorkerMeta = document.getElementById("dashWorkerMeta");
   const dashReadyBadge = document.getElementById("dashReadyBadge");
+  const dashRingWrap = document.getElementById("dashRingWrap");
+  const dashRingArc = document.getElementById("dashRingArc");
   const dashProgressFill = document.getElementById("dashProgressFill");
+  const DASH_RING_CIRCUMFERENCE = 2 * Math.PI * 34;
+
+  // Обновление кругового SVG-кольца готовности (0–100%) и цветовых индикаторов
+  function setDashRingProgress(pct, isTextMode = false) {
+    const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+    if (dashProgressFill) dashProgressFill.style.width = `${clamped}%`;
+    if (dashRingArc) {
+      const offset = DASH_RING_CIRCUMFERENCE * (1 - clamped / 100);
+      dashRingArc.style.strokeDasharray = `${DASH_RING_CIRCUMFERENCE.toFixed(1)}`;
+      dashRingArc.style.strokeDashoffset = `${offset.toFixed(1)}`;
+      dashRingArc.classList.toggle("is-complete", clamped >= 100);
+      dashRingArc.classList.toggle("is-partial", clamped > 0 && clamped < 100);
+    }
+    if (dashRingWrap) {
+      dashRingWrap.classList.toggle("is-text-mode", Boolean(isTextMode));
+      dashRingWrap.setAttribute("aria-label", `Готовность: ${clamped}%`);
+    }
+  }
+
+  // Подсветка статуса каждой плитки метрик (зелёная точка — выполнено, красная — осталось)
+  function syncDashMetricStates(states) {
+    if (!dashMetricsGrid) return;
+    dashMetricsGrid.querySelectorAll(".dash-metric").forEach((btn) => {
+      const sec = btn.dataset.sec;
+      const done = Boolean(states && states[sec]);
+      btn.classList.toggle("is-done", done);
+    });
+  }
   const dashTestStatus = document.getElementById("dashTestStatus");
   const dashMetricsGrid = document.getElementById("dashMetricsGrid");
   const dashSignsMetric = document.getElementById("dashSignsMetric");
@@ -1156,7 +1186,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (dashIotFlag) dashIotFlag.hidden = true;
       if (dashJournalMini) dashJournalMini.hidden = true;
       dashReadyBadge.textContent = "Админ";
-      dashProgressFill.style.width = "100%";
+      setDashRingProgress(100, true);
+      syncDashMetricStates(null);
       dashTrainerStatus.textContent = `${workerCount} чел.`;
       dashTestStatus.textContent = pendingCount ? `${pendingCount} ждёт` : "0 ждёт";
       dashChecksCount.textContent = `${allAccs.length} акк.`;
@@ -1213,7 +1244,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (dashIotFlag) dashIotFlag.hidden = true;
       if (dashJournalMini) dashJournalMini.hidden = true;
       dashReadyBadge.textContent = approved ? `${readyCount}/${scopedWorkers.length}` : "Ожидает";
-      dashProgressFill.style.width = approved && scopedWorkers.length ? `${Math.round((readyCount / scopedWorkers.length) * 100)}%` : "0%";
+      const managerPct = approved && scopedWorkers.length ? Math.round((readyCount / scopedWorkers.length) * 100) : 0;
+      setDashRingProgress(managerPct, true);
+      syncDashMetricStates(null);
       dashTrainerStatus.textContent = approved ? `${scopedWorkers.length} чел.` : "Закрыто";
       dashTestStatus.textContent = approved ? `${readyCount} доп.` : "Закрыто";
       dashChecksCount.textContent = approved ? `${scopedWorkers.length - readyCount} не доп.` : "—";
@@ -1264,7 +1297,13 @@ document.addEventListener("DOMContentLoaded", () => {
     dashWorkerMeta.textContent = acc.tabNum ? `${acc.fullName} • Таб.\u00A0№${acc.tabNum}` : acc.fullName;
     dashIotLine.textContent = status.prof.iotNumber;
     dashReadyBadge.textContent = `${status.pct}%`;
-    dashProgressFill.style.width = `${status.pct}%`;
+    setDashRingProgress(status.pct, false);
+    syncDashMetricStates({
+      trainer: status.trainerPassed,
+      signs_trainer: status.signsTrainerPassed,
+      quiz: status.testPassed,
+      checklist: status.totalChecks > 0 && status.doneChecks >= status.totalChecks
+    });
     dashTrainerStatus.textContent = status.trainerPassed ? "Пройден" : "Не пройден";
     if (dashSignsStatus) dashSignsStatus.textContent = status.signsTrainerPassed ? "Пройден" : "Не пройден";
     dashTestStatus.textContent = status.testPassed
@@ -1452,27 +1491,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const { name: cleanTitle, rank: profRank } = splitProfTitleRank(prof.title);
       const card = document.createElement("div");
-      card.className = `prof-card prof-card-anim${isMine ? " prof-card-mine" : ""}`;
+      card.className = `prof-card prof-card-${prof.id} prof-card-anim${isMine ? " prof-card-mine" : ""}`;
       card.style.setProperty("--card-idx", String(cardIdx));
       card.innerHTML = `
-        <div class="prof-card-cover prof-theme-${prof.id}" aria-hidden="true">
-          <div class="prof-emblem-box">${visual.svg}</div>
-          <div class="prof-cover-meta">
+        <div class="prof-card-cover has-3d-cover prof-theme-${prof.id}" aria-hidden="true">
+          <img class="prof-cover-img" src="media/professions_covers/${prof.id}.webp?v=243" alt="" loading="lazy" width="840" height="472">
+          <div class="prof-cover-top-row">
             <span class="prof-cover-tag">${visual.tag}</span>
-            <span class="prof-cover-sub">${visual.sub}</span>
+            ${isMine ? '<span class="prof-mine-pill">Моя профессия</span>' : ""}
           </div>
         </div>
         <div class="prof-card-head-row">
           <div class="prof-card-head-text">
             <span class="prof-card-title">${cleanTitle}</span>
-            ${profRank ? `<span class="prof-rank-badge">${profRank}</span>` : ""}
+            <span class="prof-card-sub">${visual.sub}</span>
           </div>
-          <button type="button" class="prof-card-help" aria-expanded="false" aria-label="Показать цех, ИОТ и описание" title="Цех, ИОТ и описание">?</button>
+          <button type="button" class="prof-card-help" aria-expanded="false" aria-label="Показать разряд, цех, ИОТ и описание" title="Разряд, цех, ИОТ и описание">?</button>
         </div>
         <div class="prof-card-details">
           <div class="prof-card-details-inner">
             <div class="prof-card-details-box">
               <div class="prof-card-details-badges">
+                ${profRank ? `<span class="prof-rank-badge">${profRank}</span>` : ""}
                 <span class="prof-card-dept">${prof.department}</span>
                 <span class="prof-card-iot mono">${prof.iotNumber}</span>
               </div>
@@ -1530,10 +1570,248 @@ document.addEventListener("DOMContentLoaded", () => {
   setupToggleButton(toggleBriefingMetaBtn, briefingMetaWrap);
   setupToggleButton(toggleBriefingFocusBtn, briefingFocusWrap);
 
-  // 2. Открытие профессии (с поддержкой кнопки «Назад» через History API)
+    // Инициализация фирменного видеоплеера V3 поверх любого нативного <video> (основного и обзорного в модалке)
+    let syncV3PlayerTitle = null;
+    function attachV3VideoPlayer(wrapEl, videoEl, defaultTitle = "Видеоинструктаж") {
+      if (!wrapEl || !videoEl || wrapEl.dataset.v3PlayerInit === "1") return null;
+      wrapEl.dataset.v3PlayerInit = "1";
+      wrapEl.classList.add("v3-player");
+      videoEl.controls = false;
+
+      const formatSec = (sec) => {
+        if (!Number.isFinite(sec) || sec < 0) return "00:00";
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+      };
+
+      const overlay = document.createElement("div");
+      overlay.className = "v3p-ui";
+      overlay.innerHTML = `
+        <div class="v3p-top-bar">
+          <span class="v3p-badge-title">${esc(defaultTitle)}</span>
+          <span class="v3p-badge-dur mono">--:--</span>
+        </div>
+        <button type="button" class="v3p-big-play" aria-label="Воспроизвести видео">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </button>
+        <div class="v3p-controls">
+          <input type="range" class="v3p-scrub" min="0" max="1000" value="0" aria-label="Позиция воспроизведения">
+          <div class="v3p-bar-row">
+            <div class="v3p-left">
+              <button type="button" class="v3p-btn v3p-play" aria-label="Воспроизведение / Пауза" title="Воспроизведение / Пауза (Пробел)"></button>
+              <button type="button" class="v3p-btn v3p-btn-txt v3p-back10 mono" aria-label="Назад на 10 секунд" title="Назад 10 сек">-10</button>
+              <button type="button" class="v3p-btn v3p-btn-txt v3p-fwd10 mono" aria-label="Вперёд на 10 секунд" title="Вперёд 10 сек">+10</button>
+              <span class="v3p-time mono">00:00 / 00:00</span>
+            </div>
+            <div class="v3p-right">
+              <button type="button" class="v3p-btn v3p-btn-txt v3p-speed mono" aria-label="Скорость воспроизведения" title="Скорость видео">1×</button>
+              <button type="button" class="v3p-btn v3p-mute" aria-label="Звук" title="Включить / выключить звук (M)"></button>
+              <button type="button" class="v3p-btn v3p-fs" aria-label="Полный экран" title="На весь экран (F)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      wrapEl.appendChild(overlay);
+
+      const ICO_PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+      const ICO_PAUSE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+      const ICO_VOL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+      const ICO_MUTE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+
+      const titleBadge = overlay.querySelector(".v3p-badge-title");
+      const durBadge = overlay.querySelector(".v3p-badge-dur");
+      const bigPlay = overlay.querySelector(".v3p-big-play");
+      const playBtn = overlay.querySelector(".v3p-play");
+      const back10Btn = overlay.querySelector(".v3p-back10");
+      const fwd10Btn = overlay.querySelector(".v3p-fwd10");
+      const scrub = overlay.querySelector(".v3p-scrub");
+      const timeEl = overlay.querySelector(".v3p-time");
+      const speedBtn = overlay.querySelector(".v3p-speed");
+      const muteBtn = overlay.querySelector(".v3p-mute");
+      const fsBtn = overlay.querySelector(".v3p-fs");
+
+      const speeds = [1, 1.25, 1.5];
+      let speedIdx = 0;
+      let hideTimer = null;
+      let isScrubbing = false;
+
+      const syncScrubVars = (val) => {
+        scrub.style.setProperty("--attr-min", "0");
+        scrub.style.setProperty("--attr-max", "1000");
+        scrub.style.setProperty("--control-value", String(val));
+        scrub.style.setProperty("--slider-progress", `${(val / 10).toFixed(2)}%`);
+      };
+
+      const revealControls = () => {
+        wrapEl.classList.remove("is-idle");
+        if (hideTimer) clearTimeout(hideTimer);
+        if (!videoEl.paused) {
+          hideTimer = setTimeout(() => {
+            if (!videoEl.paused) wrapEl.classList.add("is-idle");
+          }, 2600);
+        }
+      };
+
+      const syncUI = () => {
+        const playing = !videoEl.paused && !videoEl.ended;
+        wrapEl.classList.toggle("is-playing", playing);
+        playBtn.innerHTML = playing ? ICO_PAUSE : ICO_PLAY;
+        muteBtn.innerHTML = videoEl.muted || videoEl.volume === 0 ? ICO_MUTE : ICO_VOL;
+        const dur = videoEl.duration || 0;
+        const cur = videoEl.currentTime || 0;
+        if (!isScrubbing) {
+          const val = dur > 0 ? Math.round((cur / dur) * 1000) : 0;
+          scrub.value = String(val);
+          syncScrubVars(val);
+        }
+        scrub.setAttribute("aria-valuetext", `${formatSec(cur)} из ${formatSec(dur)}`);
+        timeEl.textContent = `${formatSec(cur)} / ${formatSec(dur)}`;
+        if (dur > 0 && durBadge) durBadge.textContent = formatSec(dur);
+        if (!playing) wrapEl.classList.remove("is-idle");
+      };
+
+      const seekToSec = (targetSec) => {
+        const dur = videoEl.duration;
+        if (!Number.isFinite(dur) || dur <= 0) return;
+        const clamped = Math.max(0, Math.min(dur - 0.1, targetSec));
+        try {
+          videoEl.currentTime = clamped;
+        } catch {}
+        syncUI();
+        revealControls();
+      };
+
+      const togglePlay = () => {
+        if (videoEl.paused || videoEl.ended) {
+          videoEl.play().catch(() => {});
+        } else {
+          videoEl.pause();
+        }
+        revealControls();
+      };
+
+      const toggleFullscreen = () => {
+        if (document.fullscreenElement === wrapEl) {
+          document.exitFullscreen().catch(() => {});
+        } else if (wrapEl.requestFullscreen) {
+          wrapEl.requestFullscreen().catch(() => {
+            if (typeof videoEl.webkitEnterFullscreen === "function") videoEl.webkitEnterFullscreen();
+          });
+        } else if (typeof videoEl.webkitEnterFullscreen === "function") {
+          videoEl.webkitEnterFullscreen();
+        }
+      };
+
+      bigPlay.addEventListener("click", togglePlay);
+      playBtn.addEventListener("click", togglePlay);
+      videoEl.addEventListener("click", togglePlay);
+      videoEl.addEventListener("dblclick", toggleFullscreen);
+
+      back10Btn.addEventListener("click", () => {
+        seekToSec((videoEl.currentTime || 0) - 10);
+      });
+      fwd10Btn.addEventListener("click", () => {
+        seekToSec((videoEl.currentTime || 0) + 10);
+      });
+
+      scrub.addEventListener("pointerdown", () => {
+        isScrubbing = true;
+      });
+      scrub.addEventListener("pointerup", () => {
+        isScrubbing = false;
+      });
+      scrub.addEventListener("input", () => {
+        const val = Number(scrub.value) || 0;
+        syncScrubVars(val);
+        if (Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+          const target = (val / 1000) * videoEl.duration;
+          timeEl.textContent = `${formatSec(target)} / ${formatSec(videoEl.duration)}`;
+          seekToSec(target);
+        }
+      });
+      scrub.addEventListener("change", () => {
+        isScrubbing = false;
+        const val = Number(scrub.value) || 0;
+        if (Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+          seekToSec((val / 1000) * videoEl.duration);
+        }
+      });
+
+      speedBtn.addEventListener("click", () => {
+        speedIdx = (speedIdx + 1) % speeds.length;
+        const rate = speeds[speedIdx];
+        videoEl.playbackRate = rate;
+        speedBtn.textContent = `${rate}×`;
+        revealControls();
+      });
+
+      muteBtn.addEventListener("click", () => {
+        videoEl.muted = !videoEl.muted;
+        syncUI();
+        revealControls();
+      });
+
+      fsBtn.addEventListener("click", toggleFullscreen);
+
+      ["play", "pause", "ended", "timeupdate", "loadedmetadata", "volumechange"].forEach((ev) => {
+        videoEl.addEventListener(ev, syncUI);
+      });
+      wrapEl.addEventListener("mousemove", revealControls);
+      wrapEl.addEventListener("touchstart", revealControls, { passive: true });
+      wrapEl.setAttribute("tabindex", "0");
+      wrapEl.addEventListener("keydown", (e) => {
+        if (e.target && e.target.tagName === "INPUT") return;
+        if (e.code === "Space" || e.key === "k" || e.key === "K") {
+          e.preventDefault();
+          togglePlay();
+        } else if (e.code === "ArrowLeft") {
+          e.preventDefault();
+          seekToSec((videoEl.currentTime || 0) - 5);
+        } else if (e.code === "ArrowRight") {
+          e.preventDefault();
+          seekToSec((videoEl.currentTime || 0) + 5);
+        } else if (e.key === "m" || e.key === "M") {
+          videoEl.muted = !videoEl.muted;
+          syncUI();
+        } else if (e.key === "f" || e.key === "F") {
+          toggleFullscreen();
+        }
+      });
+
+      syncUI();
+      return {
+        setTitle(title) {
+          if (titleBadge) titleBadge.textContent = title || defaultTitle;
+          if (durBadge) durBadge.textContent = "--:--";
+          syncUI();
+        }
+      };
+    }
+
+    const mainV3Player = attachV3VideoPlayer(videoPlayerWrap, briefingVideo, "Видеоинструктаж");
+    if (mainV3Player) syncV3PlayerTitle = mainV3Player.setTitle;
+    attachV3VideoPlayer(
+      document.getElementById("quickVideoWrap"),
+      document.getElementById("quickVideoPlayer"),
+      "Обзорный ролик о портале"
+    );
+
+    // 2. Открытие профессии (с поддержкой кнопки «Назад» через History API)
   function openProfession(prof, section = "video", pushHistory = true) {
     currentProfession = prof;
     currentBriefing = data.briefingTypes[0];
+
+    // При переходе в другую специальность всегда сбрасываем плеер на 00:00 и ставим на паузу
+    if (briefingVideo) {
+      briefingVideo.pause();
+      try {
+        briefingVideo.currentTime = 0;
+      } catch {}
+    }
 
     const { name: cleanTitle, rank: profRank } = splitProfTitleRank(prof.title);
     profBadge.textContent = prof.department;
@@ -1542,8 +1820,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (typeof refreshSiteBg === "function") refreshSiteBg();
     profHeaderEmblem.className = `prof-header-emblem prof-theme-${prof.id}`;
     profHeaderEmblem.innerHTML = getProfVisual(prof.id).svg;
-    profHeaderSceneImg.src = `media/professions/${prof.id}.webp`;
+    // Компактная шапка профессии со значком (большую 3D-картинку не выводим, чтобы не занимать пол-экрана)
+    profHeaderSceneImg.src = `media/professions_covers/${prof.id}.webp`;
     profHeaderSceneImg.alt = `${cleanTitle} - схема рабочего места`;
+    if (profHeaderSceneBtn) profHeaderSceneBtn.hidden = true;
     profTitle.textContent = cleanTitle;
     if (headerProfChip) {
       headerProfChip.textContent = cleanTitle;
@@ -1803,10 +2083,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=227`;
+      return `${prof.briefingVideos[briefingId]}?v=243`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=227";
+      return "media/videos/vvodny.mp4?v=243";
     }
     return null;
   }
@@ -1926,6 +2206,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       videoPlayerWrap.hidden = false;
       videoPlaceholderWrap.hidden = true;
+      if (typeof syncV3PlayerTitle === "function") {
+        syncV3PlayerTitle(`${currentBriefing.name} инструктаж`);
+      }
 
       // Текстовая расшифровка видео (профессиональная для первичного или общая для вводного)
       const profTranscript =
@@ -2016,7 +2299,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=227`;
+        const imgPath = `media/ppe/${key}.webp?v=243`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -2139,7 +2422,9 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="emerg-case-head">
           <button type="button" class="emerg-case-toggle" aria-expanded="${idx === 0 ? "true" : "false"}">
             <span class="emerg-case-title">${esc(c.title)}</span>
-            <span class="emerg-case-chevron" aria-hidden="true">&#9660;</span>
+            <span class="emerg-case-chevron" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
           </button>
           <button type="button" class="emerg-copy-link-btn" data-case-num="${idx + 1}" title="Скопировать QR-ссылку на этот сценарий ЧС" aria-label="Скопировать ссылку на сценарий ${idx + 1}">
             &#128279; <span class="emerg-copy-lbl">Ссылка</span>
@@ -2986,6 +3271,31 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   })();
 
+  // 10 стандартных вопросов методики SUS (для формы оценки и детальной аналитики админа)
+  const SUS_ITEMS_SHARED = [
+    "Я хотел(а) бы пользоваться этим порталом регулярно.",
+    "Портал показался мне излишне сложным.",
+    "С порталом было легко и просто работать.",
+    "Мне потребовалась бы помощь специалиста, чтобы разобраться в портале.",
+    "Различные разделы портала хорошо связаны между собой.",
+    "В портале слишком много несогласованностей.",
+    "Думаю, большинство коллег быстро научатся пользоваться этим порталом.",
+    "Портал показался мне громоздким и неудобным.",
+    "Я чувствовал(а) себя уверенно при работе с порталом.",
+    "Мне пришлось изучить много нового, прежде чем я смог(ла) работать с порталом."
+  ];
+
+  // Извлекает из комментария итоговый балл SUS и (если есть) 10 конкретных ответов 1..5
+  function parseSusFromComment(rawComment) {
+    const src = String(rawComment || "");
+    const m = src.match(/\[SUS:\s*(\d{1,3})\/100(?:\s*\|\s*([1-5](?:,[1-5]){9}))?\]/i);
+    if (!m) return { cleanComment: src, susScore: null, susAnswers: null };
+    const susScore = Number(m[1]);
+    const susAnswers = m[2] ? m[2].split(",").map((n) => Number(n)) : null;
+    const cleanComment = src.replace(m[0], "").trim();
+    return { cleanComment, susScore, susAnswers };
+  }
+
   // Обратная связь (оценка проекта и отправка отзыва)
   (function initFeedback() {
     const dialog = document.getElementById("feedbackDialog");
@@ -3002,18 +3312,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const susScoreBox = document.getElementById("susScoreBox");
     const susDetails = document.getElementById("susSurveyDetails");
 
-    const SUS_ITEMS = [
-      "Я хотел(а) бы пользоваться этим порталом регулярно.",
-      "Портал показался мне излишне сложным.",
-      "С порталом было легко и просто работать.",
-      "Мне потребовалась бы помощь специалиста, чтобы разобраться в портале.",
-      "Различные разделы портала хорошо связаны между собой.",
-      "В портале слишком много несогласованностей.",
-      "Думаю, большинство коллег быстро научатся пользоваться этим порталом.",
-      "Портал показался мне громоздким и неудобным.",
-      "Я чувствовал(а) себя уверенно при работе с порталом.",
-      "Мне пришлось изучить много нового, прежде чем я смог(ла) работать с порталом."
-    ];
+    const SUS_ITEMS = SUS_ITEMS_SHARED;
     let susAnswers = new Array(SUS_ITEMS.length).fill(0);
     let currentSusScore = null;
 
@@ -3101,7 +3400,8 @@ document.addEventListener("DOMContentLoaded", () => {
     sendBtn.addEventListener("click", async () => {
       if (!selectedRating) return;
       const rawComment = commentInput.value.trim();
-      const susTag = currentSusScore !== null ? `[SUS: ${currentSusScore}/100]` : "";
+      const susTag =
+        currentSusScore !== null ? `[SUS: ${currentSusScore}/100 | ${susAnswers.join(",")}]` : "";
       const comment = susTag
         ? rawComment
           ? `${rawComment} ${susTag}`
@@ -3646,7 +3946,54 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
+      // Сводная аналитика по конкретным вопросам SUS (если есть анкеты с 10 ответами)
+      const detailedSusList = list
+        .map((r) => parseSusFromComment(r.comment))
+        .filter((p) => Array.isArray(p.susAnswers) && p.susAnswers.length === SUS_ITEMS_SHARED.length);
+
+      let susSummaryHtml = "";
+      if (detailedSusList.length > 0) {
+        const avgSus = Math.round(
+          detailedSusList.reduce((acc, p) => acc + (p.susScore || 0), 0) / detailedSusList.length
+        );
+        const qStats = SUS_ITEMS_SHARED.map((text, qIdx) => {
+          const isPositive = qIdx % 2 === 0;
+          const avgRaw =
+            detailedSusList.reduce((s, p) => s + p.susAnswers[qIdx], 0) / detailedSusList.length;
+          // Индекс удобства вопроса 0..100% (для позитивных: (avg-1)/4, для негативных: (5-avg)/4)
+          const comfortPct = Math.round(((isPositive ? avgRaw - 1 : 5 - avgRaw) / 4) * 100);
+          return { qIdx, text, isPositive, avgRaw: avgRaw.toFixed(1), comfortPct };
+        }).sort((a, b) => a.comfortPct - b.comfortPct);
+
+        susSummaryHtml = `
+          <details class="sus-admin-summary">
+            <summary>
+              <span>Аналитика ответов SUS (${detailedSusList.length} анк., средний балл: <strong>${avgSus}/100</strong>) — проблемные вопросы сверху</span>
+            </summary>
+            <div class="sus-summary-list">
+              ${qStats
+                .map(
+                  (q) => `
+                <div class="sus-summary-row${q.comfortPct < 60 ? " is-issue" : ""}">
+                  <div class="sus-summary-q">
+                    <span class="mono sus-q-num">Q${q.qIdx + 1}</span>
+                    <span>${esc(q.text)}</span>
+                  </div>
+                  <div class="sus-summary-meta">
+                    <span class="mono">ср. ${q.avgRaw}/5</span>
+                    <span class="sus-comfort-pill mono ${q.comfortPct < 60 ? "is-bad" : q.comfortPct >= 80 ? "is-ok" : "is-mid"}">${q.comfortPct}%</span>
+                  </div>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+          </details>
+        `;
+      }
+
       adminReviewsList.innerHTML = `
+        ${susSummaryHtml}
         <div id="adminRevEditWrap" class="admin-rev-edit-form" hidden>
           <h4>Редактировать отзыв</h4>
           <div class="protocol-form-row">
@@ -3680,19 +4027,58 @@ document.addEventListener("DOMContentLoaded", () => {
               <th>Дата</th>
               <th>Оценка</th>
               <th>Автор</th>
-              <th>Комментарий</th>
+              <th>Комментарий и SUS</th>
               <th>Действия</th>
             </tr>
           </thead>
           <tbody>
             ${list
-              .map(
-                (r, idx) => `
+              .map((r, idx) => {
+                const parsed = parseSusFromComment(r.comment);
+                const commentHtml = parsed.cleanComment
+                  ? `<div>${esc(parsed.cleanComment)}</div>`
+                  : parsed.susScore === null
+                    ? '<div class="muted">Без комментария</div>'
+                    : "";
+                let susBadgeHtml = "";
+                let susDetailRowHtml = "";
+                if (parsed.susScore !== null) {
+                  const scoreCls = parsed.susScore >= 80 ? "is-ok" : parsed.susScore >= 68 ? "is-mid" : "is-bad";
+                  if (parsed.susAnswers) {
+                    susBadgeHtml = `<button type="button" class="sus-detail-toggle mono ${scoreCls}" data-sus-idx="${idx}" aria-expanded="false">SUS: ${parsed.susScore}/100 · Ответы ▾</button>`;
+                    susDetailRowHtml = `
+                      <tr class="sus-detail-row" id="susDetailRow_${idx}" hidden>
+                        <td colspan="5">
+                          <div class="sus-detail-panel">
+                            <div class="sus-detail-head">Конкретные ответы по методике SUS (шкала 1–5):</div>
+                            <div class="sus-detail-grid">
+                              ${parsed.susAnswers
+                                .map((val, qIdx) => {
+                                  const isPos = qIdx % 2 === 0;
+                                  const isIssue = isPos ? val <= 2 : val >= 4;
+                                  return `
+                                    <div class="sus-detail-item${isIssue ? " is-issue" : ""}">
+                                      <span class="sus-detail-q"><strong class="mono">Q${qIdx + 1}.</strong> ${esc(SUS_ITEMS_SHARED[qIdx])}</span>
+                                      <span class="sus-detail-val mono">${val} / 5${isIssue ? " · Проблема" : ""}</span>
+                                    </div>
+                                  `;
+                                })
+                                .join("")}
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  } else {
+                    susBadgeHtml = `<span class="sus-score-pill mono ${scoreCls}">SUS: ${parsed.susScore}/100</span>`;
+                  }
+                }
+                return `
               <tr>
                 <td>${esc(r.date || "")}</td>
                 <td><strong>${esc(String(r.rating))} &#9733;</strong></td>
                 <td>${esc(r.author || "Аноним")}</td>
-                <td>${esc(r.comment || "")}</td>
+                <td>${commentHtml}${susBadgeHtml}</td>
                 <td>
                   <div class="admin-rev-actions">
                     <button type="button" class="btn btn-secondary btn-sm adm-rev-edit" data-idx="${idx}">Изменить</button>
@@ -3700,12 +4086,24 @@ document.addEventListener("DOMContentLoaded", () => {
                   </div>
                 </td>
               </tr>
-            `
-              )
+              ${susDetailRowHtml}
+            `;
+              })
               .join("")}
           </tbody>
         </table>
       `;
+
+      adminReviewsList.querySelectorAll(".sus-detail-toggle").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const row = document.getElementById(`susDetailRow_${btn.dataset.susIdx}`);
+          if (!row) return;
+          const willOpen = row.hidden;
+          row.hidden = !willOpen;
+          btn.setAttribute("aria-expanded", String(willOpen));
+          btn.textContent = btn.textContent.replace(/[▾▴]/, willOpen ? "▴" : "▾");
+        });
+      });
 
       const editWrap = document.getElementById("adminRevEditWrap");
       const editRating = document.getElementById("admRevEditRating");
@@ -3915,7 +4313,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (exportReviewsCsvBtn) {
       exportReviewsCsvBtn.addEventListener("click", () => {
         if (!cachedReviews.length) return;
-        const rows = [["Дата", "Оценка", "Автор", "Комментарий"], ...cachedReviews.map((r) => [r.date, r.rating, r.author, r.comment])];
+        const rows = [
+          ["Дата", "Оценка", "Автор", "Комментарий", "SUS (балл)", "SUS ответы (Q1..Q10)"],
+          ...cachedReviews.map((r) => {
+            const p = parseSusFromComment(r.comment);
+            return [
+              r.date,
+              r.rating,
+              r.author,
+              p.cleanComment || "",
+              p.susScore !== null ? p.susScore : "",
+              p.susAnswers ? p.susAnswers.join(",") : ""
+            ];
+          })
+        ];
         const csv = "\uFEFF" + rows.map((row) => row.map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(";")).join("\n");
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
@@ -4006,12 +4417,26 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
+      const accRingArc = document.getElementById("accRingArc");
+      const accRingWrap = document.getElementById("accRingWrap");
+      const syncAccRing = (pctVal, textMode) => {
+        if (!accRingArc) return;
+        const circ = 213.6;
+        const clamped = Math.max(0, Math.min(100, Number(pctVal) || 0));
+        accRingArc.style.strokeDashoffset = String(circ - (circ * clamped) / 100);
+        accRingArc.classList.toggle("is-complete", clamped >= 100);
+        accRingArc.classList.toggle("is-partial", clamped > 0 && clamped < 100);
+        if (accRingWrap) accRingWrap.classList.toggle("is-text-mode", Boolean(textMode));
+      };
+
       if (role === "ot") {
-        profStatusBadge.textContent = approved ? "ОТиПБ ✓" : "Ожидает";
+        profStatusBadge.textContent = approved ? "ОТиПБ" : "Ждёт";
         if (accProgressFill) accProgressFill.style.width = approved ? "100%" : "0%";
+        syncAccRing(approved ? 100 : 0, true);
       } else {
         profStatusBadge.textContent = `${status.pct}%`;
         if (accProgressFill) accProgressFill.style.width = `${status.pct}%`;
+        syncAccRing(status.pct, false);
       }
 
       const customPhoto = getPhotoForAccount(acc);
@@ -4111,6 +4536,10 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="acc-status-tile ${status.trainerPassed ? "is-ok" : ""}">
               <span>Тренажёр СИЗ</span>
               <strong>${status.trainerPassed ? "Пройден ✓" : "Не пройден"}</strong>
+            </div>
+            <div class="acc-status-tile ${status.signsTrainerPassed ? "is-ok" : ""}">
+              <span>Знаки и LOTO</span>
+              <strong>${status.signsTrainerPassed ? "Пройден ✓" : "Не пройден"}</strong>
             </div>
             <div class="acc-status-tile ${status.testPassed ? "is-ok" : ""}">
               <span>Экзамен (30 дн.)</span>

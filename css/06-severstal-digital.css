@@ -368,15 +368,15 @@ html.workshop-mode .scroll-progress-bar {
   box-shadow: 0 8px 24px rgba(0, 40, 92, 0.1), var(--sev-shadow-card-hover);
 }
 
-/* Выделение карточки «моей профессии»: постоянная чёткая синяя рамка */
+/* Выделение карточки «моей профессии» только бейджем (без цветной обводки) */
 .prof-card.prof-card-mine {
-  border: 2px solid #2563eb;
-  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.15), var(--sev-shadow-card);
+  border: 1px solid var(--sev-steel-border);
+  box-shadow: var(--sev-shadow-card);
 }
 
 .prof-card.prof-card-mine:hover {
-  border-color: #1d4ed8;
-  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.22), var(--sev-shadow-card-hover);
+  border-color: rgba(37, 99, 235, 0.55);
+  box-shadow: 0 8px 24px rgba(0, 40, 92, 0.1), var(--sev-shadow-card-hover);
 }
 
 @media (prefers-reduced-motion: no-preference) {

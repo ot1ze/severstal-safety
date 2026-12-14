@@ -900,14 +900,15 @@
       let text = String(rawReply || "").trim();
       let parsedSourceSpec = null;
 
-      // Ищем SOURCES: ... / Источники: ... / [[SRC: ...]] на отдельной строке ИЛИ в конце строки (в т.ч. в **жирном** или `коде`)
+      // Ищем SOURCES / СОУТС / СОУРС / ИСТОЧНИКИ / СТАТУС / [[SRC: ...]] (даже в начале ответа, в **жирном** или `коде`)
       const sourceTagRe =
-        /(?:^|\r?\n|\s+)[*`_~]*(?:\[\[SRC:\s*([^\]]+)\]\]|(?:SOURCES|ИСТОЧНИКИ)\s*:\s*(none|нет|пусто|0|-|—|[\d,\s\[\]]+))[*`_~]*\.?\s*(?=\r?\n|$)/gi;
+        /(?:^|\r?\n|\s+)[*`_~]*(?:\[\[SRC:\s*([^\]]+)\]\]|(?:SOURCES?|ИСТОЧНИКИ?|СОУТС?|СОУРС|СТАТУС|STATUS)\s*:\s*(none|нет|пусто|0|-|—|[\d,\s\[\]]+))[*`_~]*\.?\s*(?=\r?\n|$)/gi;
       text = text
         .replace(sourceTagRe, (_, bracketVal, plainVal) => {
           parsedSourceSpec = String(bracketVal || plainVal || "").trim();
           return "";
         })
+        .replace(/^\s*(?:СОУТС?|СОУРС|SOURCES?|СТАТУС|STATUS)\s*:\s*[^\r\n]*\r?\n?/gi, "")
         .trim();
 
       // 1. Жёсткая защита: при отказе по оффтопу или приветствии НИКОГДА не показываем кнопки
@@ -1313,12 +1314,13 @@
     // Безопасное и красивое форматирование ответа от ИИ (сначала экранируем весь HTML!)
     function formatRichText(rawText) {
       let cleaned = String(rawText || "").trim();
-      // Вырезаем техническую строку SOURCES / Источники / [[SRC:...]] даже если она в **жирном**, `коде` или в конце строки
+      // Вырезаем любые служебные строки SOURCES / СОУТС / СТАТУС / [[SRC:...]] даже в начале или конце ответа
       cleaned = cleaned
         .replace(
-          /(?:^|\r?\n|\s+)[*`_~]*(?:\[\[SRC:[^\]]*\]\]|(?:SOURCES|ИСТОЧНИКИ)\s*:\s*(?:none|нет|пусто|0|-|—|[\d,\s\[\]]+))[*`_~]*\.?\s*(?=\r?\n|$)/gi,
+          /(?:^|\r?\n|\s+)[*`_~]*(?:\[\[SRC:[^\]]*\]\]|(?:SOURCES?|ИСТОЧНИКИ?|СОУТС?|СОУРС|СТАТУС|STATUS)\s*:\s*(?:none|нет|пусто|0|-|—|[\d,\s\[\]]+))[*`_~]*\.?\s*(?=\r?\n|$)/gi,
           ""
         )
+        .replace(/^\s*(?:СОУТС?|СОУРС|SOURCES?|СТАТУС|STATUS)\s*:\s*[^\r\n]*\r?\n?/gi, "")
         .trim();
       // Убираем технические теги контекста вроде [1], [2], [S5], [PDF-1], [PDF-1, стр. 146], если модель их повторила
       cleaned = cleaned
@@ -1425,8 +1427,33 @@
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
+    // Проверяет, сообщил ли бот об отсутствии данных в ИОТ/на сайте (но это не бытовой оффтоп)
+    function isMissingInPortalDocs(replyText) {
+      const low = normalizeText(replyText).trim();
+      if (!low) return false;
+      // Для оффтопа и других компаний кнопку поиска в интернете НЕ предлагаем
+      if (/(?:по посторонним темам|по вопросам других компаний|помощник только по охране труда|не относится к охране труда)/.test(low)) {
+        return false;
+      }
+      return /(?:этой информации нет|такой информации нет|нет в загруженных|не найдено в (?:инструкц|иот|материалах)|отсутствует в (?:инструкц|иот|материалах)|поиск в интернете|не удалось найти в инструкц)/.test(low);
+    }
+
+    function setWebSearchMode(enabled) {
+      webSearchEnabled = Boolean(enabled);
+      if (webSearchBtn) {
+        webSearchBtn.setAttribute("aria-checked", String(webSearchEnabled));
+        webSearchBtn.classList.toggle("is-active", webSearchEnabled);
+      }
+      if (webSearchState) webSearchState.textContent = webSearchEnabled ? "Вкл" : "Выкл";
+      if (modeHintEl) {
+        modeHintEl.textContent = webSearchEnabled
+          ? "Инструкции + поиск в интернете"
+          : "По стандарту ИИ обращается только к инструкциям";
+      }
+    }
+
     // Добавляем сообщение в ленту чата
-    function appendMessage(role, text, { sources = [], isError = false } = {}) {
+    function appendMessage(role, text, { sources = [], isError = false, offerWebRetryQuestion = "" } = {}) {
       const bubble = document.createElement("div");
       bubble.className = `ai-msg ${role === "user" ? "ai-msg-user" : "ai-msg-bot"}${
         isError ? " ai-msg-error" : ""
@@ -1436,6 +1463,24 @@
         bubble.textContent = text;
       } else {
         bubble.innerHTML = formatRichText(text);
+
+        // Если в ИОТ и на сайте ответа нет, а «Поиск в интернете» выключен — предлагаем повторить в 1 клик
+        if (offerWebRetryQuestion && !webSearchEnabled) {
+          const retryWrap = document.createElement("div");
+          retryWrap.className = "ai-web-retry-wrap";
+          const retryBtn = document.createElement("button");
+          retryBtn.type = "button";
+          retryBtn.className = "ai-web-retry-btn";
+          retryBtn.textContent = "🌐 Включить поиск в интернете и повторить вопрос";
+          retryBtn.addEventListener("click", () => {
+            retryBtn.disabled = true;
+            retryBtn.textContent = "Поиск в интернете включён...";
+            setWebSearchMode(true);
+            handleUserQuestion(offerWebRetryQuestion);
+          });
+          retryWrap.appendChild(retryBtn);
+          bubble.appendChild(retryWrap);
+        }
 
         // Добавляем до 3 уникальных кнопок быстрого перехода к разделам сайта
         const seenLabels = new Set();
@@ -1659,11 +1704,25 @@
             }
           }
 
+          // Если по теме ОТ нет ответа в ИОТ/на сайте и поиск в интернете выключен — подсказываем и добавляем кнопку
+          let displayReply = cleanReply;
+          let retryWebQ = "";
+          if (!webSearchEnabled && isMissingInPortalDocs(displayReply)) {
+            retryWebQ = question;
+            if (!/поиск в интернете/i.test(displayReply)) {
+              displayReply +=
+                "\n\nВ загруженных инструкциях ИОТ и на сайте этой информации нет. Нажмите кнопку **«Поиск в интернете»** ниже — я попробую найти справочную информацию в открытых источниках.";
+            }
+          }
+
           chatHistory.push({ role: "user", text: question });
-          chatHistory.push({ role: "model", text: cleanReply });
+          chatHistory.push({ role: "model", text: displayReply });
           if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
 
-          appendMessage("bot", cleanReply, { sources: finalSources });
+          appendMessage("bot", displayReply, {
+            sources: finalSources,
+            offerWebRetryQuestion: retryWebQ
+          });
         }
       } catch (err) {
         typingEl.remove();
@@ -1740,15 +1799,7 @@
 
     if (webSearchBtn) {
       webSearchBtn.addEventListener("click", () => {
-        webSearchEnabled = !webSearchEnabled;
-        webSearchBtn.setAttribute("aria-checked", String(webSearchEnabled));
-        webSearchBtn.classList.toggle("is-active", webSearchEnabled);
-        if (webSearchState) webSearchState.textContent = webSearchEnabled ? "Вкл" : "Выкл";
-        if (modeHintEl) {
-          modeHintEl.textContent = webSearchEnabled
-            ? "Инструкции + поиск в интернете"
-            : "По стандарту ИИ обращается только к инструкциям";
-        }
+        setWebSearchMode(!webSearchEnabled);
       });
     }
 

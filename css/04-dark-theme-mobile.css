@@ -333,7 +333,7 @@ html.dark-theme:not(.workshop-mode) .prof-theme-belaz {
 }
 
 html.dark-theme:not(.workshop-mode) .prof-card-cover {
-  border: 1px solid var(--prof-border, rgba(148, 163, 184, 0.3));
+  border: none;
 }
 
 html.dark-theme:not(.workshop-mode) .prof-emblem-box {
@@ -1375,8 +1375,8 @@ html.dark-theme:not(.workshop-mode) .prof-card-my-badge {
 }
 
 html.dark-theme:not(.workshop-mode) .prof-card-mine {
-  border-color: #3b82f6 !important;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.55), var(--shadow-sm) !important;
+  border-color: #24324a;
+  box-shadow: none;
 }
 
 /* =========================================================

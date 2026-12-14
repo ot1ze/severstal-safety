@@ -1,0 +1,2845 @@
+/* =========================================================================
+   СЕВЕРСТАЛЬ ОТ — ВКЛАДКИ ПРОФЕССИИ V3 (Этапы R2–R4)
+   Часть 1 (Этап R2): Группа «Изучить» (6 вкладок):
+   1. Видео-инструктаж (#secPanelVideo)
+   2. Обязательные СИЗ (#secPanelPpe)
+   3. Риски, запреты и БПСЖ (#secPanelRisks)
+   4. Знаки и бирки LOTO (#secPanelSafety)
+   5. Типовые нарушения (#secPanelMistakes)
+   6. Аварии и ЧС (#secPanelEmergency)
+   Полная поддержка Светлой, Тёмной и Цеховой («В цеху») тем.
+   ========================================================================= */
+
+/* =========================================================================
+   1. ВКЛАДКА «ВИДЕО-ИНСТРУКТАЖ» (#secPanelVideo)
+   ========================================================================= */
+.briefing-selector-inside {
+  padding: 0 0 16px;
+  margin: 0 0 16px;
+  border: none;
+  border-bottom: 1px solid var(--v3-border);
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.briefing-selector-inside h3 {
+  display: block;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-family: var(--v3-font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--v3-text);
+  margin: 0 0 12px;
+}
+
+.briefing-buttons {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.briefing-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 58px;
+  padding: 9px 10px;
+  border-radius: var(--v3-radius-btn);
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  color: var(--v3-text);
+  font-family: var(--v3-font-display);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: none;
+}
+
+.briefing-btn .briefing-badge {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+.briefing-btn:not(.active):hover {
+  background: var(--v3-surface-2);
+  border-color: var(--v3-border-strong);
+  color: var(--v3-text);
+}
+
+.briefing-btn.active {
+  background: var(--v3-primary);
+  border-color: var(--v3-primary);
+  color: #ffffff;
+  box-shadow: var(--v3-shadow-primary);
+}
+
+/* Убираем старую вертикальную красную полоску слева от активной кнопки */
+.briefing-btn.active::before {
+  display: none;
+  content: none;
+}
+
+/* Две пилюли-подсказки («Когда и кто проводит» и «Главный акцент инструктажа») */
+.briefing-extra-toggles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.briefing-toggle-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 16px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  color: var(--v3-text);
+  font-family: var(--v3-font-display);
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.briefing-toggle-pill:hover {
+  background: var(--v3-surface-2);
+  border-color: var(--v3-border-strong);
+  color: var(--v3-text);
+}
+
+.briefing-toggle-pill[aria-expanded="true"],
+.briefing-toggle-pill.is-open {
+  background: var(--v3-primary);
+  border-color: var(--v3-primary);
+  color: #ffffff;
+  box-shadow: var(--v3-shadow-primary);
+}
+
+.briefing-toggle-pill[aria-expanded="true"]:hover,
+.briefing-toggle-pill.is-open:hover {
+  background: var(--v3-primary-hover);
+  color: #ffffff;
+}
+
+.briefing-meta-bar,
+.briefing-focus-box {
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  color: var(--v3-text);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  box-shadow: none;
+}
+
+.briefing-meta-bar .meta-label {
+  color: var(--v3-text-muted);
+  font-weight: 600;
+}
+
+/* Статус-пилюля в шапке видео («Интерактивный модуль») */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-surface-2);
+  color: var(--v3-primary);
+  border: 1px solid var(--v3-border);
+  font-family: var(--v3-font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Рамка видеоплеера 16:9 */
+.video-wrap {
+  border-radius: var(--v3-radius-card);
+  overflow: hidden;
+  background: var(--v3-navy-deep);
+  border: 1px solid var(--v3-border);
+  box-shadow: 0 12px 30px rgba(0, 27, 64, 0.14);
+}
+
+/* Карточка текстового формата (если для выбранного инструктажа нет ролика) */
+.video-textonly-notice {
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  color: var(--v3-text);
+}
+
+.video-textonly-notice h4 {
+  font-family: var(--v3-font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--v3-text);
+  margin: 0 0 6px;
+}
+
+/* Аккордеон расшифровки / субтитров (<details class="transcript-details">) */
+.transcript-details {
+  margin-top: 14px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.transcript-details summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 16px;
+  font-family: var(--v3-font-display);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--v3-text);
+  cursor: pointer;
+  transition: background-color 0.15s ease-out;
+}
+
+.transcript-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.transcript-details summary::before {
+  content: "▸";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--v3-surface-2);
+  color: var(--v3-primary);
+  font-size: 0.82rem;
+  flex-shrink: 0;
+  transition: transform 0.2s ease-out, background-color 0.15s ease-out;
+}
+
+.transcript-details[open] summary::before {
+  transform: rotate(90deg);
+  background: var(--v3-primary);
+  color: #ffffff;
+}
+
+.transcript-details summary:hover {
+  background: var(--v3-surface-2);
+}
+
+.transcript-body {
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--v3-border);
+  font-size: 0.9rem;
+  line-height: 1.56;
+  color: var(--v3-text-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .transcript-details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+    transition: block-size 0.25s ease-out, content-visibility 0.25s allow-discrete;
+  }
+}
+
+/* =========================================================================
+   2. ВКЛАДКА «ОБЯЗАТЕЛЬНЫЕ СИЗ» (#secPanelPpe)
+   ========================================================================= */
+.ppe-showcase-box {
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-card);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  box-shadow: none;
+}
+
+.ppe-showcase-box:hover {
+  border-color: var(--v3-border-strong);
+  box-shadow: var(--v3-shadow-card);
+}
+
+.ppe-showcase-img {
+  border-radius: 14px;
+  background: var(--v3-surface-0);
+  padding: 6px;
+  border: 1px solid var(--v3-border);
+}
+
+.ppe-showcase-text h4 {
+  font-family: var(--v3-font-display);
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--v3-text);
+}
+
+.ppe-showcase-text p {
+  font-size: 0.9rem;
+  color: var(--v3-text-muted);
+  line-height: 1.5;
+}
+
+/* Ровная симметричная сетка 2×2 для 4 позиций СИЗ на ПК */
+.ppe-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ppe-card {
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-card);
+  padding: 18px;
+  box-shadow: var(--v3-shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ppe-card:hover {
+  border-color: var(--v3-border-strong);
+  box-shadow: 0 12px 28px rgba(0, 20, 53, 0.09);
+}
+
+.ppe-card-photo {
+  height: 196px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  overflow: hidden;
+}
+
+.ppe-card-title {
+  font-family: var(--v3-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--v3-text);
+  line-height: 1.3;
+}
+
+.ppe-card-conseq {
+  margin-top: auto;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--v3-error-bg);
+  color: var(--v3-error-text);
+  border: 1px solid rgba(188, 0, 12, 0.16);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.ppe-card-conseq strong {
+  color: var(--v3-error-text);
+}
+
+/* =========================================================================
+   3. ВКЛАДКА «РИСКИ, ЗАПРЕТЫ И БПСЖ» (#secPanelRisks)
+   ========================================================================= */
+.safety-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: 16px;
+  margin-bottom: 18px;
+}
+
+.safety-tab-btn {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: var(--v3-radius-btn);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--v3-text);
+  font-family: var(--v3-font-display);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.safety-tab-btn:not(.active):hover {
+  background: var(--v3-surface-2);
+  color: var(--v3-text);
+}
+
+.safety-tab-btn.active {
+  background: var(--v3-primary);
+  color: #ffffff;
+  box-shadow: var(--v3-shadow-primary);
+}
+
+.fatal-risks-strip,
+.kbb-info-box {
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-card);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  box-shadow: none;
+}
+
+.fatal-risks-strip {
+  border-left: 4px solid var(--v3-danger);
+}
+
+.kbb-info-box {
+  border-left: 4px solid var(--v3-primary);
+}
+
+.fatal-risks-strip-title {
+  font-family: var(--v3-font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--v3-text);
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.info-block {
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-card);
+  padding: 18px 20px;
+  box-shadow: var(--v3-shadow-card);
+}
+
+.info-block h4 {
+  font-family: var(--v3-font-display);
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--v3-text);
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.info-block.info-risk {
+  border-top: 3px solid var(--v3-warning);
+}
+
+.info-block.info-forbidden {
+  border-top: 3px solid var(--v3-danger);
+}
+
+.info-block.info-emergency {
+  border-top: 3px solid var(--v3-danger);
+  background: var(--v3-surface-1);
+  box-shadow: none;
+}
+
+.info-block li {
+  line-height: 1.54;
+  color: var(--v3-text);
+}
+
+/* БПСЖ: 6 кардинальных правил (ровная сетка 3×2 на ПК) и Топ-10 смертельных рисков (ровная 2×5) */
+.bpszh-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.bpszh-card {
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-card);
+  padding: 16px 18px;
+  box-shadow: var(--v3-shadow-card);
+}
+
+.bpszh-card:hover {
+  border-color: var(--v3-border-strong);
+}
+
+.bpszh-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-primary);
+  color: #ffffff;
+  font-family: var(--v3-font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.bpszh-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-surface-2);
+  color: var(--v3-text);
+  font-family: var(--v3-font-display);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.bpszh-resp-card,
+.bpszh-stop-banner,
+.fatal-top10-section {
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-card);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.bpszh-resp-title {
+  font-family: var(--v3-font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--v3-text);
+  margin: 0 0 8px;
+}
+
+.bpszh-stop-banner {
+  border-left: 4px solid var(--v3-danger);
+}
+
+.fatal-top10-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.fatal-top10-item {
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+
+.fatal-top10-item.is-current {
+  border-color: var(--v3-danger);
+  box-shadow: 0 4px 14px rgba(188, 0, 12, 0.1);
+}
+
+.fatal-top10-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-surface-2);
+  color: var(--v3-primary);
+  font-family: var(--v3-font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.fatal-top10-item.is-current .fatal-top10-num {
+  background: var(--v3-danger);
+  color: #ffffff;
+}
+
+/* =========================================================================
+   4. ВКЛАДКА «ЗНАКИ И БИРКИ (LOTO)» (#secPanelSafety)
+   ========================================================================= */
+/* 15 знаков ГОСТ — ровно 5 рядов по 3 карточки */
+.signs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.sign-card {
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: var(--v3-shadow-card);
+}
+
+.sign-thumb-btn {
+  border-radius: 14px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  overflow: hidden;
+}
+
+/* 4 трубопровода — ровно в 1 строку (4×1) на широком ПК, 2×2 на планшете */
+.pipe-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pipe-card {
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  border-left: 5px solid var(--pipe-color, var(--v3-primary));
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: var(--v3-shadow-card);
+}
+
+/* 4 звуковых и световых сигнала — ровная сетка 2×2 без одиночной карточки */
+.signal-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.signal-item {
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: var(--v3-shadow-card);
+}
+
+/* 5 шагов LOTO — визуальный вертикальный степпер с соединительной линией */
+.loto-steps-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.loto-steps-list::before {
+  content: "";
+  position: absolute;
+  left: 33px;
+  top: 28px;
+  bottom: 28px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--v3-primary) 0%, var(--v3-success) 100%);
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.loto-step-item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: var(--v3-shadow-card);
+}
+
+.loto-step-item.is-final {
+  border-color: rgba(15, 118, 110, 0.38);
+  background: linear-gradient(135deg, var(--v3-surface-0) 0%, rgba(15, 118, 110, 0.04) 100%);
+}
+
+.loto-step-num {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--v3-primary);
+  color: #ffffff;
+  font-family: var(--v3-font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(0, 40, 92, 0.2);
+}
+
+.loto-step-item.is-final .loto-step-num {
+  background: var(--v3-success);
+  box-shadow: 0 4px 10px rgba(15, 118, 110, 0.24);
+}
+
+.loto-step-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.loto-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.loto-step-head strong {
+  font-family: var(--v3-font-display);
+  font-size: 0.98rem;
+  color: var(--v3-text);
+}
+
+.loto-step-pill {
+  padding: 3px 10px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-surface-2);
+  color: var(--v3-primary);
+  font-family: var(--v3-font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.loto-step-item.is-final .loto-step-pill {
+  background: rgba(15, 118, 110, 0.14);
+  color: var(--v3-success);
+}
+
+.loto-step-desc {
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+/* Применение LOTO в 6 профессиях — компактная ровная сетка 2×3 */
+.loto-prof-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.loto-prof-item {
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: var(--v3-shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.loto-prof-item.is-current {
+  background: var(--v3-surface-1);
+  border: 2px solid var(--v3-primary);
+  box-shadow: 0 6px 18px rgba(0, 40, 92, 0.1);
+}
+
+.loto-prof-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--v3-font-display);
+  font-size: 0.94rem;
+  color: var(--v3-text);
+}
+
+.loto-current-badge {
+  padding: 3px 10px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-primary);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.safety-trainer-cta {
+  margin-top: 18px;
+  padding: 18px 20px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* =========================================================================
+   5. ВКЛАДКА «ТИПОВЫЕ НАРУШЕНИЯ» (#secPanelMistakes)
+   ========================================================================= */
+.consequence-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.consequence-card {
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-card);
+  padding: 16px 18px;
+  box-shadow: var(--v3-shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.consequence-action {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--v3-error-bg);
+  color: var(--v3-error-text);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.consequence-result {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--v3-surface-1);
+  color: var(--v3-text);
+  border-left: 3px solid var(--v3-success);
+  line-height: 1.48;
+}
+
+/* =========================================================================
+   6. ВКЛАДКА «АВАРИИ И ЧС» (#secPanelEmergency)
+   ========================================================================= */
+.emerg-tab-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--v3-border);
+}
+
+.emerg-head-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.emerg-cases-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.emerg-case-card {
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  border-radius: 18px;
+  padding: 14px 16px;
+  box-shadow: var(--v3-shadow-card);
+}
+
+.emerg-case-card.is-open {
+  border-color: var(--v3-border-strong);
+}
+
+/* Вся строка заголовка ЧС кликабельна + крупная кнопка-шеврон 36×36px */
+.emerg-case-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#emergencyCasesList .emerg-case-toggle,
+.emerg-case-head .emerg-case-toggle {
+  flex: 1;
+  min-height: 44px;
+  padding: 6px 8px;
+  margin: 0;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  transition: background-color 0.15s ease-out;
+}
+
+.emerg-case-card.is-open .emerg-case-body {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--v3-border);
+}
+
+#emergencyCasesList .emerg-case-toggle:hover,
+.emerg-case-head .emerg-case-toggle:hover {
+  background: var(--v3-surface-1);
+}
+
+.emerg-case-chevron {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 10px;
+  background: var(--v3-surface-2);
+  color: var(--v3-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.2s ease-out, background-color 0.15s ease-out, color 0.15s ease-out;
+}
+
+.emerg-case-toggle:hover .emerg-case-chevron {
+  background: var(--v3-surface-3);
+}
+
+.emerg-case-card.is-open .emerg-case-chevron {
+  transform: rotate(180deg);
+  background: var(--v3-primary);
+  color: #ffffff;
+}
+
+.emerg-case-title {
+  font-family: var(--v3-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--v3-primary);
+}
+
+.emerg-copy-link-btn {
+  border-radius: var(--v3-radius-btn);
+  min-height: 36px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  color: var(--v3-text);
+  font-family: var(--v3-font-display);
+  font-weight: 600;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
+}
+
+.emerg-copy-link-btn:hover {
+  background: var(--v3-surface-2);
+  border-color: var(--v3-border-strong);
+}
+
+.emerg-case-cause {
+  background: var(--v3-error-bg);
+  color: var(--v3-error-text);
+  border: 1px solid rgba(188, 0, 12, 0.16);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+/* =========================================================================
+   7. ТЁМНАЯ ТЕМА ДЛЯ ГРУППЫ «ИЗУЧИТЬ» (перекрывает !important из 04 и 06)
+   ========================================================================= */
+html.dark-theme:not(.workshop-mode) .briefing-selector-inside {
+  background: transparent !important;
+  border-bottom-color: var(--v3-border) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .briefing-selector-inside h3,
+html.dark-theme:not(.workshop-mode) .video-textonly-notice h4,
+html.dark-theme:not(.workshop-mode) .ppe-showcase-text h4,
+html.dark-theme:not(.workshop-mode) .ppe-card-title,
+html.dark-theme:not(.workshop-mode) .info-block h4,
+html.dark-theme:not(.workshop-mode) .bpszh-resp-title,
+html.dark-theme:not(.workshop-mode) .fatal-risks-strip-title {
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .briefing-btn:not(.active),
+html.dark-theme:not(.workshop-mode) .briefing-toggle-pill {
+  background: var(--v3-surface-1) !important;
+  border-color: var(--v3-border) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .briefing-btn:not(.active):hover,
+html.dark-theme:not(.workshop-mode) .briefing-toggle-pill:hover {
+  background: var(--v3-surface-2) !important;
+  border-color: var(--v3-border-strong) !important;
+  color: #ffffff !important;
+}
+
+html.dark-theme:not(.workshop-mode) .briefing-btn.active,
+html.dark-theme:not(.workshop-mode) .briefing-toggle-pill[aria-expanded="true"],
+html.dark-theme:not(.workshop-mode) .briefing-toggle-pill.is-open,
+html.dark-theme:not(.workshop-mode) .safety-tab-btn.active {
+  background: var(--v3-primary) !important;
+  border-color: var(--v3-primary) !important;
+  color: #ffffff !important;
+}
+
+html.dark-theme:not(.workshop-mode) .briefing-meta-bar,
+html.dark-theme:not(.workshop-mode) .briefing-focus-box,
+html.dark-theme:not(.workshop-mode) .video-textonly-notice,
+html.dark-theme:not(.workshop-mode) .transcript-details,
+html.dark-theme:not(.workshop-mode) .ppe-showcase-box,
+html.dark-theme:not(.workshop-mode) .safety-tabs,
+html.dark-theme:not(.workshop-mode) .fatal-risks-strip,
+html.dark-theme:not(.workshop-mode) .kbb-info-box,
+html.dark-theme:not(.workshop-mode) .bpszh-resp-card,
+html.dark-theme:not(.workshop-mode) .bpszh-stop-banner,
+html.dark-theme:not(.workshop-mode) .fatal-top10-section,
+html.dark-theme:not(.workshop-mode) .safety-trainer-cta,
+html.dark-theme:not(.workshop-mode) .info-block.info-emergency {
+  background: var(--v3-surface-1) !important;
+  border-color: var(--v3-border) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .transcript-details summary {
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .transcript-details summary:hover {
+  background: var(--v3-surface-2) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .transcript-details summary::before {
+  background: var(--v3-surface-2);
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .transcript-details[open] summary::before {
+  background: var(--v3-primary);
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) .status-pill {
+  background: var(--v3-surface-2) !important;
+  border-color: var(--v3-border) !important;
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-card,
+html.dark-theme:not(.workshop-mode) .info-block,
+html.dark-theme:not(.workshop-mode) .bpszh-card,
+html.dark-theme:not(.workshop-mode) .fatal-top10-item,
+html.dark-theme:not(.workshop-mode) .sign-card,
+html.dark-theme:not(.workshop-mode) .pipe-card,
+html.dark-theme:not(.workshop-mode) .signal-item,
+html.dark-theme:not(.workshop-mode) .loto-step-item,
+html.dark-theme:not(.workshop-mode) .loto-prof-item,
+html.dark-theme:not(.workshop-mode) .consequence-card,
+html.dark-theme:not(.workshop-mode) .emerg-case-card {
+  background: var(--v3-surface-0) !important;
+  border-color: var(--v3-border) !important;
+  color: var(--v3-text) !important;
+  box-shadow: var(--v3-shadow-card) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .loto-prof-item.is-current {
+  background: var(--v3-surface-1) !important;
+  border: 2px solid #3b82f6 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .loto-step-head strong,
+html.dark-theme:not(.workshop-mode) .loto-prof-title {
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .loto-step-pill,
+html.dark-theme:not(.workshop-mode) .emerg-case-chevron {
+  background: var(--v3-surface-2) !important;
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .emerg-case-card.is-open .emerg-case-chevron {
+  background: var(--v3-primary) !important;
+  color: #ffffff !important;
+}
+
+html.dark-theme:not(.workshop-mode) #emergencyCasesList .emerg-case-toggle:hover,
+html.dark-theme:not(.workshop-mode) .emerg-case-head .emerg-case-toggle:hover {
+  background: var(--v3-surface-1) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-showcase-img,
+html.dark-theme:not(.workshop-mode) .ppe-card-photo,
+html.dark-theme:not(.workshop-mode) .sign-thumb-btn,
+html.dark-theme:not(.workshop-mode) .consequence-result,
+html.dark-theme:not(.workshop-mode) .emerg-copy-link-btn,
+html.dark-theme:not(.workshop-mode) .bpszh-tag {
+  background: var(--v3-surface-1) !important;
+  border-color: var(--v3-border) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .ppe-card-conseq,
+html.dark-theme:not(.workshop-mode) .consequence-action,
+html.dark-theme:not(.workshop-mode) .emerg-case-cause {
+  background: var(--v3-error-bg) !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+  color: var(--v3-error-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .emerg-case-title {
+  color: #93c5fd !important;
+}
+
+/* =========================================================================
+   8. РЕЖИМ «В ЦЕХУ» ДЛЯ ГРУППЫ «ИЗУЧИТЬ» (строгий ч/б контраст)
+   ========================================================================= */
+html.workshop-mode .briefing-btn,
+html.workshop-mode .briefing-toggle-pill,
+html.workshop-mode .briefing-meta-bar,
+html.workshop-mode .briefing-focus-box,
+html.workshop-mode .video-textonly-notice,
+html.workshop-mode .transcript-details,
+html.workshop-mode .ppe-showcase-box,
+html.workshop-mode .ppe-card,
+html.workshop-mode .ppe-card-conseq,
+html.workshop-mode .safety-tabs,
+html.workshop-mode .safety-tab-btn,
+html.workshop-mode .fatal-risks-strip,
+html.workshop-mode .kbb-info-box,
+html.workshop-mode .info-block,
+html.workshop-mode .bpszh-card,
+html.workshop-mode .bpszh-resp-card,
+html.workshop-mode .bpszh-stop-banner,
+html.workshop-mode .fatal-top10-section,
+html.workshop-mode .fatal-top10-item,
+html.workshop-mode .sign-card,
+html.workshop-mode .pipe-card,
+html.workshop-mode .signal-item,
+html.workshop-mode .loto-step-item,
+html.workshop-mode .safety-trainer-cta,
+html.workshop-mode .consequence-card,
+html.workshop-mode .consequence-action,
+html.workshop-mode .consequence-result,
+html.workshop-mode .emerg-case-card,
+html.workshop-mode .emerg-case-cause,
+html.workshop-mode .emerg-copy-link-btn,
+html.workshop-mode .status-pill {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+  box-shadow: none !important;
+}
+
+html.workshop-mode .briefing-btn.active,
+html.workshop-mode .briefing-toggle-pill[aria-expanded="true"],
+html.workshop-mode .briefing-toggle-pill.is-open,
+html.workshop-mode .safety-tab-btn.active,
+html.workshop-mode .bpszh-num,
+html.workshop-mode .loto-step-num {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: #000000 !important;
+}
+
+/* =========================================================================
+   9. БАЗОВЫЙ АДАПТИВ СЕТОК ВНУТРИ ВКЛАДОК «ИЗУЧИТЬ»
+   ========================================================================= */
+@media (max-width: 1120px) {
+  .pipe-grid,
+  .bpszh-grid,
+  .signs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .briefing-extra-toggles,
+  .info-grid,
+  .consequence-grid,
+  .ppe-cards-grid,
+  .signal-list,
+  .loto-prof-grid,
+  .fatal-top10-grid,
+  .trainer-scene-overlay .ppe-opt-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .trainer-scene-stage .ppe-opt-photo {
+    height: 145px;
+  }
+}
+
+/* =========================================================================
+   ЧАСТЬ 2 (Этап R3): ГРУППА «ПРОВЕРИТЬ СЕБЯ» (4 вкладки)
+   1. Тест и журнал (#secPanelQuiz — по эталону ui_1440px)
+   2. Тренажёр СИЗ (#secPanelTrainer)
+   3. Тренажёр знаков ГОСТ и LOTO (#secPanelSignsTrainer, классы .st-*)
+   4. Чек-лист смены (#secPanelChecklist)
+   Полная поддержка Светлой, Тёмной и Цеховой («В цеху») тем.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   10. ВКЛАДКА «ТЕСТ И ЖУРНАЛ» (#secPanelQuiz)
+   ------------------------------------------------------------------------- */
+.quiz-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--v3-border);
+}
+
+.guest-account-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  color: var(--v3-text);
+  font-size: 0.9rem;
+}
+
+/* Стартовый экран выбора режима (Обучение / Экзамен / Стоп-право) */
+.quiz-mode-picker {
+  background: transparent;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+}
+
+.quiz-mode-intro {
+  margin-bottom: 16px;
+}
+
+.quiz-mode-intro strong {
+  font-family: var(--v3-font-display);
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--v3-text);
+}
+
+.quiz-mode-intro span {
+  color: var(--v3-text-muted);
+  font-size: 0.9rem;
+}
+
+.quiz-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.quiz-mode-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 20px;
+  border-radius: var(--v3-radius-card);
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  box-shadow: var(--v3-shadow-card);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s ease-out, box-shadow 0.18s ease-out,
+    border-color 0.15s ease-out, background-color 0.15s ease-out;
+}
+
+.quiz-mode-card:hover {
+  border-color: var(--v3-primary);
+  box-shadow: 0 12px 28px rgba(0, 20, 53, 0.1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .quiz-mode-card:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.quiz-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-surface-2);
+  color: var(--v3-primary);
+  font-family: var(--v3-font-display);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.quiz-mode-badge-exam {
+  background: rgba(180, 83, 9, 0.12);
+  color: var(--v3-warning);
+}
+
+.quiz-mode-badge-stop {
+  background: var(--v3-error-bg);
+  color: var(--v3-error-text);
+}
+
+.quiz-mode-card strong {
+  font-family: var(--v3-font-display);
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--v3-text);
+}
+
+.quiz-mode-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  color: var(--v3-text-muted);
+}
+
+.quiz-mode-cta {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--v3-radius-btn);
+  background: var(--v3-surface-1);
+  color: var(--v3-primary);
+  font-family: var(--v3-font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+
+.quiz-mode-card:hover .quiz-mode-cta {
+  background: var(--v3-primary);
+  color: #ffffff;
+}
+
+/* Выбор тематических блоков (пилюли 9999px) */
+.quiz-topic-picker {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+}
+
+.quiz-topic-picker-label {
+  font-family: var(--v3-font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--v3-text-muted);
+  margin-bottom: 10px;
+}
+
+.quiz-topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quiz-topic-chip {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  color: var(--v3-text);
+  font-family: var(--v3-font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out;
+}
+
+.quiz-topic-chip:hover:not(.active) {
+  background: var(--v3-surface-2);
+  border-color: var(--v3-border-strong);
+}
+
+.quiz-topic-chip.active {
+  background: var(--v3-primary);
+  border-color: var(--v3-primary);
+  color: #ffffff;
+}
+
+/* Экран вопроса (по эталону ui_1440px) */
+.quiz-step-card {
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-card);
+  padding: 22px;
+  box-shadow: var(--v3-shadow-card);
+}
+
+.quiz-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.quiz-step-counter {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 14px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-surface-2);
+  color: var(--v3-text);
+  font-family: var(--v3-font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-step-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 14px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-surface-1);
+  color: var(--v3-primary);
+  border: 1px solid var(--v3-border);
+  font-family: var(--v3-font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.quiz-step-mode-pill.is-exam {
+  background: rgba(180, 83, 9, 0.12);
+  border-color: rgba(180, 83, 9, 0.25);
+  color: var(--v3-warning);
+}
+
+.quiz-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-surface-2);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.quiz-progress-fill {
+  height: 100%;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-primary);
+  transition: width 0.3s ease-out;
+}
+
+.quiz-step-question {
+  margin: 12px 0 16px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  font-family: var(--v3-font-display);
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--v3-text);
+}
+
+.quiz-step-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quiz-option {
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 16px;
+  border-radius: var(--v3-radius-btn);
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  color: var(--v3-text);
+  font-family: var(--v3-font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out,
+    box-shadow 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.quiz-option:hover:not(:disabled) {
+  background: var(--v3-surface-1);
+  border-color: var(--v3-primary);
+}
+
+.quiz-option.selected {
+  background: var(--v3-surface-2);
+  border: 2px solid var(--v3-primary);
+  color: var(--v3-text);
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 40, 92, 0.1);
+}
+
+.quiz-option.correct {
+  background: rgba(15, 118, 110, 0.08);
+  border: 2px solid var(--v3-success);
+  color: var(--v3-text);
+  font-weight: 600;
+}
+
+.quiz-option.wrong {
+  background: var(--v3-error-bg);
+  border: 2px solid var(--v3-danger);
+  color: var(--v3-error-text);
+  font-weight: 600;
+}
+
+.quiz-case-explain {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  color: var(--v3-text);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.quiz-ref-btn {
+  margin-top: 10px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: var(--v3-radius-btn);
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border-strong);
+  color: var(--v3-primary);
+  font-family: var(--v3-font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quiz-ref-btn:hover {
+  background: var(--v3-surface-2);
+}
+
+.quiz-step-actions {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--v3-border);
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Итоги теста и разбор ошибок */
+.quiz-score {
+  padding: 20px;
+  border-radius: var(--v3-radius-card);
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-left: 4px solid var(--v3-success);
+}
+
+.quiz-score.is-failed {
+  border-left-color: var(--v3-danger);
+}
+
+.quiz-score-badge {
+  border-radius: var(--v3-radius-pill);
+  font-family: var(--v3-font-display);
+  font-weight: 700;
+}
+
+.quiz-topic-stat {
+  border-radius: var(--v3-radius-pill);
+  font-family: var(--v3-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-errors-review {
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: var(--v3-radius-card);
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+}
+
+/* Нижняя плашка протокола */
+.protocol-cta-bar {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border-radius: var(--v3-radius-card);
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  box-shadow: none;
+}
+
+.protocol-cta-bar strong {
+  font-family: var(--v3-font-display);
+  font-size: 1rem;
+  color: var(--v3-text);
+}
+
+/* -------------------------------------------------------------------------
+   11. ВКЛАДКА «ТРЕНАЖЁР СИЗ» (#secPanelTrainer)
+   ------------------------------------------------------------------------- */
+.ppe-trainer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  border-radius: 18px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+}
+
+.ppe-trainer-head strong {
+  font-family: var(--v3-font-display);
+  font-size: 1.02rem;
+  color: var(--v3-text);
+}
+
+.trainer-scene-stage {
+  border-radius: var(--v3-radius-card);
+  overflow: hidden;
+  border: 1px solid var(--v3-border);
+  box-shadow: var(--v3-shadow-card);
+  min-height: 540px;
+}
+
+.trainer-scene-overlay {
+  padding: 20px 22px;
+  gap: 18px;
+}
+
+/* Растягиваем 3 карточки СИЗ на всю ширину сцены и увеличиваем иллюстрации */
+.trainer-scene-overlay .ppe-opt-grid {
+  max-width: none;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: auto 0;
+}
+
+.trainer-scene-stage .ppe-opt-photo {
+  height: 188px;
+  padding: 12px;
+}
+
+.trainer-question-pill {
+  background: var(--v3-surface-0-alpha);
+  border: 1px solid var(--v3-border);
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: var(--v3-shadow-card);
+}
+
+.trainer-step-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-primary);
+  color: #ffffff;
+  font-family: var(--v3-font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.trainer-question-pill h4 {
+  font-family: var(--v3-font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--v3-text);
+  margin: 8px 0 0;
+}
+
+.trainer-scene-stage .ppe-opt-card {
+  position: relative;
+  border-radius: 16px;
+  background: var(--v3-surface-0-alpha);
+  border: 2px solid var(--v3-border);
+  overflow: hidden;
+  box-shadow: var(--v3-shadow-card);
+  transition: border-color 0.15s ease-out, transform 0.15s ease-out, box-shadow 0.15s ease-out;
+}
+
+.trainer-scene-stage .ppe-opt-card:hover {
+  border-color: var(--v3-primary);
+}
+
+.trainer-scene-stage .ppe-opt-card.correct {
+  border-color: var(--v3-success);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+}
+
+.trainer-scene-stage .ppe-opt-card.wrong {
+  border-color: var(--v3-danger);
+  box-shadow: 0 0 0 3px rgba(188, 0, 12, 0.16);
+}
+
+.ppe-opt-photo {
+  border-radius: 12px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  overflow: hidden;
+}
+
+.ppe-opt-label {
+  font-family: var(--v3-font-display);
+  font-weight: 600;
+  color: var(--v3-text);
+}
+
+.ppe-opt-zoom-btn {
+  border-radius: 10px;
+  background: var(--v3-surface-0-alpha);
+  border: 1px solid var(--v3-border-strong);
+  color: var(--v3-primary);
+}
+
+.ppe-opt-zoom-btn:hover {
+  background: var(--v3-primary);
+  color: #ffffff;
+  border-color: var(--v3-primary);
+}
+
+.ppe-task-feedback {
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 0.9rem;
+  line-height: 1.48;
+}
+
+.ppe-task-feedback.ok {
+  background: rgba(15, 118, 110, 0.12);
+  border: 1px solid rgba(15, 118, 110, 0.35);
+  color: #065f46;
+}
+
+.ppe-task-feedback.err {
+  background: var(--v3-error-bg);
+  border: 1px solid rgba(188, 0, 12, 0.3);
+  color: var(--v3-error-text);
+}
+
+.trainer-summary-card {
+  background: var(--v3-surface-0-alpha);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-card);
+  padding: 24px;
+  box-shadow: var(--v3-shadow-card);
+}
+
+.trainer-summary-card h4 {
+  font-family: var(--v3-font-display);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--v3-text);
+}
+
+/* -------------------------------------------------------------------------
+   12. ВКЛАДКА «ТРЕНАЖЁР ЗНАКОВ ГОСТ И LOTO» (#secPanelSignsTrainer, .st-*)
+   ------------------------------------------------------------------------- */
+.st-card {
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-card);
+  padding: 22px;
+  box-shadow: var(--v3-shadow-card);
+}
+
+.st-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.st-head-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.st-round-pill,
+.st-score-pill,
+.st-type-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 13px;
+  border-radius: var(--v3-radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.st-round-pill,
+.st-score-pill {
+  background: var(--v3-surface-2);
+  color: var(--v3-text);
+  font-family: var(--v3-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.st-type-tag {
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  color: var(--v3-primary);
+  font-family: var(--v3-font-display);
+}
+
+.st-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-surface-2);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.st-progress-fill {
+  height: 100%;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-primary);
+  transition: width 0.3s ease-out;
+}
+
+.st-sign-stage {
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.st-sign-crop {
+  border-radius: 14px;
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+}
+
+.st-question {
+  font-family: var(--v3-font-display);
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--v3-text);
+  margin: 0 0 14px;
+}
+
+.st-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.st-opt-btn {
+  width: 100%;
+  min-height: 54px;
+  padding: 13px 16px;
+  border-radius: var(--v3-radius-btn);
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  color: var(--v3-text);
+  font-family: var(--v3-font-body);
+  font-size: 0.94rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
+}
+
+.st-opt-btn:hover:not(:disabled) {
+  background: var(--v3-surface-1);
+  border-color: var(--v3-primary);
+}
+
+.st-opt-btn.is-correct {
+  background: rgba(15, 118, 110, 0.1);
+  border: 2px solid var(--v3-success);
+  color: var(--v3-text);
+}
+
+.st-opt-btn.is-wrong {
+  background: var(--v3-error-bg);
+  border: 2px solid var(--v3-danger);
+  color: var(--v3-error-text);
+}
+
+.st-feedback {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  line-height: 1.48;
+}
+
+.st-feedback.is-ok {
+  background: rgba(15, 118, 110, 0.1);
+  border: 1px solid rgba(15, 118, 110, 0.35);
+  color: #065f46;
+}
+
+.st-feedback.is-err {
+  background: var(--v3-error-bg);
+  border: 1px solid rgba(188, 0, 12, 0.3);
+  color: var(--v3-error-text);
+}
+
+/* Пазл 5 шагов LOTO */
+.st-loto-chain {
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.st-loto-done-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--v3-surface-0);
+  border: 1px solid rgba(15, 118, 110, 0.35);
+}
+
+.st-loto-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--v3-success);
+  color: #ffffff;
+  font-family: var(--v3-font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.st-loto-pool {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.st-loto-card {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  color: var(--v3-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
+}
+
+.st-loto-card:hover {
+  background: var(--v3-surface-1);
+  border-color: var(--v3-primary);
+}
+
+.st-final-card {
+  text-align: center;
+  padding: 28px 24px;
+}
+
+.st-final-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-radius: var(--v3-radius-pill);
+  font-family: var(--v3-font-display);
+  font-weight: 700;
+}
+
+/* -------------------------------------------------------------------------
+   13. ВКЛАДКА «ЧЕК-ЛИСТ СМЕНЫ» (#secPanelChecklist)
+   ------------------------------------------------------------------------- */
+.checklist-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--v3-border);
+}
+
+.progress-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-surface-2);
+  color: var(--v3-primary);
+  font-family: var(--v3-font-mono);
+  font-size: 0.86rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.shift-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  border-radius: 18px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  box-shadow: none;
+}
+
+.shift-mode-bar strong {
+  font-family: var(--v3-font-display);
+  font-size: 0.98rem;
+  color: var(--v3-text);
+}
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.checklist li {
+  min-height: 56px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  color: var(--v3-text);
+  box-shadow: 0 2px 8px rgba(0, 20, 53, 0.03);
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
+}
+
+.checklist li:hover {
+  border-color: var(--v3-border-strong);
+}
+
+.checklist li input[type="checkbox"] {
+  accent-color: var(--v3-success);
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.checklist li.checked,
+.checklist li:has(input[type="checkbox"]:checked) {
+  background: rgba(15, 118, 110, 0.07);
+  border-color: var(--v3-success);
+}
+
+/* -------------------------------------------------------------------------
+   14. ТЁМНАЯ ТЕМА ДЛЯ ГРУППЫ «ПРОВЕРИТЬ СЕБЯ»
+   ------------------------------------------------------------------------- */
+html.dark-theme:not(.workshop-mode) .quiz-head-row,
+html.dark-theme:not(.workshop-mode) .checklist-header,
+html.dark-theme:not(.workshop-mode) .quiz-step-actions {
+  border-color: var(--v3-border) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .guest-account-hint,
+html.dark-theme:not(.workshop-mode) .quiz-topic-picker,
+html.dark-theme:not(.workshop-mode) .quiz-step-question,
+html.dark-theme:not(.workshop-mode) .quiz-case-explain,
+html.dark-theme:not(.workshop-mode) .quiz-score,
+html.dark-theme:not(.workshop-mode) .quiz-errors-review,
+html.dark-theme:not(.workshop-mode) .protocol-cta-bar,
+html.dark-theme:not(.workshop-mode) .ppe-trainer-head,
+html.dark-theme:not(.workshop-mode) .st-sign-stage,
+html.dark-theme:not(.workshop-mode) .st-loto-chain,
+html.dark-theme:not(.workshop-mode) .shift-mode-bar {
+  background: var(--v3-surface-1) !important;
+  border-color: var(--v3-border) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-mode-card,
+html.dark-theme:not(.workshop-mode) .quiz-step-card,
+html.dark-theme:not(.workshop-mode) .quiz-option,
+html.dark-theme:not(.workshop-mode) .quiz-topic-chip,
+html.dark-theme:not(.workshop-mode) .trainer-question-pill,
+html.dark-theme:not(.workshop-mode) .trainer-scene-stage .ppe-opt-card,
+html.dark-theme:not(.workshop-mode) .trainer-summary-card,
+html.dark-theme:not(.workshop-mode) .st-card,
+html.dark-theme:not(.workshop-mode) .st-sign-crop,
+html.dark-theme:not(.workshop-mode) .st-opt-btn,
+html.dark-theme:not(.workshop-mode) .st-loto-done-item,
+html.dark-theme:not(.workshop-mode) .st-loto-card,
+html.dark-theme:not(.workshop-mode) .checklist li {
+  background: var(--v3-surface-0) !important;
+  border-color: var(--v3-border) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-mode-card:hover,
+html.dark-theme:not(.workshop-mode) .quiz-option:hover:not(:disabled),
+html.dark-theme:not(.workshop-mode) .st-opt-btn:hover:not(:disabled),
+html.dark-theme:not(.workshop-mode) .st-loto-card:hover,
+html.dark-theme:not(.workshop-mode) .trainer-scene-stage .ppe-opt-card:hover {
+  background: var(--v3-surface-2) !important;
+  border-color: #60a5fa !important;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-option.selected {
+  background: var(--v3-surface-2) !important;
+  border: 2px solid #3b82f6 !important;
+  color: #ffffff !important;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-option.correct,
+html.dark-theme:not(.workshop-mode) .st-opt-btn.is-correct,
+html.dark-theme:not(.workshop-mode) .checklist li.checked,
+html.dark-theme:not(.workshop-mode) .checklist li:has(input[type="checkbox"]:checked) {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: #34d399 !important;
+  color: #f8fafc !important;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-option.wrong,
+html.dark-theme:not(.workshop-mode) .st-opt-btn.is-wrong {
+  background: var(--v3-error-bg) !important;
+  border-color: #f87171 !important;
+  color: var(--v3-error-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-progress-track,
+html.dark-theme:not(.workshop-mode) .st-progress-track,
+html.dark-theme:not(.workshop-mode) .quiz-step-counter,
+html.dark-theme:not(.workshop-mode) .st-round-pill,
+html.dark-theme:not(.workshop-mode) .st-score-pill,
+html.dark-theme:not(.workshop-mode) .progress-badge,
+html.dark-theme:not(.workshop-mode) .quiz-mode-cta {
+  background: var(--v3-surface-2) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-progress-fill,
+html.dark-theme:not(.workshop-mode) .st-progress-fill,
+html.dark-theme:not(.workshop-mode) .quiz-topic-chip.active,
+html.dark-theme:not(.workshop-mode) .quiz-mode-card:hover .quiz-mode-cta {
+  background: var(--v3-primary) !important;
+  color: #ffffff !important;
+}
+
+html.dark-theme:not(.workshop-mode) .st-feedback.is-ok,
+html.dark-theme:not(.workshop-mode) .ppe-task-feedback.ok {
+  background: rgba(16, 185, 129, 0.18) !important;
+  border-color: rgba(52, 211, 153, 0.4) !important;
+  color: #a7f3d0 !important;
+}
+
+html.dark-theme:not(.workshop-mode) .st-feedback.is-err,
+html.dark-theme:not(.workshop-mode) .ppe-task-feedback.err {
+  background: var(--v3-error-bg) !important;
+  border-color: rgba(248, 113, 113, 0.4) !important;
+  color: var(--v3-error-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .quiz-mode-card strong,
+html.dark-theme:not(.workshop-mode) .protocol-cta-bar strong,
+html.dark-theme:not(.workshop-mode) .ppe-trainer-head strong,
+html.dark-theme:not(.workshop-mode) .shift-mode-bar strong,
+html.dark-theme:not(.workshop-mode) .trainer-question-pill h4,
+html.dark-theme:not(.workshop-mode) .trainer-summary-card h4,
+html.dark-theme:not(.workshop-mode) .st-question {
+  color: var(--v3-text) !important;
+}
+
+/* -------------------------------------------------------------------------
+   15. РЕЖИМ «В ЦЕХУ» ДЛЯ ГРУППЫ «ПРОВЕРИТЬ СЕБЯ» (строгий ч/б контраст)
+   ------------------------------------------------------------------------- */
+html.workshop-mode .guest-account-hint,
+html.workshop-mode .quiz-mode-card,
+html.workshop-mode .quiz-topic-picker,
+html.workshop-mode .quiz-topic-chip,
+html.workshop-mode .quiz-step-card,
+html.workshop-mode .quiz-step-question,
+html.workshop-mode .quiz-option,
+html.workshop-mode .quiz-case-explain,
+html.workshop-mode .quiz-score,
+html.workshop-mode .quiz-errors-review,
+html.workshop-mode .protocol-cta-bar,
+html.workshop-mode .ppe-trainer-head,
+html.workshop-mode .trainer-question-pill,
+html.workshop-mode .trainer-scene-stage .ppe-opt-card,
+html.workshop-mode .trainer-summary-card,
+html.workshop-mode .st-card,
+html.workshop-mode .st-sign-stage,
+html.workshop-mode .st-sign-crop,
+html.workshop-mode .st-opt-btn,
+html.workshop-mode .st-feedback,
+html.workshop-mode .st-loto-chain,
+html.workshop-mode .st-loto-done-item,
+html.workshop-mode .st-loto-card,
+html.workshop-mode .shift-mode-bar,
+html.workshop-mode .checklist li,
+html.workshop-mode .progress-badge {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+  box-shadow: none !important;
+}
+
+html.workshop-mode .quiz-topic-chip.active,
+html.workshop-mode .quiz-option.selected,
+html.workshop-mode .quiz-progress-fill,
+html.workshop-mode .st-progress-fill,
+html.workshop-mode .trainer-step-tag,
+html.workshop-mode .st-loto-num {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: #000000 !important;
+}
+
+/* =========================================================================
+   ЧАСТЬ 3 (Этап R4): ГРУППА «МАТЕРИАЛЫ» (3 вкладки) + ЗАЩИТА ПЕЧАТИ
+   1. Плакат (#secPanelPoster)
+   2. Официальные ИОТ (PDF) (#secPanelDocs)
+   3. Глоссарий терминов (#secPanelGlossary)
+   Полная поддержка Светлой, Тёмной, Цеховой тем и @media print.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   16. ВКЛАДКА «ПЛАКАТ» (#secPanelPoster)
+   ------------------------------------------------------------------------- */
+.infographic-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  box-shadow: none;
+}
+
+.poster-toolbar-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-family: var(--v3-font-display);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--v3-text);
+}
+
+.poster-format-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+}
+
+.poster-fmt-btn {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: var(--v3-radius-btn);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--v3-text);
+  font-family: var(--v3-font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.poster-fmt-btn:not(.active):hover {
+  background: var(--v3-surface-2);
+  color: var(--v3-text);
+}
+
+.poster-fmt-btn.active {
+  background: var(--v3-primary);
+  color: #ffffff;
+  box-shadow: var(--v3-shadow-primary);
+}
+
+/* Лист плаката на экране: чистая белая страница со скруглением 16px и мягкой тенью */
+.poster-sheet {
+  border-radius: 16px;
+  border: 1px solid var(--v3-border);
+  box-shadow: var(--v3-shadow-card);
+  overflow: hidden;
+}
+
+/* -------------------------------------------------------------------------
+   17. ВКЛАДКА «ОФИЦИАЛЬНЫЕ ИОТ (PDF)» (#secPanelDocs)
+   ------------------------------------------------------------------------- */
+.docs-lock-box {
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-card);
+  padding: 30px 20px;
+  text-align: center;
+  box-shadow: none;
+}
+
+.docs-lock-ico {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: var(--v3-surface-2);
+  color: var(--v3-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--v3-border);
+}
+
+.docs-lock-title {
+  font-family: var(--v3-font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--v3-text);
+  margin: 0 0 8px;
+}
+
+.docs-unlock-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 420px;
+  margin: 0 auto;
+  flex-wrap: wrap;
+}
+
+.docs-unlock-row input {
+  flex: 1;
+  min-width: 200px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--v3-radius-btn);
+  border: 1px solid var(--v3-border-strong);
+  background: var(--v3-surface-0);
+  color: var(--v3-text);
+  font-family: var(--v3-font-body);
+}
+
+.docs-unlocked-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  background: rgba(15, 118, 110, 0.1);
+  border: 1px solid rgba(15, 118, 110, 0.3);
+}
+
+.docs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.doc-card-row {
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: var(--v3-shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.doc-card-top {
+  font-family: var(--v3-font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--v3-text);
+  line-height: 1.35;
+}
+
+.doc-card-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.doc-card-actions .btn,
+.doc-changes-quiz-btn {
+  border-radius: var(--v3-radius-btn);
+}
+
+.doc-changes-card {
+  grid-column: 1 / -1;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-left: 4px solid var(--v3-primary);
+  border-radius: 18px;
+  padding: 16px 18px;
+  margin-bottom: 6px;
+}
+
+.doc-changes-head {
+  font-family: var(--v3-font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--v3-text);
+  margin-bottom: 10px;
+}
+
+.doc-change-item {
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  color: var(--v3-text);
+}
+
+.doc-change-status {
+  border-radius: var(--v3-radius-pill);
+  font-family: var(--v3-font-display);
+  font-weight: 700;
+}
+
+.doc-changes-actions {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* -------------------------------------------------------------------------
+   18. ВКЛАДКА «ГЛОССАРИЙ ТЕРМИНОВ» (#secPanelGlossary)
+   ------------------------------------------------------------------------- */
+.glossary-tab-search {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  border-radius: var(--v3-radius-btn);
+  border: 1px solid var(--v3-border-strong);
+  background: var(--v3-surface-0);
+  color: var(--v3-text);
+  font-family: var(--v3-font-body);
+  font-size: 0.94rem;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(0, 20, 53, 0.04);
+}
+
+.glossary-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.glossary-item {
+  background: var(--v3-surface-0);
+  border: 1px solid var(--v3-border);
+  border-radius: 16px;
+  padding: 14px 18px;
+  box-shadow: var(--v3-shadow-card);
+}
+
+.glossary-item strong {
+  font-family: var(--v3-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--v3-primary);
+}
+
+.glossary-item p {
+  font-family: var(--v3-font-body);
+  font-size: 0.92rem;
+  line-height: 1.52;
+  color: var(--v3-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   19. ТЁМНАЯ ТЕМА ДЛЯ ГРУППЫ «МАТЕРИАЛЫ»
+   ------------------------------------------------------------------------- */
+html.dark-theme:not(.workshop-mode) .infographic-toolbar,
+html.dark-theme:not(.workshop-mode) .docs-lock-box,
+html.dark-theme:not(.workshop-mode) .doc-changes-card {
+  background: var(--v3-surface-1) !important;
+  border-color: var(--v3-border) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .poster-toolbar-left,
+html.dark-theme:not(.workshop-mode) .docs-lock-title,
+html.dark-theme:not(.workshop-mode) .doc-card-top,
+html.dark-theme:not(.workshop-mode) .doc-changes-head {
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .poster-format-switch,
+html.dark-theme:not(.workshop-mode) .doc-card-row,
+html.dark-theme:not(.workshop-mode) .doc-change-item,
+html.dark-theme:not(.workshop-mode) .glossary-item {
+  background: var(--v3-surface-0) !important;
+  border-color: var(--v3-border) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .docs-lock-ico {
+  background: var(--v3-surface-2) !important;
+  border-color: var(--v3-border) !important;
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .docs-unlocked-bar {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .docs-unlock-row input,
+html.dark-theme:not(.workshop-mode) .glossary-tab-search {
+  background: var(--v3-surface-0) !important;
+  border-color: var(--v3-border-strong) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .glossary-item strong {
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) .glossary-item p {
+  color: var(--v3-text-muted) !important;
+}
+
+/* -------------------------------------------------------------------------
+   20. РЕЖИМ «В ЦЕХУ» ДЛЯ ГРУППЫ «МАТЕРИАЛЫ»
+   ------------------------------------------------------------------------- */
+html.workshop-mode .infographic-toolbar,
+html.workshop-mode .poster-format-switch,
+html.workshop-mode .poster-fmt-btn,
+html.workshop-mode .docs-lock-box,
+html.workshop-mode .docs-lock-ico,
+html.workshop-mode .docs-unlocked-bar,
+html.workshop-mode .doc-card-row,
+html.workshop-mode .doc-changes-card,
+html.workshop-mode .doc-change-item,
+html.workshop-mode .glossary-tab-search,
+html.workshop-mode .glossary-item {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+  box-shadow: none !important;
+}
+
+html.workshop-mode .poster-fmt-btn.active {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: #000000 !important;
+}
+
+/* -------------------------------------------------------------------------
+   21. ЗАЩИТА ПЕЧАТИ (@media print — чистый белый лист без теней и фонов V3)
+   ------------------------------------------------------------------------- */
+@media print {
+  .site-full-bg,
+  .header,
+  .top-nav,
+  .prof-header-card,
+  .sidebar-nav,
+  .infographic-toolbar,
+  .footer,
+  .ai-fab,
+  .ai-chat-panel,
+  .mobile-bottom-nav {
+    display: none !important;
+  }
+
+  body,
+  .content-stage,
+  .stage-panel {
+    background: #ffffff !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: #000000 !important;
+  }
+
+  .workspace-layout {
+    display: block !important;
+  }
+
+  .poster-sheet {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+}
+
+/* =========================================================================
+   22. ФИРМЕННЫЙ ВИДЕОПЛЕЕР V3 (P3 — поверх нативного <video>)
+   ========================================================================= */
+.v3-player {
+  position: relative;
+  user-select: none;
+  outline: none;
+}
+
+.v3-player:fullscreen {
+  border-radius: 0;
+  border: none;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.v3-player:fullscreen .briefing-video {
+  max-height: 100vh;
+  object-fit: contain;
+}
+
+.v3p-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(0, 20, 53, 0.5) 0%, transparent 26%, transparent 62%, rgba(0, 20, 53, 0.88) 100%);
+  transition: opacity 0.22s ease;
+}
+
+.v3-player.is-playing.is-idle .v3p-ui {
+  opacity: 0;
+}
+
+.v3p-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+.v3p-badge-title {
+  display: none;
+}
+
+.v3p-badge-dur {
+  padding: 5px 12px;
+  border-radius: var(--v3-radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(0, 27, 64, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.v3p-big-play {
+  pointer-events: auto;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(227, 6, 19, 0.94);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+  transition: transform 0.16s ease, opacity 0.2s ease, background-color 0.16s ease;
+}
+
+.v3p-big-play:hover {
+  background: #ff1a28;
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.v3-player.is-playing .v3p-big-play {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.85);
+}
+
+.v3p-controls {
+  pointer-events: auto;
+  padding: 8px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Нативный range slider по рекомендациям modern-web-guidance (slider) */
+.v3p-scrub {
+  --slider-track-size: 6px;
+  --slider-thumb-size: 16px;
+  --slider-track-radius: 999px;
+  --slider-thumb-radius: 50%;
+  --slider-track-color: rgba(255, 255, 255, 0.28);
+  --slider-fill-color: #e30613;
+  --slider-thumb-color: #ffffff;
+  --slider-progress: 0%;
+
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.v3p-scrub::-webkit-slider-runnable-track {
+  height: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: linear-gradient(to right, var(--slider-fill-color) var(--slider-progress), var(--slider-track-color) var(--slider-progress));
+}
+
+.v3p-scrub::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--slider-thumb-size);
+  height: var(--slider-thumb-size);
+  margin-top: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  border: 2px solid var(--slider-fill-color);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.v3p-scrub::-moz-range-track {
+  height: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+}
+
+.v3p-scrub::-moz-range-progress {
+  height: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+
+.v3p-scrub::-moz-range-thumb {
+  width: var(--slider-thumb-size);
+  height: var(--slider-thumb-size);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  border: 2px solid var(--slider-fill-color);
+}
+
+.v3p-scrub:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.v3p-bar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v3p-left,
+.v3p-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.v3p-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.v3p-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.v3p-btn-txt {
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.v3p-time {
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .v3p-big-play {
+    width: 56px;
+    height: 56px;
+  }
+
+  .v3p-back10,
+  .v3p-fwd10 {
+    display: none;
+  }
+
+  .v3p-top-bar {
+    padding: 10px 12px;
+  }
+
+  .v3p-controls {
+    padding: 6px 10px 10px;
+  }
+}

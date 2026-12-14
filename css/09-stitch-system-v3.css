@@ -1,0 +1,899 @@
+/* =========================================================================
+   СЕВЕРСТАЛЬ ОТ — СИСТЕМНЫЙ СЛОЙ V3 (Этап R1: Фундамент и каркас профессии)
+   Единые CSS-переменные, единая геометрия кнопок/полей (12px), карточек
+   (20-24px), пилюль (9999px) и каркас экрана профессии по эталону Stitch.
+   Без тяжёлого backdrop-filter на карточках — высокая скорость на слабых ПК.
+   Полная поддержка Светлой, Тёмной и Цеховой («В цеху») тем.
+   ========================================================================= */
+
+/* 1. ЕДИНЫЕ ТОКЕНЫ V3 (Светлая тема по умолчанию) */
+:root {
+  --v3-font-display: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --v3-font-body: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --v3-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 4 уровня поверхностей (по эталону Stitch) */
+  --v3-surface-0: #ffffff;
+  --v3-surface-0-alpha: rgba(255, 255, 255, 0.95);
+  --v3-surface-1: #f1f4f9;
+  --v3-surface-2: #e8edf5;
+  --v3-surface-3: #dfe5f0;
+
+  /* Границы и текст */
+  --v3-border: rgba(196, 203, 216, 0.68);
+  --v3-border-strong: rgba(164, 174, 192, 0.85);
+  --v3-text: #101828;
+  --v3-text-muted: #444b5a;
+
+  /* Фирменные и семантические акценты */
+  --v3-primary: #00285c;
+  --v3-primary-hover: #001435;
+  --v3-navy-deep: #001b40;
+  --v3-danger: #bc000c;
+  --v3-danger-hover: #e30613;
+  --v3-success: #0f766e;
+  --v3-warning: #b45309;
+  --v3-info: #1d4ed8;
+  --v3-error-bg: #ffdad6;
+  --v3-error-text: #93000a;
+
+  /* Единая геометрия скруглений */
+  --v3-radius-btn: 12px;
+  --v3-radius-card: 20px;
+  --v3-radius-xl: 24px;
+  --v3-radius-pill: 9999px;
+
+  /* Тени и фокус */
+  --v3-shadow-card: 0 6px 24px rgba(0, 20, 53, 0.055), 0 1px 4px rgba(0, 20, 53, 0.04);
+  --v3-shadow-primary: 0 4px 12px rgba(0, 40, 92, 0.16);
+  --v3-focus-ring: #00285c;
+}
+
+/* Переопределение токенов для Тёмной темы (без белых островков) */
+html.dark-theme:not(.workshop-mode) {
+  --v3-surface-0: #131e32;
+  --v3-surface-0-alpha: rgba(19, 30, 50, 0.95);
+  --v3-surface-1: #18253d;
+  --v3-surface-2: #22324f;
+  --v3-surface-3: #2b3e60;
+
+  --v3-border: rgba(148, 163, 184, 0.18);
+  --v3-border-strong: rgba(148, 163, 184, 0.34);
+  --v3-text: #f8fafc;
+  --v3-text-muted: #cbd5e1;
+
+  --v3-primary: #2563eb;
+  --v3-primary-hover: #3b82f6;
+  --v3-danger: #dc2626;
+  --v3-danger-hover: #ef4444;
+  --v3-success: #34d399;
+  --v3-warning: #fbbf24;
+  --v3-info: #60a5fa;
+  --v3-error-bg: rgba(185, 28, 28, 0.24);
+  --v3-error-text: #fecaca;
+
+  --v3-shadow-card: 0 10px 28px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.2);
+  --v3-shadow-primary: 0 4px 14px rgba(37, 99, 235, 0.32);
+  --v3-focus-ring: #93c5fd;
+}
+
+/* Единый моноширинный шрифт и табличные цифры для счётчиков и кодов ИОТ */
+.mono {
+  font-family: var(--v3-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Чёткое клавиатурное кольцо фокуса для всех интерактивных элементов */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--v3-focus-ring);
+  outline-offset: 2px;
+}
+
+/* =========================================================================
+   2. ЕДИНАЯ СИСТЕМА ВСЕХ КНОПОК, ПОЛЕЙ ВВОДА И ПИЛЮЛЬ
+   ========================================================================= */
+
+/* Общая геометрия и типографика всех стандартных кнопок (строго 12px) */
+.btn,
+.btn-primary-sm,
+.btn-primary,
+.btn-secondary,
+.btn-sm,
+.btn-back,
+.btn-sos,
+.safety-tab-btn,
+.acc-tab-btn,
+.briefing-btn,
+.poster-fmt-btn {
+  font-family: var(--v3-font-display);
+  font-weight: 600;
+  border-radius: var(--v3-radius-btn);
+  min-height: 44px;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out,
+    color 0.15s ease-out, box-shadow 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.btn-sm {
+  min-height: 38px;
+}
+
+/* Тактильный отклик при нажатии (только если пользователь не отключил анимации) */
+@media (prefers-reduced-motion: no-preference) {
+  .btn:active:not(:disabled),
+  .btn-primary-sm:active:not(:disabled),
+  .btn-primary:active:not(:disabled),
+  .btn-secondary:active:not(:disabled),
+  .btn-sos:active:not(:disabled),
+  .side-btn:active:not(:disabled),
+  .prof-info-toggle-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+}
+
+/* Пилюли в шапке (SOS и Профиль) — исключение по эталону Stitch */
+.header .btn-sos,
+.header .btn-account {
+  border-radius: var(--v3-radius-pill);
+}
+
+/* Primary-кнопки (фирменный синий Северстали) */
+.btn-primary-sm,
+.btn-primary {
+  background: var(--v3-primary);
+  color: #ffffff;
+  border: 1px solid transparent;
+  box-shadow: var(--v3-shadow-primary);
+}
+
+.btn-primary-sm:hover:not(:disabled),
+.btn-primary:hover:not(:disabled) {
+  background: var(--v3-primary-hover);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 40, 92, 0.22);
+}
+
+/* Secondary-кнопки (чистая светлая поверхность с аккуратной рамкой) */
+.btn-secondary {
+  background: var(--v3-surface-0);
+  color: var(--v3-text);
+  border: 1px solid var(--v3-border);
+  box-shadow: 0 1px 3px rgba(0, 20, 53, 0.04);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--v3-surface-2);
+  border-color: var(--v3-border-strong);
+  color: var(--v3-text);
+}
+
+/* Сигнальная кнопка SOS */
+.btn-sos {
+  background: var(--v3-danger);
+  color: #ffffff;
+  border: 1px solid transparent;
+  box-shadow: 0 4px 12px rgba(188, 0, 12, 0.24);
+}
+
+.btn-sos:hover:not(:disabled) {
+  background: var(--v3-danger-hover);
+  color: #ffffff;
+}
+
+/* Единый стиль всех полей ввода */
+input[type="text"],
+input[type="search"],
+input[type="password"],
+select,
+textarea {
+  font-family: var(--v3-font-body);
+  font-weight: 500;
+  border-radius: var(--v3-radius-btn);
+  min-height: 44px;
+  background-color: var(--v3-surface-0);
+  border: 1px solid var(--v3-border-strong);
+  color: var(--v3-text);
+  transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out, background-color 0.15s ease-out;
+}
+
+textarea {
+  min-height: 88px;
+}
+
+input[type="text"]:focus,
+input[type="search"]:focus,
+input[type="password"]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--v3-primary);
+  box-shadow: 0 0 0 3px rgba(0, 40, 92, 0.12);
+  outline: none;
+}
+
+/* Единые пилюли, бейджи и счётчики */
+.status-pill,
+.iot-pill,
+.prof-dept-pill,
+.prof-rank-badge,
+.progress-badge,
+.side-badge {
+  border-radius: var(--v3-radius-pill);
+  font-family: var(--v3-font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.iot-pill.mono,
+.progress-badge,
+.side-badge {
+  font-family: var(--v3-font-mono);
+}
+
+/* =========================================================================
+   3. КАРКАС ЭКРАНА ПРОФЕССИИ (#professionScreen — по эталону Stitch 1440px)
+   ========================================================================= */
+
+/* 3.1 Верхняя панель навигации («← Все профессии», «? Гид», «🔗 Ссылка») */
+.top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.top-nav-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.top-nav .btn-secondary {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--v3-radius-btn);
+  background: var(--v3-surface-0-alpha);
+  border: 1px solid var(--v3-border);
+  color: var(--v3-text);
+  font-size: 0.86rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 20, 53, 0.04);
+}
+
+.top-nav .btn-secondary:hover {
+  background: var(--v3-surface-2);
+  border-color: var(--v3-border-strong);
+  color: var(--v3-text);
+}
+
+/* 3.2 Компактная карточка шапки профессии с аккуратным значком слева */
+.prof-header-card {
+  background: var(--v3-surface-0-alpha);
+  border: 1px solid var(--v3-border);
+  border-left: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-xl);
+  padding: 16px 22px;
+  margin-bottom: 18px;
+  box-shadow: var(--v3-shadow-card);
+}
+
+.prof-header-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+/* Возвращаем аккуратный компактный значок профессии слева (48×48px) */
+.prof-header-emblem {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 20, 53, 0.1);
+}
+
+.prof-header-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.prof-header-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.prof-header-meta {
+  width: 100%;
+}
+
+.prof-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.prof-title-h1 {
+  font-family: var(--v3-font-display);
+  font-size: clamp(1.5rem, 2.2vw, 1.75rem);
+  line-height: 1.22;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--v3-text);
+  margin: 0;
+}
+
+#profRankBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  background: var(--v3-surface-2);
+  color: var(--v3-text);
+  border: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* Пилюля-раскрывашка «? О профессии и ИОТ» */
+#profDetailsToggleBtn,
+.prof-info-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--v3-radius-pill);
+  background: var(--v3-surface-2);
+  color: var(--v3-primary);
+  border: 1px solid var(--v3-border);
+  font-family: var(--v3-font-display);
+  font-size: 0.86rem;
+  font-weight: 600;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+#profDetailsToggleBtn:hover,
+.prof-info-toggle-btn:hover {
+  background: var(--v3-surface-3);
+  border-color: var(--v3-border-strong);
+  color: var(--v3-primary);
+}
+
+.prof-info-toggle-btn .prof-q-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(0, 40, 92, 0.1);
+  color: var(--v3-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.prof-info-toggle-btn[aria-expanded="true"],
+.prof-info-toggle-btn.is-open {
+  background: var(--v3-primary);
+  border-color: var(--v3-primary);
+  color: #ffffff;
+  box-shadow: var(--v3-shadow-primary);
+}
+
+.prof-info-toggle-btn[aria-expanded="true"]:hover,
+.prof-info-toggle-btn.is-open:hover {
+  background: var(--v3-primary-hover);
+  color: #ffffff;
+}
+
+.prof-info-toggle-btn[aria-expanded="true"] .prof-q-circle,
+.prof-info-toggle-btn.is-open .prof-q-circle {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* Раскрывающаяся панель с ИОТ и описанием профессии */
+#profHeaderDetails {
+  margin-top: 14px;
+  padding: 16px;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  border-radius: 16px;
+}
+
+.prof-details-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+#profIotBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  background: var(--v3-primary);
+  color: #ffffff;
+  border: none;
+  font-family: var(--v3-font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+#profHeaderDeptBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  background: var(--v3-surface-2);
+  color: var(--v3-text);
+  border: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+#profDesc {
+  color: var(--v3-text-muted);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+/* Правая 3D-обложка рабочего места 16:9 */
+#profHeaderSceneBtn,
+.prof-header-scene-btn {
+  position: relative;
+  flex-shrink: 0;
+  width: 288px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--v3-surface-1);
+  border: 1px solid var(--v3-border);
+  box-shadow: 0 6px 18px rgba(0, 20, 53, 0.08);
+  cursor: zoom-in;
+}
+
+#profHeaderSceneBtn:hover,
+.prof-header-scene-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--v3-primary);
+  box-shadow: 0 12px 26px rgba(0, 20, 53, 0.14);
+}
+
+.prof-header-scene-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 50%;
+  filter: none;
+  display: block;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.prof-header-scene-btn:hover .prof-header-scene-img {
+  transform: scale(1.04);
+}
+
+.prof-scene-hint {
+  position: absolute;
+  left: 10px;
+  right: auto;
+  bottom: 10px;
+  padding: 4px 12px;
+  border-radius: var(--v3-radius-pill);
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--v3-primary);
+  border: 1px solid var(--v3-border);
+  font-family: var(--v3-font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 20, 53, 0.1);
+}
+
+/* 3.3 Двухколоночная рабочая сетка (290px меню + широкая сцена) */
+.workspace-layout {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* 3.4 Липкое левое меню (13 разделов в 3 группах) */
+.sidebar-nav {
+  background: var(--v3-surface-0-alpha);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-card);
+  padding: 16px;
+  box-shadow: var(--v3-shadow-card);
+}
+
+/* Липкое позиционирование только на ПК (> 820px), чтобы не сломать мобильную шторку */
+@media (min-width: 821px) {
+  .sidebar-nav {
+    position: sticky;
+    top: 88px;
+  }
+}
+
+.sidebar-title {
+  font-family: var(--v3-font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--v3-text-muted);
+  padding: 2px 8px 10px;
+}
+
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-group-label {
+  font-family: var(--v3-font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--v3-text-muted);
+  padding: 12px 8px 6px;
+  margin-top: 8px;
+  border-top: 1px solid var(--v3-border);
+}
+
+.sidebar-group-label:first-child {
+  margin-top: 0;
+  padding-top: 4px;
+  border-top: none;
+}
+
+.side-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--v3-radius-btn);
+  background: transparent;
+  color: var(--v3-text);
+  font-family: var(--v3-font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out,
+    box-shadow 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.side-btn .side-ico {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--v3-text-muted);
+  flex-shrink: 0;
+}
+
+.side-btn:not(.active):hover {
+  background: var(--v3-surface-2);
+  color: var(--v3-text);
+  transform: none;
+}
+
+.side-btn:not(.active):hover .side-ico {
+  color: var(--v3-primary);
+}
+
+.side-btn.active {
+  background: var(--v3-primary);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(0, 40, 92, 0.18);
+}
+
+/* Убираем старую красную полоску слева от активного пункта из слоя 06 */
+.side-btn.active::before {
+  display: none;
+  content: none;
+}
+
+.side-btn.active .side-ico {
+  color: #ffffff;
+}
+
+.side-badge {
+  margin-left: auto;
+  padding: 2px 8px;
+  background: var(--v3-surface-2);
+  color: var(--v3-text-muted);
+  font-family: var(--v3-font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.side-btn.active .side-badge {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+/* 3.5 Правая рабочая область (.content-stage и .stage-panel) */
+.content-stage {
+  background: var(--v3-surface-0-alpha);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-xl);
+  padding: 24px;
+  box-shadow: var(--v3-shadow-card);
+  min-width: 0;
+}
+
+.stage-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--v3-border);
+}
+
+.stage-head h3,
+.emerg-main-title,
+.checklist-main-title,
+#quizPanelTitle {
+  font-family: var(--v3-font-display);
+  font-size: 1.375rem;
+  line-height: 1.28;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--v3-text);
+  margin: 0;
+}
+
+.stage-head .muted {
+  font-family: var(--v3-font-body);
+  font-size: 0.94rem;
+  color: var(--v3-text-muted);
+}
+
+/* =========================================================================
+   4. ТЁМНАЯ ТЕМА (перекрываем специфичные правила из 04 и 06 слоёв)
+   ========================================================================= */
+html.dark-theme:not(.workshop-mode) .btn-primary-sm,
+html.dark-theme:not(.workshop-mode) .btn-primary {
+  background: var(--v3-primary) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: var(--v3-shadow-primary) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .btn-primary-sm:hover:not(:disabled),
+html.dark-theme:not(.workshop-mode) .btn-primary:hover:not(:disabled) {
+  background: var(--v3-primary-hover) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .btn-secondary {
+  background: var(--v3-surface-1) !important;
+  border-color: var(--v3-border) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .btn-secondary:hover:not(:disabled) {
+  background: var(--v3-surface-2) !important;
+  border-color: var(--v3-border-strong) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) input[type="text"]:focus,
+html.dark-theme:not(.workshop-mode) input[type="search"]:focus,
+html.dark-theme:not(.workshop-mode) input[type="password"]:focus,
+html.dark-theme:not(.workshop-mode) select:focus,
+html.dark-theme:not(.workshop-mode) textarea:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+}
+
+html.dark-theme:not(.workshop-mode) .prof-header-card {
+  background: var(--v3-surface-0-alpha) !important;
+  border: 1px solid var(--v3-border) !important;
+  border-left: 1px solid var(--v3-border) !important;
+  box-shadow: var(--v3-shadow-card) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-title-h1 {
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) #profRankBadge {
+  background: var(--v3-surface-2) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) #profDetailsToggleBtn,
+html.dark-theme:not(.workshop-mode) .prof-info-toggle-btn {
+  background: var(--v3-surface-2) !important;
+  border-color: var(--v3-border) !important;
+  color: #93c5fd !important;
+}
+
+html.dark-theme:not(.workshop-mode) #profDetailsToggleBtn:hover,
+html.dark-theme:not(.workshop-mode) .prof-info-toggle-btn:hover {
+  background: var(--v3-surface-3) !important;
+  border-color: var(--v3-border-strong) !important;
+  color: #ffffff !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-info-toggle-btn .prof-q-circle {
+  background: rgba(147, 197, 253, 0.16);
+  color: #93c5fd;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-info-toggle-btn[aria-expanded="true"],
+html.dark-theme:not(.workshop-mode) .prof-info-toggle-btn.is-open {
+  background: var(--v3-primary) !important;
+  border-color: var(--v3-primary) !important;
+  color: #ffffff !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-info-toggle-btn[aria-expanded="true"] .prof-q-circle,
+html.dark-theme:not(.workshop-mode) .prof-info-toggle-btn.is-open .prof-q-circle {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+html.dark-theme:not(.workshop-mode) #profHeaderDetails {
+  background: var(--v3-surface-1) !important;
+  border-color: var(--v3-border) !important;
+}
+
+html.dark-theme:not(.workshop-mode) #profHeaderDeptBadge {
+  background: var(--v3-surface-2) !important;
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) #profHeaderSceneBtn,
+html.dark-theme:not(.workshop-mode) .prof-header-scene-btn {
+  background: var(--v3-surface-1) !important;
+  border-color: var(--v3-border) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .prof-scene-hint {
+  background: rgba(19, 30, 50, 0.94) !important;
+  color: #e2e8f0 !important;
+  border-color: var(--v3-border-strong) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .sidebar-nav,
+html.dark-theme:not(.workshop-mode) .content-stage {
+  background: var(--v3-surface-0-alpha) !important;
+  border-color: var(--v3-border) !important;
+  box-shadow: var(--v3-shadow-card) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .side-btn {
+  color: var(--v3-text) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .side-btn:not(.active):hover {
+  background: var(--v3-surface-2) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+html.dark-theme:not(.workshop-mode) .side-btn.active {
+  background: var(--v3-primary) !important;
+  color: #ffffff !important;
+  box-shadow: var(--v3-shadow-primary) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .side-badge {
+  background: var(--v3-surface-2) !important;
+  color: var(--v3-text-muted) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .side-btn.active .side-badge {
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+}
+
+html.dark-theme:not(.workshop-mode) .stage-head {
+  border-bottom-color: var(--v3-border) !important;
+}
+
+html.dark-theme:not(.workshop-mode) .stage-head h3,
+html.dark-theme:not(.workshop-mode) .emerg-main-title,
+html.dark-theme:not(.workshop-mode) .checklist-main-title,
+html.dark-theme:not(.workshop-mode) #quizPanelTitle {
+  color: var(--v3-text) !important;
+}
+
+/* =========================================================================
+   5. РЕЖИМ «В ЦЕХУ» (html.workshop-mode — строгий ч/б контраст без теней)
+   ========================================================================= */
+html.workshop-mode .prof-header-card,
+html.workshop-mode .sidebar-nav,
+html.workshop-mode .content-stage,
+html.workshop-mode #profHeaderDetails,
+html.workshop-mode .btn-secondary,
+html.workshop-mode .top-nav .btn-secondary,
+html.workshop-mode #profDetailsToggleBtn,
+html.workshop-mode .prof-info-toggle-btn {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.workshop-mode .btn-primary-sm,
+html.workshop-mode .btn-primary,
+html.workshop-mode .side-btn.active,
+html.workshop-mode #profIotBadge,
+html.workshop-mode .prof-info-toggle-btn[aria-expanded="true"],
+html.workshop-mode .prof-info-toggle-btn.is-open {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid #000000 !important;
+  box-shadow: none !important;
+}
+
+html.workshop-mode .side-btn {
+  color: #000000 !important;
+}
+
+html.workshop-mode .side-btn.active .side-ico,
+html.workshop-mode .side-btn.active .side-badge {
+  color: #ffffff !important;
+}
+
+html.workshop-mode .prof-scene-hint {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+  box-shadow: none !important;
+}
+
+/* =========================================================================
+   6. БАЗОВАЯ БЕЗОПАСНОСТЬ АДАПТИВА (до детальной доводки на этапе R6)
+   ========================================================================= */
+@media (max-width: 820px) {
+  .workspace-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .prof-header-card {
+    padding: 16px;
+    border-radius: var(--v3-radius-card);
+  }
+
+  .prof-header-layout {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  #profHeaderSceneBtn,
+  .prof-header-scene-btn {
+    width: 100%;
+  }
+
+  .content-stage {
+    padding: 16px;
+    border-radius: var(--v3-radius-card);
+  }
+}
