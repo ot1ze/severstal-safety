@@ -1495,7 +1495,7 @@ document.addEventListener("DOMContentLoaded", () => {
       card.style.setProperty("--card-idx", String(cardIdx));
       card.innerHTML = `
         <div class="prof-card-cover has-3d-cover prof-theme-${prof.id}" aria-hidden="true">
-          <img class="prof-cover-img" src="media/professions_covers/${prof.id}.webp?v=260" alt="" loading="lazy" width="840" height="472">
+          <img class="prof-cover-img" src="media/professions_covers/${prof.id}.webp?v=261" alt="" loading="lazy" width="840" height="472">
           <div class="prof-cover-top-row">
             <span class="prof-cover-tag">${visual.tag}</span>
             ${isMine ? '<span class="prof-mine-pill">Моя профессия</span>' : ""}
@@ -1693,6 +1693,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const syncUI = () => {
         const playing = !videoEl.paused && !videoEl.ended;
         wrapEl.classList.toggle("is-playing", playing);
+        if (playing || (videoEl.currentTime || 0) > 0) {
+          wrapEl.classList.add("is-started");
+        }
         playBtn.innerHTML = playing ? ICO_PAUSE : ICO_PLAY;
         const effectiveVol = videoEl.muted ? 0 : Math.round((videoEl.volume ?? DEFAULT_VOL) * 100);
         muteBtn.innerHTML = videoEl.muted || videoEl.volume === 0 ? ICO_MUTE : ICO_VOL;
@@ -1917,6 +1920,7 @@ document.addEventListener("DOMContentLoaded", () => {
       syncUI();
       return {
         setTitle(title) {
+          wrapEl.classList.remove("is-started");
           if (titleBadge) titleBadge.textContent = title || defaultTitle;
           if (durBadge) durBadge.textContent = "--:--";
           syncUI();
@@ -2265,10 +2269,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=260`;
+      return `${prof.briefingVideos[briefingId]}?v=261`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=260";
+      return "media/videos/vvodny.mp4?v=261";
     }
     return null;
   }
@@ -2481,7 +2485,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=260`;
+        const imgPath = `media/ppe/${key}.webp?v=261`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `

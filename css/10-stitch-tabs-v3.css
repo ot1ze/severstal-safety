@@ -1913,13 +1913,12 @@ html.workshop-mode .loto-step-num {
     display: none !important;
   }
 
-  /* Тренажёр СИЗ в Focus Mode: компактная шапка со счётом + сцена во всю доступную высоту */
+  /* Тренажёр СИЗ в Focus Mode: на маленьких экранах (iPhone SE) спокойно растёт по высоте и прокручивается до кнопки «Далее» */
   #secPanelTrainer.is-mobile-focus .ppe-trainer-wrap {
-    flex: 1;
+    flex: 1 0 auto;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    min-height: 0;
   }
 
   #secPanelTrainer.is-mobile-focus .ppe-trainer-head {
@@ -1927,6 +1926,7 @@ html.workshop-mode .loto-step-num {
     margin-bottom: 0;
     border-radius: 12px;
     gap: 6px;
+    flex-shrink: 0;
   }
 
   #secPanelTrainer.is-mobile-focus .ppe-trainer-head > div:first-child {
@@ -1939,10 +1939,11 @@ html.workshop-mode .loto-step-num {
   }
 
   #secPanelTrainer.is-mobile-focus .trainer-scene-stage {
-    flex: 1;
+    flex: 1 0 auto;
     display: flex;
     flex-direction: column;
     border-radius: 16px;
+    overflow: hidden;
   }
 
   #secPanelTrainer.is-mobile-focus .trainer-scene-overlay {
@@ -3209,6 +3210,13 @@ html.workshop-mode .poster-fmt-btn.active {
   transform: translate(-50%, -50%) scale(1.06);
 }
 
+/* Пока видео ещё не запущено — показываем только чистый красный кружок Play по центру без лишних панелей */
+.v3-player:not(.is-started) .v3p-top-bar,
+.v3-player:not(.is-started) .v3p-controls {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .v3-player.is-playing .v3p-big-play,
 .v3-player.is-loading .v3p-big-play {
   opacity: 0;
@@ -3475,16 +3483,21 @@ html.workshop-mode .poster-fmt-btn.active {
   }
 
   .v3p-back10,
-  .v3p-fwd10 {
-    display: none;
-  }
-
-  .v3p-vol-range {
-    width: 48px;
-  }
-
+  .v3p-fwd10,
+  .v3p-vol-range,
   .v3p-vol-pct {
     display: none;
+  }
+
+  .v3p-vol-wrap {
+    padding-right: 0;
+    background: transparent;
+    border: none;
+  }
+
+  .v3p-vol-wrap .v3p-mute {
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.14);
   }
 
   .v3p-top-bar {

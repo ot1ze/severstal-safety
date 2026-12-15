@@ -70,7 +70,7 @@
 
       let stepIdx = 0;
       let solvedCount = 0;
-      const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=260`;
+      const sceneUrl = `media/scenes/${currentProfession.id}.webp?v=261`;
 
       function resetTrainerAttempt() {
         const progress = getProgress();
@@ -179,9 +179,9 @@
 
         indexedOpts.forEach((opt) => {
           const imgPath = opt.img
-            ? `${opt.img}?v=260`
+            ? `${opt.img}?v=261`
             : currentProfession.id === "steelmaker"
-              ? `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=260`
+              ? `media/ppe_trainer/${currentProfession.id}_${stepIdx + 1}_${opt.origIdx + 1}.webp?v=261`
               : "";
           const optHasPhoto = Boolean(imgPath);
           const svgHtml = getPpeSvgStub(opt.label);
@@ -240,6 +240,11 @@
               }
               fb.hidden = false;
               nextRow.hidden = false;
+              if (window.innerWidth <= 820) {
+                requestAnimationFrame(() => {
+                  nextRow.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                });
+              }
             });
           }
           grid.appendChild(card);
