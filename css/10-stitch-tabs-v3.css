@@ -1948,6 +1948,21 @@ html.workshop-mode .loto-step-num {
   #secPanelTrainer.is-mobile-focus .trainer-scene-overlay {
     flex: 1;
     justify-content: flex-start;
+    gap: 10px;
+  }
+
+  #secPanelTrainer.is-mobile-focus .ppe-opt-grid {
+    gap: 10px;
+  }
+
+  #secPanelTrainer.is-mobile-focus .ppe-opt-select {
+    padding: 10px 46px 10px 10px !important;
+  }
+
+  #secPanelTrainer.is-mobile-focus .ppe-opt-photo {
+    width: 82px !important;
+    height: 82px !important;
+    min-width: 82px;
   }
 
   #secPanelTrainer.is-mobile-focus .trainer-next-row {
