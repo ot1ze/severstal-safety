@@ -1317,18 +1317,21 @@
     // Безопасное и красивое форматирование ответа от ИИ (сначала экранируем весь HTML!)
     function formatRichText(rawText) {
       let cleaned = String(rawText || "").trim();
-      // Вырезаем любые служебные строки SOURCES / СОУТС / СТАТУС / [[SRC:...]] даже в начале или конце ответа
+      // Вырезаем любые служебные строки SOURCES / СОУТС / СТАТУС / [[SRC:...]] даже в начале, в скобках или конце ответа
       cleaned = cleaned
         .replace(
-          /(?:^|\r?\n|\s+)[*`_~]*(?:\[\[SRC:[^\]]*\]\]|(?:SOURCES?|ИСТОЧНИКИ?|СОУТС?|СОУРС|СТАТУС|STATUS)\s*:\s*(?:none|нет|пусто|0|-|—|[\d,\s\[\]]+))[*`_~]*\.?\s*(?=\r?\n|$)/gi,
+          /(?:^|\r?\n|\s+)[*`_~]*\(?\s*(?:\[\[\s*["']?SRC["']?\s*:[^\]]*\]\]|(?:SOURCES?|ИСТОЧНИКИ?|СОУТС?|СОУРС|СТАТУС|STATUS)\s*:\s*(?:none|нет|пусто|0|-|—|[\d,\s\[\]]+))\s*\)?[*`_~]*\.?\s*(?=\r?\n|$)/gi,
           ""
         )
         .replace(/^\s*(?:СОУТС?|СОУРС|SOURCES?|СТАТУС|STATUS)\s*:\s*[^\r\n]*\r?\n?/gi, "")
+        .replace(/\(?\s*\[\[\s*["']?SRC["']?\s*:[^\]]*\]\]\s*\)?/gi, "")
         .trim();
-      // Убираем технические теги контекста вроде [1], [2], [S5], [PDF-1], [PDF-1, стр. 146], если модель их повторила
+      // Убираем технические теги контекста вроде [1], [2], [S5], [PDF-1], [PDF-1, стр. 146] и пустые скобки после них
       cleaned = cleaned
         .replace(/\s*\[(?:\d{1,2}|PDF-\d+|S\d+)(?:,\s*([^\]]+))?\]/gi, (_, extra) => (extra ? ` (${extra.trim()})` : ""))
-        .replace(/\s+\./g, ".");
+        .replace(/\(\s*\)|\[\s*\]/g, "")
+        .replace(/\s+\./g, ".")
+        .trim();
 
       const safe = esc(cleaned);
       const lines = safe.split(/\r?\n/);
@@ -1357,15 +1360,29 @@
         }
       }
 
-      for (const rawLine of lines) {
-        const trimmed = rawLine.trim();
+      for (let idx = 0; idx < lines.length; idx++) {
+        const trimmed = lines[idx].trim();
         if (!trimmed) {
+          // Не разрываем список пустой строкой, если следующая непустая строка продолжает тот же тип списка (чтобы нумерация 1, 2, 3 не сбрасывалась на 1, 1, 1)
+          if (listType) {
+            let nextNonEmpty = "";
+            for (let j = idx + 1; j < lines.length; j++) {
+              const cand = lines[j].trim();
+              if (cand) {
+                nextNonEmpty = cand;
+                break;
+              }
+            }
+            const keepsOl = listType === "ol" && /^\d+\.\s+/.test(nextNonEmpty);
+            const keepsUl = listType === "ul" && /^[-•*]\s+/.test(nextNonEmpty);
+            if (keepsOl || keepsUl) continue;
+          }
           closeList();
           continue;
         }
 
-        // 0. Пропускаем одиночные маркеры заголовков и разделителей (###, ---, ***)
-        if (/^(?:#{1,6}|[-_*]{3,})\s*$/.test(trimmed)) {
+        // 0. Пропускаем одиночные маркеры заголовков, разделителей (###, ---, ***) и пустые скобки
+        if (/^(?:#{1,6}|[-_*]{3,}|[()\[\]\s.,;:]+)\s*$/.test(trimmed)) {
           closeList();
           continue;
         }
