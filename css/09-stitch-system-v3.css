@@ -851,6 +851,18 @@ html.workshop-mode .prof-info-toggle-btn.is-open {
   box-shadow: none !important;
 }
 
+/* В режиме «В цеху» кружок со знаком «?» всегда остаётся контрастным */
+html.workshop-mode .prof-info-toggle-btn .prof-q-circle {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+html.workshop-mode .prof-info-toggle-btn[aria-expanded="true"] .prof-q-circle,
+html.workshop-mode .prof-info-toggle-btn.is-open .prof-q-circle {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
 html.workshop-mode .side-btn {
   color: #000000 !important;
 }

@@ -183,24 +183,25 @@ h1, h2, h3, h4,
 }
 
 .about-top-strip > span {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: block;
+  position: relative;
+  padding-left: 16px;
 }
 
 .about-top-strip > span::before {
   content: "";
+  position: absolute;
+  left: 0;
+  top: 0.48em;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--v3-red);
-  flex-shrink: 0;
 }
 
 .about-top-strip .btn {
   border-radius: var(--v3-radius-btn);
-  min-height: 38px;
+  min-height: 40px;
   padding: 7px 15px;
   font-size: 0.86rem;
   font-weight: 600;
@@ -1236,7 +1237,7 @@ html.workshop-mode .dash-next-step {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    gap: 6px;
+    gap: 8px;
     margin-top: 10px;
     padding: 2px 2px 6px;
   }
@@ -1247,8 +1248,8 @@ html.workshop-mode .dash-next-step {
 
   .risk-chip {
     flex-shrink: 0;
-    min-height: 36px;
-    padding: 6px 12px;
+    min-height: 40px;
+    padding: 8px 12px;
     font-size: 0.82rem;
     white-space: nowrap;
   }

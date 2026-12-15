@@ -1062,7 +1062,7 @@
           class="ai-chat-input"
           rows="1"
           maxlength="1200"
-          placeholder="Задайте вопрос по ОТ..."
+          placeholder="Вопрос по ОТ..."
         ></textarea>
         <button
           type="button"

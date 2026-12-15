@@ -90,7 +90,7 @@
   z-index: 89;
   width: min(400px, calc(100vw - 28px));
   height: min(580px, calc(100dvh - 110px));
-  max-height: calc(100vh - 110px);
+  max-height: calc(100dvh - 110px);
   display: flex;
   flex-direction: column;
   background: var(--surface);
@@ -107,7 +107,7 @@
 .ai-chat-panel.is-expanded {
   width: min(680px, calc(100vw - 40px));
   height: min(760px, calc(100dvh - 104px));
-  max-height: calc(100vh - 104px);
+  max-height: calc(100dvh - 104px);
 }
 
 @media (max-width: 768px) {

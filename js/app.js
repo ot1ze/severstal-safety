@@ -1495,7 +1495,7 @@ document.addEventListener("DOMContentLoaded", () => {
       card.style.setProperty("--card-idx", String(cardIdx));
       card.innerHTML = `
         <div class="prof-card-cover has-3d-cover prof-theme-${prof.id}" aria-hidden="true">
-          <img class="prof-cover-img" src="media/professions_covers/${prof.id}.webp?v=262" alt="" loading="lazy" width="840" height="472">
+          <img class="prof-cover-img" src="media/professions_covers/${prof.id}.webp?v=263" alt="" loading="lazy" width="840" height="472">
           <div class="prof-cover-top-row">
             <span class="prof-cover-tag">${visual.tag}</span>
             ${isMine ? '<span class="prof-mine-pill">Моя профессия</span>' : ""}
@@ -2269,10 +2269,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=262`;
+      return `${prof.briefingVideos[briefingId]}?v=263`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=262";
+      return "media/videos/vvodny.mp4?v=263";
     }
     return null;
   }
@@ -2485,7 +2485,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=262`;
+        const imgPath = `media/ppe/${key}.webp?v=263`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `
@@ -2735,6 +2735,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const shiftModeTitle = document.getElementById("shiftModeTitle");
   const shiftTimeMeta = document.getElementById("shiftTimeMeta");
   const shiftActionBtn = document.getElementById("shiftActionBtn");
+  const resetChecklistBtn = document.getElementById("resetChecklistBtn");
 
   function isCriticalChecklistItem(text, idx) {
     if (idx === 0) return true;
@@ -2757,6 +2758,8 @@ document.addEventListener("DOMContentLoaded", () => {
       shiftTimeMeta.textContent = "Отметьте первый пункт или нажмите «Начать проверку», чтобы зафиксировать время начала смены.";
       shiftActionBtn.textContent = "Начать проверку";
       shiftActionBtn.className = "btn btn-primary-sm";
+      // Скрываем кнопку сброса, если ничего ещё не отмечено, чтобы не плодить пустые кнопки
+      if (resetChecklistBtn) resetChecklistBtn.hidden = checkedCount === 0;
       return;
     }
 
@@ -2775,6 +2778,7 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
       shiftActionBtn.textContent = "Начать новую смену";
       shiftActionBtn.className = "btn btn-secondary btn-sm";
+      if (resetChecklistBtn) resetChecklistBtn.hidden = false;
     } else {
       if (session.finishedAt) {
         delete session.finishedAt;
@@ -2786,6 +2790,8 @@ document.addEventListener("DOMContentLoaded", () => {
       shiftTimeMeta.innerHTML = `<span class="shift-time-badge">Проверка начата: ${formatShiftTime(session.startedAt)}</span>`;
       shiftActionBtn.textContent = "Сбросить и начать заново";
       shiftActionBtn.className = "btn btn-secondary btn-sm";
+      // Прячем дублирующую кнопку «Сбросить», когда основная кнопка уже предлагает «Сбросить и начать заново»
+      if (resetChecklistBtn) resetChecklistBtn.hidden = true;
     }
   }
 
@@ -2856,7 +2862,6 @@ document.addEventListener("DOMContentLoaded", () => {
     renderShiftBar(checkedCount, total);
   }
 
-  const resetChecklistBtn = document.getElementById("resetChecklistBtn");
   if (resetChecklistBtn) {
     resetChecklistBtn.addEventListener("click", () => {
       if (!currentProfession) return;
