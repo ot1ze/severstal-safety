@@ -846,12 +846,24 @@ html.workshop-mode .ai-chat-panel {
     white-space: nowrap;
   }
 
-  /* Липкая кнопка выбора разделов: вплотную к шапке (58px), чтобы текст не проглядывал в щель */
+  /* Липкая кнопка выбора разделов: примыкает к шапке, но padding-top: 8px создаёт аккуратный воздух без просвечивания текста */
   .mobile-drawer-bar {
     position: sticky;
     top: 58px;
     z-index: 25;
+    padding-top: 8px;
+    padding-bottom: 4px;
+    margin-top: -8px;
     margin-bottom: 10px;
+    background: var(--v3-bg-cool, #f2f5fa);
+  }
+
+  html.dark-theme:not(.workshop-mode) .mobile-drawer-bar {
+    background: #0b1220;
+  }
+
+  html.workshop-mode .mobile-drawer-bar {
+    background: #ffffff;
   }
 
   .mobile-drawer-btn {

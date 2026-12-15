@@ -1495,7 +1495,7 @@ document.addEventListener("DOMContentLoaded", () => {
       card.style.setProperty("--card-idx", String(cardIdx));
       card.innerHTML = `
         <div class="prof-card-cover has-3d-cover prof-theme-${prof.id}" aria-hidden="true">
-          <img class="prof-cover-img" src="media/professions_covers/${prof.id}.webp?v=258" alt="" loading="lazy" width="840" height="472">
+          <img class="prof-cover-img" src="media/professions_covers/${prof.id}.webp?v=259" alt="" loading="lazy" width="840" height="472">
           <div class="prof-cover-top-row">
             <span class="prof-cover-tag">${visual.tag}</span>
             ${isMine ? '<span class="prof-mine-pill">Моя профессия</span>' : ""}
@@ -1596,6 +1596,14 @@ document.addEventListener("DOMContentLoaded", () => {
         <button type="button" class="v3p-big-play" aria-label="Воспроизвести видео">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
         </button>
+        <div class="v3p-loader" hidden aria-live="polite">
+          <span class="v3p-spinner" aria-hidden="true"></span>
+          <span class="v3p-loader-txt">Загрузка видео...</span>
+        </div>
+        <div class="v3p-error" hidden role="alert">
+          <div class="v3p-error-txt">Не удалось загрузить видео. Если включён VPN, попробуйте отключить его и нажать «Повторить».</div>
+          <button type="button" class="v3p-retry-btn">Повторить</button>
+        </div>
         <div class="v3p-controls">
           <input type="range" class="v3p-scrub" min="0" max="1000" value="0" aria-label="Позиция воспроизведения">
           <div class="v3p-bar-row">
@@ -1629,6 +1637,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const titleBadge = overlay.querySelector(".v3p-badge-title");
       const durBadge = overlay.querySelector(".v3p-badge-dur");
       const bigPlay = overlay.querySelector(".v3p-big-play");
+      const loaderEl = overlay.querySelector(".v3p-loader");
+      const errorEl = overlay.querySelector(".v3p-error");
+      const retryBtn = overlay.querySelector(".v3p-retry-btn");
       const playBtn = overlay.querySelector(".v3p-play");
       const back10Btn = overlay.querySelector(".v3p-back10");
       const fwd10Btn = overlay.querySelector(".v3p-fwd10");
@@ -1716,14 +1727,43 @@ document.addEventListener("DOMContentLoaded", () => {
         revealControls();
       };
 
+      const setLoading = (on) => {
+        if (loaderEl) loaderEl.hidden = !on;
+        wrapEl.classList.toggle("is-loading", Boolean(on));
+      };
+
+      const setError = (on) => {
+        if (errorEl) errorEl.hidden = !on;
+        if (on) setLoading(false);
+      };
+
       const togglePlay = () => {
+        setError(false);
         if (videoEl.paused || videoEl.ended) {
-          videoEl.play().catch(() => {});
+          if (videoEl.readyState < 3) setLoading(true);
+          videoEl.play().catch(() => {
+            setLoading(false);
+          });
         } else {
           videoEl.pause();
+          setLoading(false);
         }
         revealControls();
       };
+
+      if (retryBtn) {
+        retryBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setError(false);
+          setLoading(true);
+          try {
+            videoEl.load();
+            videoEl.play().catch(() => setLoading(false));
+          } catch {
+            setLoading(false);
+          }
+        });
+      }
 
       const toggleFullscreen = () => {
         if (document.fullscreenElement === wrapEl) {
@@ -1813,6 +1853,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
       ["play", "pause", "ended", "timeupdate", "loadedmetadata", "volumechange"].forEach((ev) => {
         videoEl.addEventListener(ev, syncUI);
+      });
+      videoEl.addEventListener("waiting", () => {
+        if (!videoEl.paused) setLoading(true);
+      });
+      videoEl.addEventListener("playing", () => {
+        setError(false);
+        setLoading(false);
+      });
+      videoEl.addEventListener("canplay", () => setLoading(false));
+      videoEl.addEventListener("pause", () => setLoading(false));
+      videoEl.addEventListener("ended", () => setLoading(false));
+      videoEl.addEventListener("error", () => {
+        if (videoEl.getAttribute("src") || videoEl.currentSrc) setError(true);
       });
       videoEl.addEventListener("loadedmetadata", () => {
         // Если пользователь не менял громкость на текущем ролике, подхватываем актуальное сохранённое значение (по умолчанию 25%)
@@ -2061,14 +2114,21 @@ document.addEventListener("DOMContentLoaded", () => {
       const stage = document.querySelector(".content-stage");
       if (!stage) return;
       const headerEl = document.querySelector(".header");
-      const headerH = headerEl ? headerEl.getBoundingClientRect().height : 76;
-      const profCardEl = document.querySelector(".prof-header-card");
-      let stickyProfH = 0;
-      if (profCardEl && window.innerWidth >= 821) {
-        const st = window.getComputedStyle(profCardEl);
-        if (st.position === "sticky") stickyProfH = profCardEl.getBoundingClientRect().height;
+      const headerH = headerEl ? headerEl.getBoundingClientRect().height : 58;
+      let extraStickyH = 0;
+      if (window.innerWidth <= 820) {
+        // На телефоне учитываем липкую плашку «Раздел: ...», чтобы край раздела был ровно под ней
+        const drawerBar = document.querySelector(".mobile-drawer-bar");
+        if (drawerBar) extraStickyH = drawerBar.getBoundingClientRect().height;
+      } else {
+        const profCardEl = document.querySelector(".prof-header-card");
+        if (profCardEl) {
+          const st = window.getComputedStyle(profCardEl);
+          if (st.position === "sticky") extraStickyH = profCardEl.getBoundingClientRect().height;
+        }
       }
-      const y = stage.getBoundingClientRect().top + window.scrollY - headerH - stickyProfH - 16;
+      const gap = window.innerWidth <= 820 ? 6 : 16;
+      const y = stage.getBoundingClientRect().top + window.scrollY - headerH - extraStickyH - gap;
       window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
     });
   }
@@ -2205,10 +2265,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Вспомогательная функция: возвращает путь к видео для выбранного вида инструктажа и профессии
   function getBriefingVideo(prof, briefingId) {
     if (prof && prof.briefingVideos && prof.briefingVideos[briefingId]) {
-      return `${prof.briefingVideos[briefingId]}?v=258`;
+      return `${prof.briefingVideos[briefingId]}?v=259`;
     }
     if (briefingId === "vvodny") {
-      return "media/videos/vvodny.mp4?v=258";
+      return "media/videos/vvodny.mp4?v=259";
     }
     return null;
   }
@@ -2421,7 +2481,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item, idx) => {
         const conseq = currentProfession.ppeConsequences[idx];
         const key = `${currentProfession.id}_${idx + 1}`;
-        const imgPath = `media/ppe/${key}.webp?v=258`;
+        const imgPath = `media/ppe/${key}.webp?v=259`;
         const svgHtml = getPpeSvgStub(item);
         const hasPhoto = READY_PPE_KEYS.has(key);
         return `

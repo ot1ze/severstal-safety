@@ -1162,6 +1162,21 @@ html.workshop-mode .dash-next-step {
     gap: 10px;
   }
 
+  /* В блоке «О портале» на телефоне 6 пузырьков выстраиваются ровной сеткой по 2 в ряд (2×3) */
+  .about-stats-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .about-stat-chip {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    padding: 7px 8px;
+    font-size: 0.8rem;
+  }
+
   .split-hero {
     border-radius: 20px;
     padding: 22px 18px 20px;

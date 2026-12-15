@@ -365,8 +365,20 @@
 }
 
 /* Блок последствий неприменения внутри окна просмотра СИЗ */
+.zoom-body {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.zoom-body img {
+  max-height: 54dvh;
+  width: auto;
+  max-width: 100%;
+}
+
 .zoom-conseq-box {
-  margin-top: 12px;
+  width: 100%;
+  margin-top: 0;
   padding: 12px 14px;
   border-radius: 12px;
   background: var(--v3-error-bg);
@@ -1805,23 +1817,36 @@ html.workshop-mode .loto-step-num {
     font-size: 0.78rem;
   }
 
-  /* В полноэкранном режиме скрываем шапку, нижнюю панель и кнопку ИИ + снимаем transform у экрана для честного fixed */
+  /* В полноэкранном режиме скрываем всё вокруг (шапку, футер, меню, журнал, ИИ) — ничего не налезет на тест/тренажёр */
+  html.mobile-focus-active .header,
+  html.mobile-focus-active .footer,
+  html.mobile-focus-active .top-nav,
+  html.mobile-focus-active .prof-header-card,
+  html.mobile-focus-active .mobile-drawer-bar,
+  html.mobile-focus-active .sidebar-nav,
+  html.mobile-focus-active .mobile-bottom-nav,
   html.mobile-focus-active .ai-fab,
-  html.mobile-focus-active .ai-nudge,
-  html.mobile-focus-active .mobile-bottom-nav {
+  html.mobile-focus-active .ai-nudge {
     display: none !important;
   }
 
+  html.mobile-focus-active main,
+  html.mobile-focus-active .main-content,
+  html.mobile-focus-active .container,
   html.mobile-focus-active #professionScreen,
+  html.mobile-focus-active .workspace-layout,
+  html.mobile-focus-active .content-stage,
   .stage-panel.is-mobile-focus {
     animation: none !important;
     transform: none !important;
+    filter: none !important;
+    contain: none !important;
   }
 
   .stage-panel.is-mobile-focus {
     position: fixed !important;
     inset: 0 !important;
-    z-index: 120 !important;
+    z-index: 999 !important;
     width: 100% !important;
     height: 100dvh !important;
     max-height: 100dvh !important;
@@ -1878,11 +1903,12 @@ html.workshop-mode .loto-step-num {
     white-space: nowrap;
   }
 
-  /* В Focus Mode прячем дублирующие заголовки, чтобы освободить максимум высоты */
+  /* В Focus Mode прячем дублирующие заголовки и демо-журнал, чтобы освободить максимум высоты */
   #secPanelSignsTrainer.is-mobile-focus > .stage-head,
   #secPanelQuiz.is-mobile-focus > .quiz-head-row,
   #secPanelQuiz.is-mobile-focus > #quizGuestHint,
   #secPanelQuiz.is-mobile-focus > #stopRightQuizBlock,
+  #secPanelQuiz.is-mobile-focus > .protocol-cta-bar,
   .stage-panel.is-mobile-focus .mobile-focus-enter-btn {
     display: none !important;
   }
@@ -1969,14 +1995,27 @@ html.workshop-mode .loto-step-num {
   }
 
   #secPanelSignsTrainer.is-mobile-focus .st-sign-crop {
-    max-width: min(180px, 42vw);
-    max-height: clamp(104px, 21dvh, 165px);
+    width: 152px;
+    height: 152px;
+    max-width: none;
+    max-height: none;
   }
 
-  #secPanelSignsTrainer.is-mobile-focus .st-sign-img {
-    max-height: clamp(104px, 21dvh, 165px);
-    width: auto;
-    object-fit: contain;
+  #secPanelSignsTrainer.is-mobile-focus .st-sign-crop .st-sign-img {
+    width: 220px;
+    height: auto;
+    max-height: none;
+    margin-top: -66px;
+  }
+
+  #secPanelSignsTrainer.is-mobile-focus .st-sign-crop.is-revealed {
+    width: 142px;
+    height: 190px;
+  }
+
+  #secPanelSignsTrainer.is-mobile-focus .st-sign-crop.is-revealed .st-sign-img {
+    width: 142px;
+    margin-top: 0;
   }
 
   #secPanelSignsTrainer.is-mobile-focus .st-sign-crop-hint {
@@ -3155,10 +3194,69 @@ html.workshop-mode .poster-fmt-btn.active {
   transform: translate(-50%, -50%) scale(1.06);
 }
 
-.v3-player.is-playing .v3p-big-play {
+.v3-player.is-playing .v3p-big-play,
+.v3-player.is-loading .v3p-big-play {
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, -50%) scale(0.85);
+}
+
+/* Индикатор буферизации и понятный блок ошибки/повтора (при медленном интернете или VPN) */
+.v3p-loader,
+.v3p-error {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(0, 20, 53, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  text-align: center;
+  max-width: min(320px, 88%);
+  pointer-events: auto;
+}
+
+.v3p-loader[hidden],
+.v3p-error[hidden] {
+  display: none !important;
+}
+
+.v3p-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #ffffff;
+  animation: v3pSpin 0.8s linear infinite;
+}
+
+@keyframes v3pSpin {
+  to { transform: rotate(360deg); }
+}
+
+.v3p-loader-txt,
+.v3p-error-txt {
+  font-size: 0.82rem;
+  line-height: 1.38;
+}
+
+.v3p-retry-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: none;
+  background: #e30613;
+  color: #ffffff;
+  font-family: var(--v3-font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .v3p-controls {
